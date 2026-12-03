@@ -1,0 +1,97 @@
+\chapter{Uvod u mašinsko učenje}\label{ch:uvod}
+
+\section{Nauka o podacima i mašinsko učenje}\label{sec:uvod-def}
+
+\textbf{Nauka o podacima} (data science) je disciplina koja se bavi izučavanjem velikih količina podataka. Obuhvata big data,
+vještačku inteligenciju, data mining, mašinsko učenje i duboko učenje. Motivacija (J.~Naisbitt): \emph{,,Utapamo se u podacima, a gladni smo znanja``}
+\[\text{podaci} \rightarrow \text{informacije} \rightarrow \text{znanje} \rightarrow \text{mudrost (odluka)}\]
+
+\textbf{Osnovna namjena mašinskog učenja}: razvoj algoritama koji \emph{uče iz podataka} (kolekcije primjeraka nekog fenomena) i na osnovu toga vrše \emph{predikcije}.
+Statističko modeliranje se više bavi pronalaženjem odnosa između varijabli, a mašinsko učenje u prvi plan stavlja i predikciju, evaluaciju i upotrebljivost sistema predikcije.
+ML je najuspješnije kada \emph{proširuje} (a ne zamjenjuje) znanje domenskih stručnjaka.
+
+\begin{defbox}[Definicija -- Arthur Samuel (1959)]
+Mašinsko učenje je \emph{,,polje učenja koje daje računarima sposobnost da uče bez eksplicitnog programiranja``}.
+(Samuel je u IBM-u napravio program koji uči igrati damu i vremenom igra sve bolje.)
+\end{defbox}
+
+\begin{defbox}[Definicija -- Tom Mitchell (1997)]
+,,Za računarski program kažemo da uči iz iskustva $E$ u odnosu na neki zadatak $T$ i mjeru uspješnosti $P$, ako se njegov učinak na $T$, mjeren sa $P$, poboljšava s iskustvom $E$.``
+
+\textbf{Značaj:} definicija je \emph{operativna} -- da bi se reklo da sistem ,,uči``, moraju se precizno navesti zadatak, mjera i iskustvo.
+\textbf{Primjer (detekcija prevara kreditnim karticama):}
+$T$ = označiti transakciju kao lažnu/istinitu; $P$ = postotak otkrivenih lažnih transakcija; $E$ = skup već obrađenih (označenih) transakcija.
+Sistem uči ako $P$ raste kako dobija više $E$.
+\end{defbox}
+
+\section{Proces mašinskog učenja}\label{sec:proces}
+
+\begin{center}
+\begin{tikzpicture}[node distance=4mm]
+\node[blok,minimum width=2.4cm] (a) {1. Prikupljanje\\podataka};
+\node[blok,minimum width=2.4cm,right=of a] (b) {2. Istraživanje\\i priprema};
+\node[blok,minimum width=2.4cm,right=of b] (c) {3. Treniranje\\modela};
+\node[blok,minimum width=2.4cm,right=of c] (d) {4. Evaluacija\\modela};
+\node[blok,minimum width=2.4cm,right=of d] (e) {5. Poboljšanje\\modela};
+\draw[strel] (a)--(b); \draw[strel] (b)--(c); \draw[strel] (c)--(d); \draw[strel] (d)--(e);
+\draw[strel,dashed] (e.south) |- ++(0,-0.7) -| (b.south) node[pos=0.25,below,font=\footnotesize]{često se vraćamo na pripremu podataka ili mijenjamo model};
+\end{tikzpicture}
+\end{center}
+
+\begin{enumerate}
+\item \textbf{Prikupljanje podataka} -- identifikacija izvora (relacijske baze, skladišta, transakcijske baze, prostorni, multimedijalni podaci, XML, web, vremenske serije, javni setovi: UCI, Kaggle, Google Dataset Search) i formiranje skupa za učenje. Obično se koristi \emph{matrični format}: red = instanca, kolona = karakteristika (feature).
+\item \textbf{Istraživanje i priprema} -- kvalitet projekta zavisi od kvaliteta ulaznih podataka: čišćenje, modifikacija, transformacija (Poglavlje~\ref{ch:eda}).
+\item \textbf{Treniranje modela} -- izbor algoritma koji na osnovu trening podataka formira model.
+\item \textbf{Evaluacija modela} -- na testnim i validacijskim skupovima (podaci koje model nije vidio), metrike zavisne od vrste modela (Poglavlje~\ref{ch:eval}).
+\item \textbf{Poboljšanje modela} -- naprednije strategije, dodatna priprema podataka ili promjena tipa modela (Poglavlja~\ref{ch:ansambl},~\ref{ch:hiper}).
+\end{enumerate}
+
+\section{Tipovi mašinskog učenja}\label{sec:tipovi}
+
+\begin{center}
+\begin{tikzpicture}[level distance=13mm,
+  level 1/.style={sibling distance=40mm},
+  every node/.style={blok,text width=3.3cm}]
+\node[text width=3cm] {Mašinsko učenje}
+  child {node {\textbf{Nadgledano}\\ poznat izlaz (labela)\\ klasifikacija, regresija}}
+  child {node {\textbf{Nenadgledano}\\ samo ulazi\\ klastering, asocijativna pravila, PCA}}
+  child {node {\textbf{Polunadgledano}\\ malo labeliranih +\\ mnogo nelabeliranih}}
+  child {node {\textbf{Reinforcement}\\ agent, stanja, akcije,\\ nagrade $\to$ policy}};
+\end{tikzpicture}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Nadgledano}: postoji ,,učitelj`` -- izlazne vrijednosti trening uzoraka su poznate. Tehnike: indukcija pravila, klasifikacijska i regresijska stabla, SVM, Bayesove mreže, neuronske mreže, k-NN.
+\item \textbf{Nenadgledano}: cilj je otkriti ,,prirodnu`` strukturu: k-means, EM, SOM, ART, asocijativna pravila; redukcija dimenzionalnosti (PCA, ICA).
+\item \textbf{Polunadgledano}: isti cilj kao nadgledano, ali koristi i nelabelirane uzorke da nađe bolji model.
+\item \textbf{Reinforcement}: agent percipira stanje (vektor karakteristika), vrši akcije, dobija nagrade; uči \emph{policy} koji maksimizira očekivanu prosječnu nagradu (igre, robotika, logistika).
+\end{itemize}
+
+\textbf{Predikcijske vs.\ deskriptivne metode:} predikcijske koriste neke varijable da predvide nepoznate/buduće vrijednosti drugih (klasifikacija, regresija, vremenske serije);
+deskriptivne pronalaze obrasce i prikazuju ih ljudima (klastering, asocijativna pravila).
+
+\begin{itemize}
+\item \textbf{Klasifikacija} -- smješta podatke u predefinisane klase (nadgledano); rezultat je funkcija/granica koja razdvaja klase.
+\item \textbf{Regresija} -- predviđa \emph{kontinuiranu} numeričku vrijednost.
+\item \textbf{Klastering} -- grupisanje po sličnosti (nenadgledano).
+\item \textbf{Asocijativna pravila} -- analiza potrošačke korpe, Apriori.
+\item \textbf{Vremenske serije} -- kako se vrijednost atributa mijenja u vremenu.
+\end{itemize}
+
+\section{Primjene, srodne discipline i jezici}\label{sec:primjene}
+\textbf{Dva primarna zadatka}: prognoza budućih ishoda (npr.\ protok saobraćaja 5 min unaprijed) i klasifikacija objekata (npr.\ razred zrna kafe).
+\textbf{Primjeri}: spam filter, segmentacija kupaca, vremenska prognoza, detekcija prevara, predikcija izbora, autonomna vožnja/dronovi, optimizacija energije, predikcija kriminala, genetske sekvence.
+
+\textbf{Data mining} -- proces otkrivanja skrivenog, prethodno nepoznatog znanja iz \emph{velikih} skupova podataka, koristeći algoritme ML.
+\textbf{Big data} -- velika količina, brzina i raznovrsnost podataka (definicija META Group/Gartner, 2001) koja zahtijeva nove metode obrade (NoSQL, MapReduce, ML).
+\textbf{Deep learning} -- grana ML zasnovana na složenim reprezentacijama dobijenim slijedom naučenih nelinearnih transformacija (neuronske i konvolucijske mreže).
+
+\textbf{Jezici i alati}: Python, R, Julia (u kursu Python i R). Naučnici o podacima nisu prvenstveno programeri -- fokus je na radu s podacima: uvoz, čišćenje, priprema, inženjering i selekcija karakteristika, model, evaluacija.
+
+\begin{vjezbabox}[U vježbama (Vježba 1)]
+Google Colab, učitavanje \texttt{attrition\_data.csv} (IBM HR Attrition) u \texttt{pandas.DataFrame}: \texttt{df.shape} (broj redova i kolona), \texttt{df.head()}, \texttt{df.info()}, \texttt{df.columns}. Ciljna varijabla je \texttt{Attrition} (Yes/No) -- ,,da li će uposlenik dati otkaz``.
+\end{vjezbabox}
+
+\begin{ispitbox}
+Pitanja iz P1 su teorijska (definicije Samuela i Mitchella, 5 koraka procesa, primjene, jezici). U primjeru ispita nisu bila zasebno bodovana, ali se mogu javiti kao kratko pitanje -- vidi \lnk{sec:pitanja}{listu pitanja za pripremu}.
+\end{ispitbox}

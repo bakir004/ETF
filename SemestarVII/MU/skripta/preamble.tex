@@ -1,0 +1,87 @@
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[bosnian]{babel}
+\usepackage{lmodern}
+\usepackage[a4paper,margin=2.3cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs,tabularx,multirow,array}
+\usepackage{enumitem}
+\usepackage[dvipsnames,table]{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,fit,backgrounds,patterns,decorations.pathreplacing}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\usepackage[most]{tcolorbox}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{listings}
+\usepackage{multicol}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{colorlinks=true,linkcolor=NavyBlue,urlcolor=NavyBlue}
+
+\setlist{itemsep=1pt,topsep=3pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\setlength{\emergencystretch}{3em}
+
+% ---------- boje ----------
+\definecolor{teorija}{HTML}{1F5FA8}
+\definecolor{ispit}{HTML}{B3261E}
+\definecolor{vjezba}{HTML}{2E7D32}
+\definecolor{zamka}{HTML}{E08A00}
+\definecolor{sivo}{HTML}{F3F4F6}
+
+% ---------- kutije ----------
+\newtcolorbox{defbox}[1][Definicija]{enhanced,breakable,colback=teorija!5,colframe=teorija,
+  fonttitle=\bfseries,title={#1},boxrule=0.6pt,arc=2pt}
+\newtcolorbox{formula}[1][Formula]{enhanced,breakable,colback=sivo,colframe=black!50,
+  fonttitle=\bfseries,title={#1},boxrule=0.5pt,arc=2pt}
+\newtcolorbox{ispitbox}[1][Na ispitu]{enhanced,breakable,colback=ispit!4,colframe=ispit,
+  fonttitle=\bfseries,title={\faIspit\ #1},boxrule=0.6pt,arc=2pt}
+\newtcolorbox{vjezbabox}[1][U vježbama]{enhanced,breakable,colback=vjezba!5,colframe=vjezba,
+  fonttitle=\bfseries,title={#1},boxrule=0.6pt,arc=2pt}
+\newtcolorbox{zamkabox}[1][Zamka]{enhanced,breakable,colback=zamka!6,colframe=zamka,
+  fonttitle=\bfseries,title={#1},boxrule=0.6pt,arc=2pt}
+\newtcolorbox{zadatak}[2][]{enhanced,breakable,colback=white,colframe=ispit!70!black,
+  fonttitle=\bfseries,title={#2},boxrule=0.6pt,arc=2pt,#1}
+\newtcolorbox{rjesenje}{enhanced,breakable,colback=vjezba!4,colframe=vjezba!60!black,
+  fonttitle=\bfseries,title={Rješenje},boxrule=0.4pt,arc=2pt}
+
+\newcommand{\faIspit}{$\blacktriangleright$}
+% link prema zadatku/sekciji
+\newcommand{\lnk}[2]{\hyperref[#1]{#2}}
+\newcommand{\nazad}[2]{{\small$\hookrightarrow$\ \hyperref[#1]{#2}}}
+\newcommand{\tacno}{\textcolor{vjezba}{\ding{51}}}
+\newcommand{\netacno}{\textcolor{ispit}{\ding{55}}}
+\usepackage{pifont}
+
+\lstset{basicstyle=\ttfamily\small,columns=fullflexible,keepspaces=true,
+  backgroundcolor=\color{sivo},frame=single,rulecolor=\color{black!25},
+  breaklines=true,showstringspaces=false,
+  literate={č}{{\v{c}}}1 {ć}{{\'c}}1 {š}{{\v{s}}}1 {ž}{{\v{z}}}1 {đ}{{\dj}}1
+           {Č}{{\v{C}}}1 {Ć}{{\'C}}1 {Š}{{\v{S}}}1 {Ž}{{\v{Z}}}1 {Đ}{{\DJ}}1}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{}
+\fancyhead[R]{\small\nouppercase{\leftmark}}
+\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+
+\titleformat{\chapter}[display]{\normalfont\bfseries\color{teorija}\raggedright}{\large Poglavlje \thechapter}{4pt}{\Huge}
+\titlespacing*{\chapter}{0pt}{-10pt}{18pt}
+
+\tikzset{
+  blok/.style={draw,rounded corners=3pt,fill=teorija!8,minimum height=8mm,inner sep=4pt,align=center,font=\small},
+  strel/.style={-{Stealth[length=2.2mm]},thick},
+  cvor/.style={draw,rounded corners=3pt,fill=teorija!10,minimum height=7mm,inner sep=3pt,font=\small},
+  list/.style={draw,ellipse,fill=vjezba!15,minimum height=6mm,inner sep=2pt,font=\small},
+}
+
+\usepackage{longtable}
+% oznake prioriteta (bilješke s predavanja)
+\newcommand{\oznaka}[2]{\tikz[baseline=(t.base)]\node[fill=#1,text=white,rounded corners=1.5pt,inner sep=1.5pt,font=\scriptsize\bfseries\sffamily](t){#2};}
+\newcommand{\fokus}{\oznaka{ispit}{FOKUS}}
+\newcommand{\preskoci}{\oznaka{black!45}{PRESKOČI}}
+\newcommand{\nesigurno}{\oznaka{zamka}{NESIGURNO}}

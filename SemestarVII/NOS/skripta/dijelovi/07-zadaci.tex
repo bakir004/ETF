@@ -1,0 +1,654 @@
+% ============================================================
+%  DIO II -- ZADACI
+% ============================================================
+\section*{Pregled zadataka}
+\addcontentsline{toc}{section}{Pregled zadataka}
+
+\begin{brief}{Svi zadaci iz gradiva (sa kraja oblasti)}{31--33, 48, 70--71, 88--89}
+\small
+\par\noindent\begin{tabularx}{\linewidth}{@{}llXr@{}}
+\toprule
+\textbf{Oblast} & \textbf{Zadatak} & \textbf{Tip} & \textbf{Original}\\
+\midrule
+Emulacija i BT & Z1 & napisati emulator u C (prosto interpretiranje) & 31--32\\
+ & Z2 & kodirati instrukcije: prirodno / predekodirano / direktno poravnato & 32--33\\
+ & Z3 & dinamička binarna translacija na i386 & 33\\
+Procesne VM & Z1 & koje pozive zamijeniti pri učitavanju procesa & 48\\
+HLL VM & Z1 & prevesti Java petlju u bytecode & 70--71\\
+Sistemske VM & Z1 & zamjena osjetljivih instrukcija sa \code{INT} & 88\\
+ & Z2 & tablice stranica u sjeni & 89\\
+Periferni uređaji & -- & \emph{nema zadataka} & --\\
+\bottomrule
+\end{tabularx}
+\end{brief}
+Za svaki zadatak: \textbf{postavka} (prepisana), \textbf{ideja/recept}, \textbf{rješenje} i \textbf{objašnjenje}.
+Gdje rješenje iz originala ima grešku, to je posebno označeno -- na ispitu ti originalno rješenje može biti pri ruci, pa je bitno znati gdje „šteka“.
+
+% ============================================================
+\section{Emulacija i binarna translacija -- zadaci}\label{sec:z-emul}
+% ============================================================
+
+\subsection*{Zajednički procesor (koristi se u sva tri zadatka)}
+\begin{postavka}{31}
+Procesor ima osam 8-bitnih registara \code{R0..R7}, 16-bitni PC, registar flegova strukture \code{00000ZCS},
+16-bitne vrijednosti čuva u \textbf{little endian} formatu. Kodiranje instrukcija:
+
+\small
+\par\noindent\begin{tabularx}{\linewidth}{@{}lXll@{}}
+\toprule
+\textbf{Kod (bajtovi)} & \textbf{Akcija} & \textbf{Flegovi} & \textbf{Mnemonik}\\
+\midrule
+\code{00rrrppp} & Rrrr := Rppp & ne utiče & \code{LOAD R2,R4}\\
+\code{01rrrppp} & Rrrr := Rrrr AND Rppp & S = 7.\ bit Rrrr, C=0, Z=1 ako Rrrr=0 & \code{AND R2,R3}\\
+\code{10rrrppp} & Rrrr := Rrrr + Rppp & S = 7.\ bit, C=1 ako prenos, Z & \code{ADD R0,R1}\\
+\code{11rrr000 m n} & Rrrr := M[nm] & ne utiče & \code{LOAD R2,[2000]}\\
+\code{11rrr001 m n} & M[nm] := Rrrr & ne utiče & \code{LOAD [2000],R3}\\
+\code{11000010 m n} & PC := nm & ne utiče & \code{JMP 5000}\\
+\code{11001010 m n} & ako C=1 onda PC := nm & ne utiče & \code{JC 5000}\\
+\bottomrule
+\end{tabularx}
+\normalsize
+(\code{m} = niži bajt adrese, \code{n} = viši bajt -- little endian.) Bitovi flegova: \textbf{S = bit 0 (0x01), C = bit 1 (0x02), Z = bit 2 (0x04)}.
+\end{postavka}
+
+\begin{intuicija}[: kako „čitati“ opkod]
+Gornja dva bita (\code{op \& 0xC0}) biraju grupu: \code{00}=LOAD reg, \code{01}=AND, \code{10}=ADD, \code{11}=trobajtne.
+Srednja tri bita (\code{(op>>3)\&7}) = odredišni registar \code{rrr}; donja tri (\code{op\&7}) = izvorni \code{ppp}
+(ili podtip kod grupe \code{11}). Zato je \code{JMP}=\code{0xC2} (11 000 010), a \code{JC}=\code{0xCA} (11 001 010).
+\end{intuicija}
+
+% ------------------------------------------------------------
+\subsection{Zadatak 1 -- emulator u C (prosto interpretiranje)}
+\begin{postavka}{31--32}
+Napisati u C softverski emulator računara sa ovim procesorom, ako lokacije 0--8191 predstavljaju ROM, a 8192--65535 RAM;
+interapti nisu realizovani. Tehnika: \textbf{prosto interpretiranje}.
+\end{postavka}
+
+\begin{recept}[: emulator prostim interpretiranjem]
+\begin{enumerate}
+  \item Stanje mašine kao globalne varijable: \code{mem[65536]}, \code{regs[8]}, \code{flags}, \code{pc}.
+  \item Beskonačna petlja: \code{op = mem[pc++]}; izdvoji polja (\code{rrr}, \code{ppp}).
+  \item \code{switch} po grupi; za trobajtne pročitaj adresu kao \code{mem[pc] | mem[pc+1]<<8} (little endian) i uvećaj PC za 2.
+  \item Flegove postavljaj maskama: \code{flags |= X} (postavi), \code{flags \&= \textasciitilde X} (obriši).
+  \item ROM: upis u adrese $<$ 8192 se \textbf{ignoriše}.
+\end{enumerate}
+\end{recept}
+
+\textbf{Rješenje (ispravljena verzija):}
+\begin{ccode}
+#include <stdint.h>
+
+uint8_t  mem[65536];         /* 0-8191 ROM, 8192-65535 RAM          */
+uint8_t  regs[8];
+uint8_t  flags = 0;          /* 00000ZCS                            */
+uint16_t pc;
+
+#define FS 0x01              /* S - bit 0 */
+#define FC 0x02              /* C - bit 1 */
+#define FZ 0x04              /* Z - bit 2 */
+
+static void set_zs(uint8_t v) {
+    if (v == 0)   flags |= FZ; else flags &= ~FZ;
+    if (v & 0x80) flags |= FS; else flags &= ~FS;   /* S = 7. bit rezultata */
+}
+
+static uint16_t fetch16(void) {          /* little endian: prvo nizi bajt */
+    uint16_t lo = mem[pc++];
+    uint16_t hi = mem[pc++];
+    return lo | (hi << 8);
+}
+
+void interpret(void) {
+    pc = 0;
+    for (;;) {
+        uint8_t op = mem[pc++];
+        uint8_t r  = (op >> 3) & 0x07;   /* rrr */
+        uint8_t p  =  op       & 0x07;   /* ppp */
+        switch (op & 0xC0) {             /* gornja 2 bita = grupa */
+        case 0x00:                       /* LOAD Rr,Rp */
+            regs[r] = regs[p];
+            break;
+        case 0x40:                       /* AND Rr,Rp */
+            regs[r] &= regs[p];
+            set_zs(regs[r]);
+            flags &= ~FC;                /* C = 0 */
+            break;
+        case 0x80: {                     /* ADD Rr,Rp */
+            uint16_t m = regs[r] + regs[p];   /* 16 bita da se vidi prenos */
+            regs[r] = m & 0xFF;
+            set_zs(regs[r]);
+            if (m > 0xFF) flags |= FC; else flags &= ~FC;
+            break;
+        }
+        case 0xC0: {                     /* trobajtne instrukcije */
+            uint16_t a = fetch16();
+            if (p == 0)            regs[r] = mem[a];                  /* LOAD Rr,[a] */
+            else if (p == 1)     { if (a >= 8192) mem[a] = regs[r]; } /* LOAD [a],Rr */
+            else if (op == 0xC2)   pc = a;                            /* JMP a       */
+            else if (op == 0xCA) { if (flags & FC) pc = a; }          /* JC a        */
+            break;
+        }
+        }
+    }
+}
+
+int main(void) { interpret(); return 0; }
+\end{ccode}
+
+\begin{ispit}[: greške u rješenju iz originala (str.~31--32)]
+Originalni kod ima istu strukturu, ali sadrži bagove koje vrijedi znati:
+\begin{enumerate}
+  \item \code{if ( regs[r]\&0x7F !=0)} -- operator \code{!=} ima veći prioritet od \code{\&}, pa se računa \code{regs[r] \& 1};
+        uz to S treba biti \textbf{7.~bit}, tj.\ maska \code{0x80}. Ispravno: \code{if (regs[r] \& 0x80)}.
+  \item \code{if (opcode \& 0x07 == 0)} -- isto: računa se \code{opcode \& (0x07==0)} = \code{opcode \& 0} = uvijek 0.
+        Ispravno: \code{if ((opcode \& 0x07) == 0)}.
+  \item \code{if (m<8192) mem[m]=...} -- piše \emph{samo u ROM}; treba \code{m >= 8192}.
+  \item \code{flags} nije inicijalizovan; \code{void main()} umjesto \code{int main()}.
+\end{enumerate}
+\end{ispit}
+
+\subsubsection{Varijante koje mogu pasti: predekodiranje i direktno poravnato interpretiranje}
+Ako zadatak traži istu stvar drugom tehnikom (teorija str.~16--18), ovo je šablon za isti procesor.
+\textbf{Predekodiranje}: instrukcija se jednom raspakuje u strukturu; petlja više ne radi \code{extract}/maskiranje.
+\begin{ccode}
+enum { LOAD_RR, AND_RR, ADD_RR, LOAD_M, STORE_M, JMP, JC, ILL };
+
+typedef struct {
+    uint8_t  op;          /* redni broj operacije (ne originalni opkod) */
+    uint8_t  rd, rs;
+    uint16_t imm;
+    uint8_t  len;         /* duzina u originalu: 1 ili 3 bajta          */
+} PInstr;
+
+PInstr code[65536];       /* raspakovana instrukcija za svaku adresu    */
+
+void predecode(uint16_t a) {
+    uint8_t b = mem[a];
+    PInstr *i = &code[a];
+    i->rd = (b >> 3) & 7;  i->rs = b & 7;
+    i->len = 1;            i->imm = 0xFFFF;          /* FFFF = nekoristeno */
+    switch (b & 0xC0) {
+    case 0x00: i->op = LOAD_RR; return;
+    case 0x40: i->op = AND_RR;  return;
+    case 0x80: i->op = ADD_RR;  return;
+    }
+    i->len = 3;
+    i->imm = mem[(uint16_t)(a + 1)] | (mem[(uint16_t)(a + 2)] << 8);
+    if      (i->rs == 0) i->op = LOAD_M;
+    else if (i->rs == 1) i->op = STORE_M;
+    else if (b == 0xC2)  i->op = JMP;
+    else if (b == 0xCA)  i->op = JC;
+    else                 i->op = ILL;
+}
+
+void interpret_predecoded(void) {
+    for (uint32_t a = 0; a < 65536; a++) predecode(a);   /* staticko punjenje */
+    pc = 0;
+    for (;;) {
+        PInstr *i = &code[pc];
+        pc += i->len;
+        switch (i->op) {                   /* polja su vec raspakovana */
+        case LOAD_RR: regs[i->rd] = regs[i->rs]; break;
+        case AND_RR:  regs[i->rd] &= regs[i->rs]; set_zs(regs[i->rd]);
+                      flags &= ~FC; break;
+        case ADD_RR: { uint16_t m = regs[i->rd] + regs[i->rs];
+                      regs[i->rd] = m & 0xFF; set_zs(regs[i->rd]);
+                      if (m > 0xFF) flags |= FC; else flags &= ~FC; break; }
+        case LOAD_M:  regs[i->rd] = mem[i->imm]; break;
+        case STORE_M: { uint16_t a = i->imm;
+                      if (a >= 8192) {
+                          mem[a] = regs[i->rd];
+                          /* samomodifikujuci kod: bajt a pripada instrukcijama
+                             koje pocinju na a, a-1 ili a-2 -> ponovo raspakuj */
+                          predecode(a); predecode(a - 1); predecode(a - 2);
+                      } break; }
+        case JMP: pc = i->imm; break;
+        case JC:  if (flags & FC) pc = i->imm; break;
+        default:  return;                  /* nepoznata instrukcija */
+        }
+    }
+}
+\end{ccode}
+\textbf{Direktno poravnato}: umjesto broja operacije u strukturi je \textbf{adresa rutine}, pa nema ni \code{switch} ni \code{dispatch} tabele
+(\code{\&\&labela} i \code{goto *p} su GCC ekstenzija -- isti stil kao \code{goto *routine} u skripti):
+\begin{ccode}
+typedef struct { void *rutina; uint8_t rd, rs; uint16_t imm; uint8_t len; } DInstr;
+DInstr dcode[65536];
+
+void interpret_direct(void) {
+    static void *rut[] = { &&L_LOAD_RR, &&L_AND, &&L_ADD, &&L_LOAD_M,
+                           &&L_STORE_M, &&L_JMP, &&L_JC, &&L_ILL };
+    for (uint32_t a = 0; a < 65536; a++) {          /* raspakivanje */
+        predecode(a);
+        dcode[a].rutina = rut[code[a].op];          /* adresa umjesto opkoda */
+        dcode[a].rd  = code[a].rd;   dcode[a].rs  = code[a].rs;
+        dcode[a].imm = code[a].imm;  dcode[a].len = code[a].len;
+    }
+    DInstr *i;
+    pc = 0;
+#define NEXT  i = &dcode[pc]; pc += i->len; goto *i->rutina
+    NEXT;
+L_LOAD_RR: regs[i->rd] = regs[i->rs];                                     NEXT;
+L_AND:     regs[i->rd] &= regs[i->rs]; set_zs(regs[i->rd]); flags &= ~FC; NEXT;
+L_ADD:   { uint16_t m = regs[i->rd] + regs[i->rs]; regs[i->rd] = m & 0xFF;
+           set_zs(regs[i->rd]); if (m > 0xFF) flags |= FC; else flags &= ~FC; }
+                                                                          NEXT;
+L_LOAD_M:  regs[i->rd] = mem[i->imm];                                     NEXT;
+L_STORE_M: if (i->imm >= 8192) mem[i->imm] = regs[i->rd];                 NEXT;
+L_JMP:     pc = i->imm;                                                   NEXT;
+L_JC:      if (flags & FC) pc = i->imm;                                   NEXT;
+L_ILL:     return;
+}
+\end{ccode}
+\emph{(Ove dvije varijante nisu u originalu -- napisane su kao šablon za slične postavke. Direktna verzija radi jednostavnosti ignoriše samomodifikujući kod.)}
+
+% ------------------------------------------------------------
+\subsection{Zadatak 2 -- kodiranje instrukcija u tri formata}
+\begin{postavka}{32--33}
+Pretpostavivši da je domaćinski procesor little endian sa 32-bitnim adresama, kodirati instrukcije
+\code{LOAD R0,[2049]}, \code{LOAD R2,R3}, \code{ADD R3,R5}, \code{JC 4097}:
+(a) u prirodnom formatu, (b) u formatu za predekodiranje, (c) u formatu za direktno poravnato interpretiranje,
+ako je implementacioni kod instrukcija na adresama:
+\code{LOAD Rr,Rp} 0x2A3E20, \code{AND} 0x2A3E32, \code{ADD} 0x2A3E45, \code{LOAD Rr,[a]} 0x2A3E60,
+\code{LOAD [a],Rr} 0x2A3E70, \code{JMP} 0x2A3E80, \code{JC} 0x2A3EA8.
+\end{postavka}
+
+\begin{recept}
+\begin{enumerate}
+  \item Adrese u hex: $2049 = \code{0x0801}$, $4097 = \code{0x1001}$ $\Rightarrow$ little endian: \code{01 08}, \code{01 10}.
+  \item (a) Složi bitove po tabeli kodiranja.
+  \item (b) Struktura \code{\{char opcode; char rd, rs; short imm;\}} = 5 bajta. \code{opcode} = \emph{redni broj} operacije
+        (LOAD rr=0, AND=1, ADD=2, LOAD m=3, STORE m=4, JMP=5, JC=6). Nekorištena polja = \code{FF}.
+  \item (c) Ista struktura, ali prvo polje je \code{void *rutina} = 32-bitna adresa \textbf{little endian} (4 bajta) $\Rightarrow$ 8 bajta.
+\end{enumerate}
+\end{recept}
+
+\textbf{(a) Prirodni format}
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Instrukcija & Bitovi & Hex\\
+\midrule
+\code{LOAD R0,[2049]} & \code{11 000 000}\ \ \code{00000001}\ \ \code{00001000} & \code{C0 01 08}\\
+\code{LOAD R2,R3} & \code{00 010 011} & \code{13}\\
+\code{ADD R3,R5} & \code{10 011 101} & \code{9D}\\
+\code{JC 4097} & \code{11 001 010}\ \ \code{00000001}\ \ \code{00010000} & \code{CA 01 10}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{(b) Predekodiranje} -- \code{struct a \{ char opcode; char rd, rs; short int immediate; \}}
+\begin{center}\small
+\begin{tabular}{@{}lccccl@{}}
+\toprule
+Instrukcija & opcode & rd & rs & immediate (LE) & Hex\\
+\midrule
+\code{LOAD R0,[2049]} & 03 & 00 & FF & 01 08 & \code{03 00 FF 01 08}\\
+\code{LOAD R2,R3} & 00 & 02 & 03 & FF FF & \code{00 02 03 FF FF}\\
+\code{ADD R3,R5} & 02 & 03 & 05 & FF FF & \code{02 03 05 FF FF}\\
+\code{JC 4097} & 06 & FF & FF & 01 10 & \code{06 FF FF 01 10}\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{(c) Direktno poravnato} -- \code{struct a \{ void *rutina; char rd, rs; short int immediate; \}}
+\begin{center}\small
+\begin{tabular}{@{}lcccl@{}}
+\toprule
+Instrukcija & rutina (LE, 4 B) & rd rs & imm & Hex\\
+\midrule
+\code{LOAD R0,[2049]} & 0x002A3E60 & 00 FF & 01 08 & \code{60 3E 2A 00 00 FF 01 08}\\
+\code{LOAD R2,R3} & 0x002A3E20 & 02 03 & FF FF & \code{20 3E 2A 00 02 03 FF FF}\\
+\code{ADD R3,R5} & 0x002A3E45 & 03 05 & FF FF & \code{45 3E 2A 00 03 05 FF FF}\\
+\code{JC 4097} & 0x002A3EA8 & FF FF & 01 10 & \code{A8 3E 2A 00 FF FF 01 10}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{ispit}
+U originalu (b) dio u binarnom zapisu ima „\code{111111111}“ (9 bita) -- tipfeler; hex vrijednosti su tačne.
+Najčešća greška: zaboraviti \textbf{little endian} (niži bajt prvi) i kod adrese rutine i kod neposredne vrijednosti.
+\end{ispit}
+
+% ------------------------------------------------------------
+\subsection{Zadatak 3 -- dinamička binarna translacija na i386}
+\begin{postavka}{33}
+Na adresama se nalaze instrukcije:
+\code{0: LOAD R0,[20]} $\cdot$ \code{3: ADD R0,R1} $\cdot$ \code{4: JC 80} $\cdot$ \code{7: AND R2,R8} $\cdot$
+\code{8: JMP 120} $\cdot$ \code{11: ADD R5,R6} $\cdot$ \code{12: JMP 50}.
+Odredišna mašina je Intel 386. Koristeći dinamičku BT prikazati ekvivalentni kod ako su registri smješteni od adrese 10000,
+emulirana memorija na adresi 50000, a emulacijski menadžer na adresi 2000.
+\end{postavka}
+
+\begin{recept}[: DBT na papiru]
+\begin{enumerate}
+  \item Izračunaj adrese (1 ili 3 bajta po instrukciji) i podijeli kod na \textbf{osnovne blokove} -- svaki završava skokom:
+        \code{[0..6]} (kraj: \code{JC 80}), \code{[7..10]} (kraj: \code{JMP 120}), \code{[11..14]} (kraj: \code{JMP 50}).
+  \item Registar $R_i$ = memorija \code{[10000+i]}; gostujuća adresa $x$ = \code{[50000+x]}. Radi preko \code{AL}.
+  \item Svaka gostujuća operacija: \code{MOV AL,[Rd]} / \code{op AL,[Rs]} / \code{MOV [Rd],AL}.
+  \item Svaki izlaz iz bloka = \code{CALL 2000} (skok u EM) iza kojeg je \code{DW <sljedeći SPC>}.
+        EM sa steka uzme povratnu adresu, s nje pročita \code{DW} = izvorni PC na koji treba ići, i pogleda SPC$\to$TPC tabelu.
+  \item Uslovni skok: \code{Jcc} na mali „stub“ \code{CALL 2000 / DW cilj}; nastavak (pad-kroz) je sljedeći blok ili još jedan \code{CALL 2000 / DW}.
+\end{enumerate}
+\end{recept}
+
+\textbf{Rješenje} (raspoređeno po blokovima; u originalu je isto, samo u tri kolone):
+\begin{asmcode}
+; ---- blok SPC 0..6 -------------------------------------------
+        MOV  AL,[50020]     ; LOAD R0,[20]   (gost. memorija 50000+20)
+        MOV  [10000],AL
+        MOV  AL,[10000]     ; ADD R0,R1
+        ADD  AL,[10001]
+        MOV  [10000],AL     ; MOV ne mijenja CF -> JC vidi carry od ADD
+        JC   IZL            ; JC 80
+; ---- blok SPC 7..10 (u originalu stavljen odmah iza -> pad-kroz) --
+        MOV  AL,[10002]     ; "AND R2,R8"  (vidi napomenu)
+        ADD  AL,[10008]
+        MOV  [10002],AL
+        CALL 2000           ; JMP 120 -> u EM
+        DW   120            ;   sljedeci izvorni PC
+IZL:    CALL 2000           ; skok iz JC 80 -> u EM
+        DW   80
+; ---- blok SPC 11..14 -----------------------------------------
+        MOV  AL,[10005]     ; ADD R5,R6
+        ADD  AL,[10006]
+        MOV  [10005],AL
+        CALL 2000           ; JMP 50 -> u EM
+        DW   50
+\end{asmcode}
+\begin{intuicija}[: zašto CALL, a ne JMP?]
+\code{CALL 2000} stavi na stek adresu bajta iza sebe -- a tu je \code{DW cilj}. Tako EM jednim čitanjem dobije
+\emph{koji izvorni PC} treba sljedeći. Kad se odredišni blok jednom prevede, EM može \code{CALL 2000} zamijeniti direktnim
+\code{JMP} na prevedeni blok (\textbf{uvezivanje blokova}, teorija str.~28). Simulirani PC se ne ažurira poslije svake instrukcije --
+samo na izlazu iz bloka (preko \code{DW}).
+\end{intuicija}
+\begin{ispit}[: nedosljednosti u originalu]
+\begin{itemize}
+  \item Instrukcija \code{AND R2,R8} -- registar \code{R8} ne postoji (3 bita $\Rightarrow$ R0..R7); i u tabeli kodiranja se javlja „\code{ADD R0,R8}“ kao primjer. Tipfeler.
+  \item Original \code{AND} prevodi sa \code{ADD AL,[10008]}. Semantički ispravno bi bilo \code{AND AL,[10000+p]} (x86 \code{AND} i postavlja CF=0, isto kao gost).
+  \item Ako se blok \code{7..10} \emph{ne} stavi odmah iza prvog, prvom bloku na kraj treba dodati \code{CALL 2000 / DW 7} (pad-kroz u EM).
+\end{itemize}
+\end{ispit}
+
+% ============================================================
+\section{Procesne VM -- zadatak}\label{sec:z-proc}
+% ============================================================
+\subsection{Zadatak 1 -- koje pozive zamijeniti}
+\begin{postavka}{48}
+Na domaćinskoj platformi koja \textbf{nije Unix tipa} učitan je proces nastao od sljedećeg \textbf{statički linkovanog} C programa.
+Koje pozive treba zamijeniti prilikom učitavanja ovog procesa?
+\begin{ccode}
+#include <unistd.h>
+#include <stdio.h>
+int main() {
+    int n1 = fork();
+    int n2 = fork();
+    if (n1 > 0 && n2 > 0) {
+        printf("parent\n");
+        printf("%d %d \n", n1, n2);
+        printf(" my id is %d \n", getpid());
+    }
+    return 0;
+}
+\end{ccode}
+\end{postavka}
+\textbf{Rješenje:} \code{fork} i \code{getpid} se svode na \textbf{sistemske pozive u jezgro} -- njih treba prepakovati i preusmjeriti
+(emulator OS poziva, teorija str.~36 i 44). \code{printf} je \textbf{bibliotečka funkcija} C jezika i (zbog statičkog linkovanja)
+cijela je ugrađena u proces, pa se \textbf{ne mijenja}.
+
+\begin{recept}[: „koje pozive zamijeniti“]
+\begin{itemize}
+  \item \textbf{Zamijeniti}: sve što je stvarni ulaz u jezgro gostujućeg OS (Unix: \code{fork, exec*, getpid, read, write, open, close, exit, kill, mmap}\dots).
+  \item \textbf{Ne dirati}: bibliotečke funkcije koje su statički linkovane u proces (\code{printf, strlen, malloc}\dots) -- one su običan kod gosta.
+  \item Ako je program \emph{dinamički} linkovan, mogu se presretati i pozivi biblioteka (npr.\ cijela \code{libc}) -- tada je odgovor drugačiji.
+  \item Semantička translacija: Unix \code{fork} na Windows domaćinu nema direktan ekvivalent (\code{CreateProcess} ne kopira adresni prostor) -- primjer
+        da semantička translacija može biti teška (str.~44).
+\end{itemize}
+\end{recept}
+\begin{ispit}
+Suptilnost: \code{printf} se ne mijenja, ali \emph{unutar} njega se na kraju izvrši sistemski poziv \code{write} -- a taj se, kao i svaki
+sistemski poziv, presreće. Ako treba „pokazati da razumiješ“, ovo je dobra rečenica za dodati.
+\end{ispit}
+
+% ============================================================
+\section{HLL VM -- zadatak}\label{sec:z-hll}
+% ============================================================
+\subsection{Zadatak 1 -- prevod Java koda u bytecode}
+\begin{postavka}{70--71}
+Kako će se prevesti sljedeći Java kod?
+\begin{javacode}
+outer:
+for (int i = 2; i < 1000; i++) {
+    for (int j = 2; j < i; j++) {
+        if (i % j == 0)
+            continue outer;
+    }
+    System.out.println(i);
+}
+\end{javacode}
+\end{postavka}
+
+\textbf{Rješenje} (lokalna varijabla 0 = \code{args} iz \code{main}, pa je \code{i} u 1, \code{j} u 2):
+\begin{jvmcode}
+ 0: iconst_2              // i = 2
+ 1: istore_1
+ 2: iload_1               // --- uslov vanjske petlje ---
+ 3: sipush 1000           //   1000 > 127, pa sipush (ne bipush)
+ 6: if_icmpge 44          //   i >= 1000 -> kraj   (OBRNUT uslov!)
+ 9: iconst_2              // j = 2
+10: istore_2
+11: iload_2               // --- uslov unutrasnje petlje ---
+12: iload_1
+13: if_icmpge 31          //   j >= i -> izadji iz unutrasnje
+16: iload_1               // i % j
+17: iload_2
+18: irem
+19: ifne 25               //   != 0 -> preskoci continue
+22: goto 38               //   continue outer  -> na i++
+25: iinc 2, 1             // j++
+28: goto 11
+31: getstatic #84         // System.out
+34: iload_1
+35: invokevirtual #85     // println(int)
+38: iinc 1, 1             // i++
+41: goto 2
+44: return
+\end{jvmcode}
+
+\begin{recept}[: prevođenje Java koda u bytecode]
+\begin{enumerate}
+  \item \textbf{Lokalne varijable}: slot 0 = \code{this} (instance metod) ili \code{args} (\code{static main}); zatim parametri, pa lokalne redom deklarisanja.
+  \item \textbf{Izraz} = postfiksni (stek): \code{a \% b} $\to$ \code{iload a, iload b, irem}.
+  \item \textbf{Konstante}: $-1..5$ \code{iconst\_n} (1 B); $-128..127$ \code{bipush} (2 B); do $\pm$32767 \code{sipush} (3 B); veće \code{ldc} (2 B).
+  \item \textbf{for petlja}: \code{init; L: uslov; if\_<obrnuto> KRAJ; tijelo; iinc; goto L; KRAJ:}.
+        Uslov se \textbf{obrće}: \code{i < 1000} $\to$ \code{if\_icmpge}; \code{x == 0} $\to$ \code{ifne} (preskoči tijelo).
+  \item \code{continue outer} = \code{goto} na inkrement vanjske petlje; \code{break} = \code{goto} iza petlje.
+  \item \textbf{Adrese} (offseti) -- sabiraj dužine: 1 B (\code{iconst, iload\_n, istore\_n, iadd, irem, imul, iaload, ireturn, return}),
+        2 B (\code{bipush, iload n, ldc}), 3 B (\code{sipush, if*, goto, iinc, getfield, getstatic, invokevirtual}).
+        \code{javap} prikazuje apsolutne ciljeve, a u stvarnom bytecodeu je pomak relativan (npr.\ na 6: $44-6=+38$).
+  \item \code{System.out.println(x)} = \code{getstatic System.out; <x na stek>; invokevirtual println}.
+\end{enumerate}
+\end{recept}
+
+\subsubsection{Dodatni primjer za vježbu (nije u originalu): konstruktor \code{Rectangle}}
+Metod \code{perimeter} je preveden u teoriji (str.~63--64). Konstruktor istog primjera bi izgledao ovako:
+\begin{javacode}
+public Rectangle(int length, int width) {
+    sides = new int[2];  sides[0] = length;  sides[1] = width;
+}
+\end{javacode}
+\begin{jvmcode}
+ 0: aload_0
+ 1: invokespecial #1      // super() = Object.<init>
+ 4: aload_0               // this
+ 5: iconst_2
+ 6: newarray int          // new int[2]   (newarray ima 1 B tipa)
+ 8: putfield #2           // this.sides = ...
+11: aload_0
+12: getfield #2           // sides
+15: iconst_0
+16: iload_1               // length (slot 1)
+17: iastore               // sides[0] = length
+18: aload_0
+19: getfield #2
+22: iconst_1
+23: iload_2               // width (slot 2)
+24: iastore               // sides[1] = width
+25: return
+\end{jvmcode}
+
+% ============================================================
+\section{Sistemske VM -- zadaci}\label{sec:z-sis}
+% ============================================================
+\subsection{Zadatak 1 -- zamjena osjetljivih instrukcija}
+\begin{postavka}{88}
+Monitor virtualnih mašina na i386 bez VT-x uočio je sljedeću sekvencu u jezgru gosta. Interapt vektor \code{3Eh} je preusmjeren na VMM.
+Opkod \code{INT} je \code{CD nn}. Kako izgleda popravljeni kod?
+\begin{asmcode}
+0A112000  50          push eax
+0A112001  51          push ecx
+0A112002  740F        jz   0A112013h
+0A112004  9C          pushf
+0A112005  B950000000  mov  ecx,80
+0A11200A  EC          in   al,dx
+0A11200B  3C50        cmp  al,80
+0A11200D  7401        jz   0A112010h
+0A11200F  43          inc  ebx
+0A112010  E2F8        loop 0A11200Ah
+0A112012  9D          popf
+0A112013  59          pop  ecx
+0A112014  58          pop  eax
+0A112015  C3          ret
+\end{asmcode}
+\end{postavka}
+
+\begin{recept}[: patch osjetljivih instrukcija (hibridna virtualizacija, str.~77--78)]
+\begin{enumerate}
+  \item Nađi osjetljive instrukcije (lista str.~78): ovdje \code{in al,dx} (\code{EC}) i \code{popf} (\code{9D}).
+  \item Svaku zamijeni sa \code{INT 3Eh} = \code{CD 3E} (\textbf{2 bajta}). Ako je original kraći (1 bajt), \textbf{pregazi se i bajt sljedeće instrukcije}.
+  \item Originalne bajtove sačuvaj u \textbf{tablici zamjena} (adresa $\to$ 2 bajta) -- VMM iz nje zna šta da emulira.
+  \item Provjeri sve \textbf{skokove}: ako neki skače \emph{u pregaženu instrukciju} (ne na početak \code{INT}-a), i taj skok se mora zamijeniti sa \code{INT 3Eh}
+        (VMM će ga emulirati).
+  \item Ostaci pregaženih instrukcija (pola instrukcije) ostaju u kodu kao podaci (\code{db}) -- nikad se ne izvršavaju, jer VMM poslije emulacije vraća izvršenje iza njih.
+\end{enumerate}
+\end{recept}
+
+\textbf{Rješenje:}
+\begin{asmcode}
+0A112000  50          push eax
+0A112001  51          push ecx
+0A112002  CD3E        int  3Eh      ; bio: jz 0A112013h (cilj 2013 je pregazen!)
+0A112004  9C          pushf
+0A112005  B950000000  mov  ecx,80
+0A11200A  CD3E        int  3Eh      ; bio: in al,dx  + prvi bajt cmp (3C)
+0A11200C  50          db   80       ; ostatak "cmp al,80" (50h = 80)
+0A11200D  7401        jz   0A112010h
+0A11200F  43          inc  ebx
+0A112010  E2F8        loop 0A11200Ah ; cilj = pocetak INT-a -> OK
+0A112012  CD3E        int  3Eh      ; bio: popf + pop ecx (59)
+0A112014  58          pop  eax
+0A112015  C3          ret
+\end{asmcode}
+Tablica zamjena:
+\begin{center}\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Adresa & Originalni bajtovi & Šta je bilo\\
+\midrule
+\code{0A112002} & \code{74 0F} & \code{jz 0A112013h}\\
+\code{0A11200A} & \code{EC 3C} & \code{in al,dx} + 1.\ bajt \code{cmp al,80}\\
+\code{0A112012} & \code{9D 59} & \code{popf} + \code{pop ecx}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{intuicija}[: zašto baš ti skokovi]
+\code{popf} (1 B) na \code{2012} postaje \code{CD 3E} i pregazi \code{pop ecx} na \code{2013}. Skok \code{jz 0A112013h} sada bi skočio
+\emph{usred} \code{INT} instrukcije (na bajt \code{3E}) -- zato i on postaje \code{INT 3Eh}, pa VMM emulira skok (i, ako treba, \code{pop ecx}).
+\code{loop 0A11200Ah} skače tačno na početak novog \code{INT}-a -- to je u redu. \code{jz 0A112010h} skače na netaknutu instrukciju -- u redu.
+\end{intuicija}
+\begin{ispit}
+Prema listi osjetljivih instrukcija (str.~78) i \code{PUSHF} (\code{9C} na \code{0A112004}) spada u osjetljive (čita EFLAGS sa IOPL/IF),
+ali ga rješenje iz originala \textbf{ne mijenja}. Na ispitu prati original, ali je dobro napomenuti da bi strogo gledano i \code{pushf}
+trebalo zamijeniti.
+\end{ispit}
+
+% ------------------------------------------------------------
+\subsection{Zadatak 2 -- tablice stranica u sjeni}
+\begin{postavka}{89}
+Sistem ima 64K virtualnog prostora na domaćinu i na sve tri gostujuće platforme; stranica je 4K (16 stranica, \code{0..F}).
+Tablice virtualne memorije trenutnih procesa gostiju (\code{X} = stranica nije u memoriji):
+
+\small
+\centering
+\begin{tabular}{@{}c|cccccccccccccccc@{}}
+\toprule
+Strana & 0&1&2&3&4&5&6&7&8&9&A&B&C&D&E&F\\
+\midrule
+Gost 1 (tablica na \code{B000}) & 5&2&8&X&X&4&3&X&X&X&7&B&X&X&A&X\\
+Gost 2 (tablica na \code{C000}) & 5&2&6&4&X&0&3&X&X&X&7&X&C&X&A&X\\
+Gost 3 (tablica na \code{B000}) & 8&7&X&X&X&X&X&X&X&X&X&B&X&X&X&X\\
+\bottomrule
+\end{tabular}
+
+\raggedright
+Formirati tablice stranica u sjeni ako su OS1 dodijeljeni okviri 0,1,2,3, OS2 okviri 4,5,6, a OS3 okviri 7,8.
+\end{postavka}
+
+\begin{recept}[: tablica u sjeni]
+\begin{enumerate}
+  \item Okviri u gostovoj tablici su \textbf{realistični} (gost misli da su fizički) -- \emph{ne prepisuju se}; stvarne okvire dodjeljuje VMM iz liste okvira tog gosta.
+  \item \textbf{Prvo stranica u kojoj je sama tablica stranica} (adresa tablice \code{B000} $\Rightarrow$ stranica \code{B}; \code{C000} $\Rightarrow$ \code{C}):
+        dobija prvi slobodni okvir i oznaku \textbf{read only} -- da bi svaki upis gosta u svoju tablicu izazvao \textbf{trap u VMM} (str.~79).
+  \item Zatim preostali okviri idu \textbf{prisutnim} stranicama gosta (one koje u gostovoj tablici nisu \code{X}) redom od najniže stranice.
+  \item Kad ponestane okvira, ostale stranice su \code{X} u sjeni -- pristup izaziva grešku stranice koju obrađuje VMM.
+\end{enumerate}
+\end{recept}
+
+\textbf{Rješenje:}
+\begin{center}\small
+\begin{tabular}{@{}c|cccccccccccccccc@{}}
+\toprule
+Strana & 0&1&2&3&4&5&6&7&8&9&A&B&C&D&E&F\\
+\midrule
+Gost 1 (okviri 0--3) & 1&2&3&X&X&X&X&X&X&X&X&\textbf{0 RO}&X&X&X&X\\
+Gost 2 (okviri 4--6) & 5&6&X&X&X&X&X&X&X&X&X&X&\textbf{4 RO}&X&X&X\\
+Gost 3 (okviri 7--8) & 8&X&X&X&X&X&X&X&X&X&X&\textbf{7 RO}&X&X&X&X\\
+\bottomrule
+\end{tabular}
+\end{center}
+\begin{itemize}
+  \item \textbf{Gost 1}: prisutne stranice 0,1,2,5,6,A,B,E. Tablica (B) $\to$ okvir 0 RO; zatim 0$\to$1, 1$\to$2, 2$\to$3. Okviri potrošeni, ostalo X.
+  \item \textbf{Gost 2}: prisutne 0,1,2,3,5,6,A,C,E. Tablica (C) $\to$ 4 RO; 0$\to$5, 1$\to$6.
+  \item \textbf{Gost 3}: prisutne 0,1,B. Tablica (B) $\to$ 7 RO; 0$\to$8; stranica 1 nema okvira $\Rightarrow$ X.
+\end{itemize}
+\begin{intuicija}
+Gost 1 i Gost 3 \emph{oba} misle da im je tablica na \code{B000} i da je stranica 0 u okviru 5/8 -- ali u stvarnosti dobijaju potpuno
+različite fizičke okvire. To je cijela poenta tablica u sjeni: \textbf{realistična} adresa gosta $\ne$ \textbf{fizička} adresa.
+\end{intuicija}
+
+% ============================================================
+\section{Riješeni primjeri u teoriji koji liče na zadatke}
+% ============================================================
+Nisu označeni kao zadaci, ali su urađeni korak po korak u originalu i mogu poslužiti kao šablon:
+\begin{center}\small
+\par\noindent\begin{tabularx}{\linewidth}{@{}Xrl@{}}
+\toprule
+Primjer & Str. & Ovdje\\
+\midrule
+Prosto interpretiranje PowerPC (LWZ, ALU) & 14 & \S2.2\\
+Poravnato interpretiranje; predekodiranje; direktno poravnato & 15, 17 & \S2.2\\
+Poziciono ovisno (Z80 na 80286 i na 68000) & 16 & \S2.2\\
+IA-32 struktura instrukcije, FetchDecode, cpu\_loop, ADD\_RX & 19--21 & \S2.3\\
+BT x86 $\to$ PowerPC (naivno i sa mapiranjem registara) & 22--23 & \S2.4\\
+Indirektni skok -- pogrešan naivni prevod & 25 & \S2.4\\
+DBT blokovi x86 $\to$ PowerPC sa \code{bl F000} & 27 & slika u originalu\\
+Softversko predviđanje skokova & 28 & \S2.5\\
+Softverska translacija stranica (PowerPC) & 38 & \S3.3\\
+Samomodifikacija argumenta $\to$ \code{lwz/add} & 41 & \S3.4\\
+JVM \code{perimeter()}; JVM vs.\ CIL & 63--64, 68 & \S4.3, \S4.4\\
+Dalvik instrukcije; Python bytecode & 69, 70 & \S4.5, \S4.6\\
+VMware redoslijed U/I operacija & 83 & \S5.7\\
+\code{losetup}/\code{mount}; VLAN MAC tablica; VRF & 93, 101 & \S6\\
+\bottomrule
+\end{tabularx}
+\end{center}
+\clearpage

@@ -1,0 +1,545 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{cite}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{algorithmic}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{xurl}
+\usepackage{textcomp}
+\usepackage{xcolor}
+\usepackage{float}
+\def\BibTeX{{\rm B\kern-.05em{\sc i\kern-.025em b}\kern-.08em
+    T\kern-.1667em\lower.7ex\hbox{E}\kern-.125emX}}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[main=croatian, english]{babel}
+
+\begin{document}
+
+\title{Informacioni sistem za saobraćajne prekršaje}
+
+\author{
+    \IEEEauthorblockN{Amina Lukovac, Ilma Cvrk, Imran Vlajčić, Hamza Husović, }
+    \IEEEauthorblockN{Hana Hodžić, Amna Glamoč, Bakir Činjarević, Tarik Fetahović}
+    \IEEEauthorblockN{Mentor: prof. dr. Almir Karabegović}
+    \IEEEauthorblockA{\textit{Odsjek za računarstvo i informatiku, Elektrotehnički fakultet, Univerzitet u Sarajevu} \\
+    Sarajevo, Bosna i Hercegovina \\
+    \{alukovac1, icvrk1, ivlajcic1, hhusovic1, hhodzic9, aglamoc1, bcinjarevic1, tfetahovic1\}@etf.unsa.ba}
+}
+
+\maketitle 
+
+\begin{abstract}
+Ovaj rad predstavlja projektovanje informacionog sistema za upravljanje saobraćajnim prekršajima u Bosni i Hercegovini, s ciljem zamjene sporog papirnog procesa digitalnim rješenjem. Sistem obuhvata module za digitalno evidentiranje prekršaja na terenu, automatsko generisanje i dostavu prekršajnih naloga, praćenje statusa plaćanja te online portal za građane. Predložena arhitektura zasnovana je na React/Node.js/PostgreSQL stacku s jasno razdvojenim slojevima i podrškom za integraciju s vanjskim institucionalnim sistemima. Ključni rizici uključuju institucionalnu fragmentiranost i zakonska ograničenja, dok sistem donosi mjerljive prednosti u vidu bržeg administrativnog procesa, smanjenja ljudske greške i poboljšanja usluga građanima.
+\end{abstract}
+
+\section{Uvod}
+Ovaj projekat radi se u okviru kursa \textit{Projektovanje informacionih sistema} \cite{pis-etf}, na trećoj godini prvog ciklusa studija Odsjeka za računarstvo i informatiku, Elektrotehnički fakultet, Univerzitet u Sarajevu.
+
+\subsection{Opseg i značaj teme}
+Svaki put kada policija zaustavi vozača zbog prekoračenja brzine, nepropisnog parkiranja ili prolaska kroz crveno svjetlo, pokreće se niz administrativnih koraka. Taj prekršaj se treba evidentirati, dokumentovati, proslijediti nadležnoj instituciji, obraditi i na kraju dostaviti u vidu zvaničnog obavještenja ili novčane kazne. U Bosni i Hercegovini taj proces, koji se odvija desetine hiljada puta godišnje, i dalje se u velikoj mjeri oslanja na papirnu dokumentaciju, ručni unos podataka i fizičku dostavu pošte između institucija \cite{fmup-saobracaj}. Rezultat takvog načina rada vidljiv je u svakodnevnoj praksi gdje građani Kantona Sarajevo primaju obavještenja o počinjenom prekršaju s kašnjenjem od nekoliko mjeseci, a u pojedinim slučajevima čak i nakon godinu dana od trenutka kada je prekršaj počinjen \cite{mup-ks}. Kada kazna stigne toliko kasno, često više ne znamo ni kada ni gdje se desio prekršaj, što znači da sankcija ne ispunjava svoju osnovnu svrhu, da osvijesti osobu o nepravilnom ponašanju i odvrati je od ponavljanja. Digitalizacija ovakvih administrativnih procesa prepoznata je kao jedan od ključnih uslova koje Evropska unija postavlja pred Bosnu i Hercegovinu u procesu evropskih integracija, a izvještaj Evropske komisije o napretku BiH za 2023. godinu eksplicitno ukazuje na zaostajanje u oblasti modernizacije javnih usluga \cite{eu-bih-report}. Strategija razvoja informacionog društva Federacije BiH takođe prepoznaje upravo ovakve projekte, koji zamjenjuju spore i nepouzdane procese, kao prioritetne investicije u modernizaciju javne uprave \cite{fbih-digitalizacija}. Pored javnog sektora, interes za ažurnim i pouzdanim podacima o prekršajnom dosijeu vozača i vozila postoji i u privatnom sektoru: osiguravajuća društva, advokatske kancelarije i servisi za tehnički pregled vozila svakodnevno trebaju takve informacije za obavljanje svoje djelatnosti \cite{bihamk-stat}. Sve navedeno jasno ukazuje da je ova tema odgovor na konkretne, dobro poznate probleme koji pogađaju i institucije i građane.
+
+Ključni problem u obradi saobraćajnih prekršaja u BiH nije to što zakoni i propisi ne postoje; oni postoje i jasno propisuju rokove i procedure. Problem je što ne postoji efikasan informacioni sistem koji bi te procedure sprovodio u djelo na dosljedan i brz način. Podaci o prekršajima, vozačima i vozilima nalaze se u različitim, međusobno nepovezanim evidencijama policije, sudova i registarskih organa, a komunikacija između tih institucija odvija se sporim i nepouzdanim kanalima koji lako dovode do grešaka, gubitka dokumentacije i kašnjenja \cite{ec-egovernment}. Direktna posljedica toga je i niska stopa naplate novčanih kazni. Kada nema automatskog sistema koji prati da li je kazna plaćena i koji u suprotnom pokreće daljnje mjere, veliki broj izrečenih sankcija jednostavno ostane neplaćen bez ikakvih daljnjih posljedica. Prema istraživanjima Ujedinjenih nacija o stanju e-uprave u svijetu, upravo integracija podataka između institucija i automatizacija administrativnih tokova dokumentacije predstavljaju najveće faktore koji određuju efikasnost javnih usluga, a države s niskim stepenom digitalne integracije konzistentno bilježe sporije postupke i slabiju naplatu javnih prihoda \cite{un-egovernment}. Predloženi informacioni sistem značajan je na tri načina: po inovativnosti, jer integrisano digitalno rješenje ove vrste u BiH trenutno ne postoji; po boljoj strukturisanosti, jer uvodi jasno definisan digitalni tok dokumenata umjesto papirnog procesa; te po mjerljivoj efikasnosti, jer svaki korak od evidentiranja do naplate kazne postaje brži, provjerljiv i dokumentovan \cite{fbih-digitalizacija}.
+
+Upotrebljivost ovakvog sistema zasniva se na jednostavnoj ideji: svaki proces koji se trenutno odvija ručno, papirno i sporo može biti poboljšan uvođenjem digitalnog rješenja koje automatizuje rutinske korake, smanjuje mogućnost ljudske greške i ubrzava tok informacija između svih uključenih strana. Svjetska banka u svojoj analizi digitalizacije javnih usluga u zemljama u razvoju dokumentuje da projekti koji digitalizuju administrativne procese u javnom sektoru dosljedno rezultiraju smanjenjem operativnih troškova institucija, bržim rješavanjem predmeta i višim stepenom zadovoljstva građana uslugama javne uprave \cite{worldbank-digital}. Uzimajući u obzir da BiH već ima zakonski okvir za saobraćajne prekršaje, ali ne i tehnološku infrastrukturu da ga efikasno primijeni, predloženi sistem ne zahtijeva mijenjanje propisa već isključivo poboljšanje procesa, što ga čini realno ostvarivim i opravdanim projektom.
+Projekat ima sljedeće precizno definirane ciljeve:
+\begin{enumerate}
+\item \textbf{Digitalizacija i centralizacija evidencije prekršaja}: Uspostaviti jedinstvenu digitalnu bazu podataka saobraćajnih prekršaja koja je u realnom vremenu dostupna svim ovlaštenim institucijama kao što su MUP, sudovi i tužilaštvo, čime se eliminišu nepovezane i neusklađene papirne evidencije.
+\item \textbf{Automatizacija procesa dostave prekršajnog naloga}:  Uvesti automatsko generisanje i slanje zvaničnog obavještenja o prekršaju odmah nakon što je prekršaj evidentiran na terenu, čime se otklanjaju kašnjenja koja danas mogu trajati i do godinu dana.
+\item \textbf{Povećanje stope naplate novčanih kazni}:  Implementirati modul za praćenje statusa plaćanja svake izrečene kazne te automatsko pokretanje zakonski predviđenih mjera u slučaju neplaćanja, čime se povećava pravična primjena zakona i prihodi budžeta.
+\item \textbf{Uvođenje online portala za građane}: Omogućiti svakom građaninu siguran uvid u vlastite prekršaje i mogućnost elektronskog plaćanja kazne bez potrebe za fizičkim odlaskom u nadležnu instituciju.
+\item \textbf{Osiguranje sigurnosti i integriteta podataka}: Implementirati mehanizme kontrole pristupa, autentifikacije korisnika i revizijskog traga svih izmjena u sistemu, kako bi se spriječile zloupotrebe i osigurala usklađenost s propisima o zaštiti ličnih podataka.
+\end{enumerate}
+
+\subsection{Organizacija sekcija rada}
+U ovoj sekciji opisan je značaj odabrane teme. U sekciji \ref{s2} biti će dat detaljan pregled dostupne literature. Sekcija \ref{s3} opisuje dizajn predloženog informacionog sistema, s aspekta funkcionalnih i nefunkcionalnih zahtjeva. U sekciji \ref{s4} opisana je predložena arhitektura informacionog sistema. Konačno, sekcija \ref{s5} sadrži opis ograničenja i rizika za uvođenje predloženog sistema, te daje smjernice za dalji rad budućim istraživačima.
+
+\section{Pregled postojećih sistema}
+\label{s2}
+
+\subsection{Stanje dostupne literature}
+
+Akademska istraživanja koja se bave digitalizacijom upravljanja saobraćajnim prekršajima mogu se podijeliti u nekoliko tematskih skupina: sistemi za automatsko otkrivanje prekršaja zasnovani na računarskom vidu, integrirana administrativna rješenja za obradu prekršajnih naloga, te studije o digitalizaciji javnih usluga i e-upravi. U nastavku je dat pregled najrelevantnijih radova iz svake od ovih kategorija.
+ 
+Aliane i saradnici u radu \cite{aliane2014} opisuju eksperimentalnu platformu naprednijih sistema za pomoć vozačima (ADAS) koja kombinuje podsistem računarskog vida za detekciju saobraćajnih znakova i jedinicu za snimanje događaja (EDR) za upravljanje saobraćajnim prekršajima. Sistem bilježi informacije o lokaciji, brzini i vrsti prekršaja u lokalnoj bazi podataka te ih vizualizira na geografskim kartama. Rad predstavlja jednu od pionirskih studija koja integriše detekciju prekršaja s njihovim evidentiranjem, što je direktno relevantno za predloženi sistem.
+ 
+Alaydrusl i saradnici u preglednom radu \cite{alaydrusl2021} analiziraju tehnologije korištene za izgradnju sistema za detekciju saobraćajnih prekršaja (TVDS), klasifikujući ih prema korištenim pristupima: VANET, RFID i umjetna inteligencija. Autori zaključuju da ne postoji sveobuhvatno istraživanje koje objedinjuje sve ove pristupe, te ističu integraciju podataka između institucija kao ključni neistraženi aspekt. Rad je objavljen u IOP Conference Series: Earth and Environmental Science i pregledao je 33 naučna rada objavljena pretežno u periodu 2017-2019.
+ 
+Asadianfam, Shamsi i Rasouli Kenari u radu \cite{pourmohammadi2020} projektuju i implementiraju platformu za detekciju saobraćajnih prekršaja zasnovanu na tehnologijama velikih podataka (big data), s ciljem identifikacije rizičnih ponašanja vozača. Sistem analizira velike količine podataka generisanih iz saobraćajnih sistema kako bi prepoznao obrasce nesigurne vožnje i podržao donošenje odluka u oblasti saobraćajne sigurnosti. Rad je značajan jer demonstrira primjenu big data arhitekture u obradi i analizi podataka o saobraćajnim prekršajima.
+ 
+Elsagheer Mohamed i saradnici u radu \cite{elsagheer2021} predlažu dva sistema za automatsko otkrivanje i prijavu prekoračenja brzine zasnovana na tehnologiji interneta vozila (IoV), bez potrebe za dodatnom infrastrukturom. Autori navode da sistemi zahtijevaju samo ažuriranje softvera na OBU (On-Board Unit), RSU (Road Side Unit) i Cloud Server jedinicama. Rad je objavljen u Journal of Advanced Transportation i demonstrira potencijal dinamičnog obračuna kazni na osnovu podataka prikupljenih putem IoV infrastrukture.
+ 
+Gehani i saradnici u radu \cite{gehani2024} opisuju sistem za detekciju kršenja saobraćajnih signala zasnovan na računarskom vidu, koji koristi COCO dataset s više od 348.000 označenih slika za trening. Sistem je sposoban detektovati vozila koja prolaze na crveno svjetlo i automatski klasificirati prekršaje. Rad je relevantan za segment evidentiranja prekršaja detektovanih kamerama.
+ 
+Nali u radu \cite{munyanga2018} opisuje dizajn sistema za upravljanje saobraćajnim kaznama u Zambiji, koji je arhitekturalno srodan predloženom rješenju za BiH. Autor identificira probleme manuelnog evidentiranja, papirnog toka dokumenata i sporog procesuiranja kazni. Predložena arhitektura uključuje module za evidentiranje prekršaja, generiranje naloga, obradu plaćanja i izvještavanje, te predstavlja relevantan referentni model za digitalizaciju procesa upravljanja saobraćajnim kaznama.
+ 
+Daniel, Laksmono i Fitriani u radu \cite{daniel2018} projektuju E-Traffic operativni informacioni sistem zasnovan na automatskom prepoznavanju registarskih tablica (ANPR) za detekciju saobraćajnih prekršaja i upravljanje novčanim kaznama u Indoneziji. Sistem integriše funkcionalnosti detekcije prekršaja i administracije kazni kroz centralizovani informacioni tok. Rad je relevantan jer pokazuje kako ANPR tehnologija može biti povezana sa sistemima za obradu i upravljanje prekršajima u okviru državnih institucija.
+ 
+De Souza i saradnici u preglednom radu \cite{desouza2017} daju sveobuhvatan pregled sistema za upravljanje saobraćajem (TMS), klasifikujući ih prema arhitekturi i ciljevima. Autori naglašavaju da integracija komunikacijskih protokola i dijeljenje podataka između institucija ostaju najzahtjevniji aspekti razvoja TMS-a. Rad pruža konceptualni okvir za kategorizaciju predloženog sistema unutar šireg ekosistema upravljanja saobraćajem.
+ 
+Androniceanu i Georgescu u radu \cite{androniceanu2024} analiziraju povezanost digitalizacije javne uprave i efektivnosti vlada u zemljama Evropske unije. Autori ističu da digitalizacija administrativnih procesa doprinosi efikasnijem radu institucija, boljoj dostupnosti javnih usluga i unapređenju kvaliteta upravljanja. Rad pruža teorijsku i empirijsku osnovu za sagledavanje potencijalnih koristi digitalizacije procesa upravljanja saobraćajnim prekršajima i administrativnih postupaka u BiH.
+ 
+Mannhardt i saradnici u radu \cite{mannhardt2015} objavljuju log stvarnih događaja iz informacionog sistema koji upravlja saobraćajnim kaznama, koji se koristi u istraživanjima rudarenja procesa (process mining). Ovaj skup podataka omogućava uvid u stvarne tokove obrade prekršajnih naloga, uključujući kašnjenja, izuzetke i ponavljajuće aktivnosti, te je korišten kao referentni model za definiciju tokova dokumentacije u predloženom sistemu.
+
+\subsection{Slični informacioni sistemi}
+
+U nastavku je prikazano pet informacionih sistema koji su danas u upotrebi u različitim zemljama, a koji se bave upravljanjem saobraćajnim prekršajima i digitalizacijom odgovarajućih administrativnih procesa.
+
+\textbf{eChallan - Indija (MoRTH).}
+Sistem eChallan \cite{echallan-india} razvijen je od strane Ministarstva cestovnog prometa i autocesta Indije (MoRTH) kao sveobuhvatno digitalno rješenje za provođenje saobraćajnih propisa. Sistem pokriva cijeli tok od evidentiranja prekršaja do naplate kazne: policajci na terenu koriste mobilnu aplikaciju za generiranje elektronskog naloga koji se automatski šalje vozaču putem SMS-a ili e-pošte, a građani mogu pregledati i platiti kazne putem web portala ili mobilne aplikacije mParivahan \cite{echallan-india}. Sistem je integrisan s nacionalnom bazom registrovanih vozila (Vahan) i vozačkih dozvola (Sarathi), čime se eliminiše ručno pretraživanje evidencija.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth,height=5cm,keepaspectratio]{eChallan.png}
+    \caption{Korisnički interfejs sistema eChallan u Indiji}
+    \label{fig:echallan}
+\end{figure}
+
+\textbf{NicheRMS365 - Ujedinjeno Kraljevstvo i ostale anglofone zemlje.}
+NicheRMS365 \cite{nicherms} komercijalni je sistem za upravljanje zapisima policije (Records Management System) koji koristi više od 136.000 policajaca u UK, SAD-u, Kanadi i Australiji. Sistem omogućava policijskim oficirima evidentiranje prekršaja i slučajeva s mobilnih uređaja, automatsko dijeljenje podataka između policijskih snaga, elektronsku pripremu predmeta za sud i integraciju s Nacionalnim policijskim računarskim sustavom (PNC) \cite{nicherms}. City of London Police istaknula je integraciju i dijeljenje podataka kao ključne razloge za odabir ovog sistema, a Wales Police dokumentuje uštede od 29.000 produktivnih sati godišnje nakon implementacije. Relevantnost za predloženi sistem leži u dokazanoj arhitekturi koja eliminira izolirane (silo) sisteme i stvara jedinstvenu evidenciju dostupnu svim ovlaštenim tijelima.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth,height=5cm,keepaspectratio]{NicheRMS365.png}
+    \caption{Korisnički interfejs sistema NicheRMS365 u UK}
+    \label{fig:nicherms365}
+\end{figure}
+
+\textbf{Truvelo CES (Civil Enforcement System) - Ujedinjeno Kraljevstvo.}
+Truvelo CES \cite{truvelo-vms} je pretraživačko rješenje za upravljanje prekršajima koje obrađuje sve vrste prekršaja u saobraćaju - prekoračenje brzine, prolazak kroz crveno, kršenje trake - prikupljene s različitih izvora: fiksnih kamera, mobilnih radara i ručnih uređaja. Sistem je direktno integrisan s bazama podataka DVLA (registracija vozila), Nacionalnim policijskim računarom (PNC) i sistemom za masovni ispis i dostavu obavještenja, čime se automatizira cijeli tok od detekcije do naplate kazne \cite{truvelo-vms}. Posebno je vrijedna integracija s platnim sustavima i sudovima, čime se provode daljnje mjere u slučaju neplaćanja. Ovaj sistem direktno odgovara funkcionalnom zahtjevu automatskog pokretanja zakonskih mjera koji je definisan u predloženom sistemu.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth,height=5cm,keepaspectratio]{Truvelo VMS.png}
+    \caption{Korisnički interfejs sistema Truvelo VMS u UK}
+    \label{fig:truvelovms}
+\end{figure}
+
+\textbf{E-Traffic - Hrvatska.}
+Hrvatska policija u okviru projekta modernizacije i digitalizacije saobraćajne policije razvila je aplikaciju koja omogućava policijskim oficirima pristup evidencijama vozila s registarskim tablicama iz zemalja koje nisu članice EU, te obradu prekršaja direktno na terenu \cite{mup-hrvatska}. Sistem je operativan od 2023. godine, a centralna lokacija za provođenje kazni otvorena je u Zadru iste godine. Kao susjedna zemlja u procesu europskih integracija, Hrvatska predstavlja neposredan i relevantan primjer modernizacije saobraćajne policije u regionu koji dijeli sličan pravni i institucionalni kontekst s BiH.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth,height=5cm,keepaspectratio]{eTraffic.png}
+    \caption{Korisnički interfejs sistema eTraffic u Hrvatskoj}
+    \label{fig:etraffic}
+\end{figure}
+
+\textbf{NEVDIS - Australija.}
+NEVDIS (National Exchange of Vehicle and Driver Information System) \cite{nevdis} centralizirana je nacionalna baza podataka svih registrovanih vozila u Australiji, pokrenuta 1998. godine pod upravljanjem organizacije Austroads. Sistem prikuplja podatke od svih osam australskih saveznih država i teritorija, integrira ih u jedinstven repozitorij dostupan zakonodavnim i policijskim tijelima, osiguravajućim kućama i servisima za tehničke preglede \cite{nevdis}. Ključna odlika sistema je međuinstitucionalnost: podaci o registraciji, historiji otpisa i krađe vozila dostupni su u realnom vremenu svim ovlaštenim entitetima putem standardiziranog API-ja. NEVDIS služi kao arhitekturalni referentni model za modul centralizovane baze vozila i vozača koji je definisan u predloženom informacionom sistemu.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth,height=5cm,keepaspectratio]{NEVDIS.png}
+    \caption{Korisnički interfejs sistema NEVDIS u Australiji}
+    \label{fig:nevdis}
+\end{figure}
+
+\subsection{Analiza}
+
+Pregled dostupne literature i postojećih informacionih sistema otkriva jasnu razvojnu putanju u domenu upravljanja saobraćajnim prekršajima: dok raniji radovi, poput onog Alianea i saradnika \cite{aliane2014}, fokus stavljaju isključivo na tehničku detekciju prekršaja pomoću senzora i računarskog vida, noviji radovi i operativni sistemi sve više prepoznaju da sama detekcija nije dovoljna. Ključni problem nije više kako otkriti prekršaj, već kako osigurati da informacija o prekršaju brzo, pouzdano i transparentno prođe kroz institucionalni tok - od policajca na terenu, preko nadležnog organa, do konačne naplate kazne. Radovi Alaydrusla i saradnika \cite{alaydrusl2021} i Nalija \cite{munyanga2018} eksplicitno identificiraju ove administrativne nedostatke u zemljama u razvoju kao primarni uzrok neefikasnosti, navodeći da ni najsofisticiranija kamera ne može poboljšati stopu naplate kazni ako papirni tok dokumentacije ostane nepromijenjen. Analiza Androniceanua i Georgescu \cite{androniceanu2024} potvrđuje ovu tezu u širem kontekstu javne uprave: digitalizacija administrativnih procesa, a ne samo uvođenje nadzornih kamera, ono je što stvara mjerljiva poboljšanja u efikasnosti institucija.
+
+Analiza postojećih informacionih sistema pokazuje da su zrela rješenja - poput indijskog eChallan \cite{echallan-india}, britanskog NicheRMS \cite{nicherms} i australskog NEVDIS \cite{nevdis} - nastala u zemljama koje su imale tehnološku infrastrukturu i institucionalnu volju za integracijom različitih državnih baza podataka. Zajednička karakteristika svih uspješnih sistema jest upravo ta integracija: jedinstven identifikator vozila ili vozača koji se može pratiti u realnom vremenu kroz sve faze postupka, od evidentiranja do naplate. Niti jedan od analiziranih sistema nije u upotrebi u BiH, a Hrvatska, kao jedina zemlja regiona koja je pokrenula sličan projekat \cite{mup-hrvatska}, učinila je to tek nakon pristupanja Europskoj uniji i uz znatnu financijsku i tehničku pomoć iz EU fondova. Ovo potvrđuje da predloženi informacioni sistem ne samo da ispunjava konkretnu potrebu BiH, nego i predstavlja nužan korak u procesu evropskih integracija. Postojeći sistemi, osim toga, uglavnom su projektovani za razvijene institucionalne ekosisteme s već uspostavljenim bazama podataka, dok predloženi sistem mora uzeti u obzir heterogenu i fragmentiranu institucionalnu strukturu BiH, što ga čini inovativnim i po kontekstu primjene i po pristupu integracije podataka.
+
+\section{Dizajn predloženog sistema}
+\label{s3}
+
+\subsection{Funkcionalni zahtjevi}
+
+Funkcionalni zahtjevi IS-a grupisani su u tri poslovna procesa: evidentiranje i obrada saobraćajnih prekršaja, obavještavanje građana i plaćanje kazni, te korisnički portal, administracija i izvještavanje. Ovakva podjela omogućava jasniji prikaz rada sistema i jednostavnije razumijevanje funkcionalnosti koje su dostupne različitim korisnicima.
+
+Sistem je zasnovan na potrebi da se proces obrade saobraćajnih prekršaja digitalizuje, ubrza i učini pouzdanijim. Umjesto ručne obrade, papirne dokumentacije i kašnjenja u dostavi kazni, sistem omogućava centralizovanu evidenciju prekršaja, automatsko generisanje naloga, elektronsko obavještavanje građana, elektronsko plaćanje kazni i praćenje naplate.
+
+U sistemu učestvuju sljedeći akteri:
+
+\begin{itemize}
+    \item Policijski službenik
+    \item Službenik za obradu prekršaja
+    \item Građanin / vozač
+    \item Administrator sistema
+    \item Vanjski sistem za plaćanje
+\end{itemize}
+
+\subsubsection{Proces 1: Evidentiranje i obrada saobraćajnih prekršaja}
+
+Ovaj poslovni proces obuhvata aktivnosti vezane za unos, dokumentovanje i osnovnu obradu saobraćajnih prekršaja. Proces koriste policijski službenici i službenici za obradu prekršaja kako bi se svaki prekršaj evidentirao u digitalnom obliku, povezao sa odgovarajućim vozačem i vozilom, te pripremio za dalje postupanje.
+
+Funkcionalnosti ovog procesa su:
+
+\begin{enumerate}
+    \item \textbf{Evidentiranje novog prekršaja} - unos osnovnih podataka o prekršaju, vozaču, vozilu, lokaciji i vremenu događaja.
+
+    \item \textbf{Dodavanje dokaza o prekršaju} - dodavanje fotografija, videozapisa ili drugih dokaza koji potvrđuju počinjeni prekršaj.
+
+    \item \textbf{Pregled evidentiranih prekršaja} - pregled liste evidentiranih prekršaja i njihovih osnovnih podataka.
+
+    \item \textbf{Ažuriranje statusa prekršaja} - promjena statusa predmeta, na primjer iz evidentiranog u obrađen, nalog poslan, plaćen ili proslijeđen na dalji postupak.
+\end{enumerate}
+
+\subsubsection{Proces 2: Obavještavanje građana i plaćanje kazni}
+
+Ovaj poslovni proces obuhvata funkcionalnosti koje omogućavaju kreiranje prekršajnog naloga, obavještavanje građana i plaćanje kazni elektronskim putem. Cilj procesa je smanjiti kašnjenja u dostavi kazni i omogućiti bržu komunikaciju između nadležnih institucija i građana.
+
+Akteri koji učestvuju u ovom procesu su građanin/vozač, službenik za obradu prekršaja i vanjski sistem za plaćanje.
+
+Funkcionalnosti ovog procesa su:
+
+\begin{enumerate}
+    \setcounter{enumi}{4}
+
+    \item \textbf{Generisanje prekršajnog naloga} - automatsko formiranje prekršajnog naloga na osnovu evidentiranih podataka o prekršaju.
+
+    \item \textbf{Slanje obavještenja građaninu} - dostavljanje informacije o prekršaju građaninu putem elektronskog portala, e-maila ili drugog predviđenog kanala.
+
+    \item \textbf{Elektronsko plaćanje kazne} - omogućavanje plaćanja kazne putem online sistema, pri čemu se transakcija obrađuje preko vanjskog sistema za plaćanje.
+\end{enumerate}
+
+\subsubsection{Proces 3: Korisnički portal, administracija i izvještavanje}
+
+Ovaj poslovni proces obuhvata funkcionalnosti koje se odnose na pristup korisničkim podacima, upravljanje korisnicima sistema i pregled osnovnih izvještaja. Proces omogućava građanima uvid u vlastite prekršaje, administratorima kontrolu korisničkih naloga, a ovlaštenim službenicima praćenje stanja prekršaja i naplate.
+
+Akteri koji učestvuju u ovom procesu su građanin/vozač, administrator sistema i službenik za obradu prekršaja.
+
+Funkcionalnosti ovog procesa su:
+
+\begin{enumerate}
+    \setcounter{enumi}{7}
+
+    \item \textbf{Pregled vlastitih prekršaja} - omogućavanje građaninu da pregleda svoje evidentirane prekršaje, njihove statuse i iznose kazni.
+
+    \item \textbf{Upravljanje korisnicima i ulogama} - dodavanje korisnika sistema, dodjela uloga i definisanje prava pristupa.
+
+    \item \textbf{Pregled izvještaja o prekršajima i naplati} - pregled osnovnih statističkih podataka o broju prekršaja, statusima predmeta i naplaćenim kaznama.
+\end{enumerate}
+
+Ukupan broj funkcionalnosti sistema je 10, a ukupan broj aktera je 5. Pojedine funkcionalnosti su zajedničke za više aktera, što je prikazano na UML dijagramu slučajeva upotrebe. 
+
+Na slici~\ref{fig:use-case-dijagram} prikazan je pojednostavljeni UML dijagram slučajeva upotrebe za informacioni sistem za upravljanje saobraćajnim prekršajima. Dijagram prikazuje glavne aktere sistema i funkcionalnosti koje su im dostupne. Veze između aktera i slučajeva upotrebe prikazane su kao obične asocijacije.
+
+\begin{figure}[h]
+    \centering
+    \includegraphics[width=\linewidth]{use-case-dijagram.jpg}
+    \caption{Pojednostavljeni UML dijagram slučajeva upotrebe}
+    \label{fig:use-case-dijagram}
+\end{figure}
+\newpage
+
+Primjeri dizajna korisničkog interfejsa:
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth,height=5cm,keepaspectratio]{Dashboard.png}
+    \caption{Prototip Dashboarda sistema}
+    \label{fig:dashboard}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth,height=5cm,keepaspectratio]{Prekrsaji.png}
+    \caption{Prototip pregleda prekršaja}
+    \label{fig:prekrsaji}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth,height=5cm,keepaspectratio]{Izvjestaji.png}
+    \caption{Prototip pregleda izvještaja}
+    \label{fig:izvjestaj}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.8\linewidth,height=5cm,keepaspectratio]{Korisnici.png}
+    \caption{Prototip pregleda korisnika sistema}
+    \label{fig:korisnici}
+\end{figure}
+
+\subsection{Nefunkcionalni zahtjevi}
+
+Pored funkcionalnih zahtjeva, za informacioni sistem za upravljanje saobraćajnim prekršajima potrebno je definisati i nefunkcionalne zahtjeve. Oni opisuju kvalitete sistema, odnosno način na koji sistem treba raditi, koliko treba biti siguran, dostupan, pouzdan, održiv i prilagodljiv budućim promjenama. 
+
+U nastavku su opisani najvažniji nefunkcionalni zahtjevi za predloženi informacioni sistem.
+
+\subsubsection{Dostupnost sistema}
+
+Sistem treba biti dostupan ovlaštenim korisnicima svaki dan, uz posebno visok nivo dostupnosti u periodima kada ga aktivno koriste policijski službenici, službenici za obradu prekršaja i građani. Građanski portal treba biti dostupan i van radnog vremena institucija, jer građani mogu pregledati svoje prekršaje i izvršiti plaćanje kazne u bilo kojem trenutku.
+
+Ovaj zahtjev je važan jer bi nedostupnost sistema mogla usporiti evidentiranje prekršaja, onemogućiti obradu predmeta i spriječiti građane da na vrijeme izvrše uvid ili plaćanje kazne.
+
+\textbf{Vrsta zahtjeva:} operativni zahtjev.
+
+\textbf{Kriterij:} kvantitativni zahtjev, jer se dostupnost može izraziti numerički. Sistem treba imati dostupnost od najmanje 99\% na mjesečnom nivou, pri čemu se planirana održavanja sistema trebaju obavljati u periodima najmanjeg opterećenja.
+
+\subsubsection{Sigurnost i kontrola pristupa}
+
+Sistem mora osigurati da samo ovlašteni korisnici mogu pristupiti podacima i funkcionalnostima koje odgovaraju njihovoj ulozi. Policijski službenik, službenik za obradu prekršaja, administrator i građanin ne smiju imati isti nivo pristupa. Na primjer, građanin može vidjeti samo vlastite prekršaje, dok službenik za obradu može pregledati i obrađivati evidentirane prekršaje.
+
+Ovaj zahtjev je važan jer sistem sadrži osjetljive podatke o građanima, vozilima, prekršajima i plaćanjima. Neovlašten pristup takvim podacima mogao bi dovesti do zloupotrebe, narušavanja privatnosti i gubitka povjerenja u sistem.
+
+\textbf{Vrsta zahtjeva:} operativni zahtjev.
+
+\textbf{Kriterij:} kvalitativni zahtjev, jer se odnosi na način zaštite sistema kroz autentifikaciju, autorizaciju i dodjelu korisničkih uloga. Sistem mora podržavati kontrolu pristupa zasnovanu na ulogama korisnika.
+
+\subsubsection{Povjerljivost i zaštita podataka}
+
+Sistem mora zaštititi lične podatke građana, podatke o vozilima, podatke o prekršajima i podatke o plaćanju. Korisničke lozinke ne smiju biti čuvane u otvorenom obliku, a pristup osjetljivim podacima mora biti ograničen samo na ovlaštene korisnike.
+
+Ovaj zahtjev je važan jer sistem obrađuje podatke koji mogu direktno identifikovati građane. Neadekvatna zaštita takvih podataka može izazvati pravne, sigurnosne i reputacijske posljedice za instituciju koja koristi sistem.
+
+\textbf{Vrsta zahtjeva:} operativni zahtjev.
+
+\textbf{Kriterij:} kvalitativni zahtjev, jer opisuje očekivani nivo zaštite podataka. Sistem mora osigurati čuvanje osjetljivih podataka na siguran način, uključujući zaštitu korisničkih šifri i ograničenje pristupa podacima prema ulozi korisnika.
+
+\subsubsection{Revizijski trag aktivnosti}
+
+Sistem treba evidentirati važne aktivnosti korisnika, kao što su unos novog prekršaja, izmjena statusa prekršaja, generisanje prekršajnog naloga, slanje obavještenja, promjena korisničkih uloga i pregled izvještaja. Za svaku važnu aktivnost potrebno je zabilježiti korisnika koji je izvršio radnju, vrijeme izvršenja i osnovni opis aktivnosti.
+
+Ovaj zahtjev je važan jer omogućava provjeru rada sistema, otkrivanje grešaka i sprečavanje zloupotreba. Kod sistema koji se koristi u javnoj upravi posebno je važno da se može utvrditi ko je i kada izvršio određenu promjenu.
+
+\textbf{Vrsta zahtjeva:} revizijski zahtjev.
+
+\textbf{Kriterij:} kvantitativni zahtjev, jer se može jasno odrediti koje aktivnosti moraju biti evidentirane i koliko dugo se zapisi čuvaju. Sistem treba čuvati revizijske zapise za sve ključne aktivnosti korisnika najmanje 12 mjeseci.
+
+\subsubsection{Upotrebljivost korisničkog portala}
+
+Korisnički portal treba biti jednostavan za korištenje i prilagođen korisnicima koji nemaju napredno tehničko znanje. Građanin treba moći brzo pronaći vlastite prekršaje, vidjeti status kazne i pokrenuti elektronsko plaćanje bez složenih koraka.
+
+Ovaj zahtjev je važan jer sistem neće koristiti samo službenici, nego i građani različitog nivoa informatičke pismenosti. Ako je portal komplikovan, građani će i dalje morati kontaktirati institucije ili dolaziti lično, čime se smanjuje svrha digitalizacije procesa.
+
+\textbf{Vrsta zahtjeva:} operativni zahtjev.
+
+\textbf{Kriterij:} kvalitativni zahtjev, jer opisuje očekivani nivo jednostavnosti i razumljivosti korisničkog interfejsa. Glavne funkcionalnosti portala, kao što su pregled prekršaja i plaćanje kazne, moraju biti jasno vidljive i dostupne iz glavnog menija.
+
+\subsubsection{Skalabilnost sistema}
+
+Ovaj zahtjev je važan jer broj prekršaja, korisnika i zahtjeva prema sistemu može rasti. Sistem koji ne može podržati veće opterećenje mogao bi postati spor ili nedostupan u periodima povećane upotrebe, što bi direktno uticalo na rad policijskih službenika, administracije i građana koji koriste portal za pregled i plaćanje kazni.
+
+\textbf{Vrsta zahtjeva:} revizijski zahtjev
+
+\textbf{Kriterij:} kvantitativni zahtjev, jer se skalabilnost može izraziti brojem istovremenih korisnika i zahtjeva koje sistem može obraditi. Sistem treba podržati najmanje 10.000 registrovanih korisnika na kantonalnom nivou, uz mogućnost proširenja na veći broj korisnika u slučaju širenja sistema na više kantona. Također, sistem treba omogućiti obradu povećanog broja zahtjeva bez značajnog pada performansi, posebno u periodima kada građani masovno pristupaju portalu radi pregleda i plaćanja kazni.
+
+\subsubsection{Interoperabilnost sa vanjskim sistemima}
+
+Ovaj zahtjev je važan jer informacioni sistem za saobraćajne prekršaje ne može potpuno samostalno obraditi sve podatke i procese. Za plaćanje kazni, provjeru podataka o vozilima i vozačima, kao i eventualnu razmjenu informacija sa drugim institucijama, potrebna je komunikacija sa drugim informacionim sistemima.
+
+Odabrana trojslojna arhitektura podržava interoperabilnost jer se integracije sa vanjskim sistemima ne realizuju direktno iz korisničkih aplikacija, nego kroz poslovni sloj sistema. Ovakav pristup povećava sigurnost, smanjuje dupliciranje integracijske logike i omogućava lakše održavanje sistema.
+
+\textbf{Vrsta zahtjeva:} tranzicijski zahtjev
+
+\textbf{Kriterij:} kvalitativni zahtjev, jer opisuje potrebu za povezivanjem sa drugim sistemima. U okviru odabrane arhitekture integracija treba biti realizovana kroz standardizovane API komunikacijske mehanizme, pri čemu poslovni sloj ima ulogu posrednika između korisničkih aplikacija i vanjskih sistema. Na taj način se osigurava kontrolisana razmjena podataka i smanjuje rizik od direktnog izlaganja baze podataka ili internih komponenti sistema.
+
+\section{Arhitektura predloženog sistema}
+\label{s4}
+
+\subsection{Struktura sistema}
+
+Za predloženi informacioni sistem za upravljanje saobraćajnim prekršajima odabrana je višeslojna arhitektura (N-tier) organizovana u tri sloja: prezentacijski, poslovni i infrastrukturni. Sistem će biti realizovan kao web aplikacija sa mogućnošću proširenja mobilnom komponentom za policijske službenike na terenu, slično pristupu sistema eChallan \cite{echallan-india} koji koristi razdvojenu mobilnu i web komponentu — mobilnu aplikaciju za policijske službenike i web portal mParivahan za građane. Prezentacijski sloj obuhvata više nezavisnih klijentskih aplikacija namijenjenih različitim akterima sistema, od kojih svaka komunicira isključivo sa poslovnim slojem kroz REST API. Poslovni sloj sadrži cjelokupnu logiku sistema organizovanu u module koji prate poslovne procese definisane u Sekciji III, uključujući module za autentifikaciju, autorizaciju i integraciju s vanjskim sistemima. Infrastrukturni sloj sadrži centralizovanu relacionu bazu podataka kao jedinstveni izvor istine za sve podatke sistema, dostupnu isključivo kroz poslovni sloj.
+
+Odabir ovakve arhitekture zasnovan je na analizi postojećih sistema iz Sekcije II i karakteristika predloženog sistema. Nali \cite{munyanga2018} u dizajnu sistema za upravljanje saobraćajnim kaznama u Zambiji eksplicitno predlaže trojslojnu arhitekturu zasnovanu na Web API-ju, gdje browser, mobilna aplikacija  i  3rd Party aplikacija kao prezentacijski sloj komuniciraju preko zajedničkog API-ja sa poslovnim slojem, koji pristupa centralnoj bazi podataka — što direktno odgovara arhitekturi predloženoj u ovom radu. Pored toga, sistem eChallan \cite{trafficinfratech-vahan} i NEVDIS \cite{nevdis} u praksi primjenjuju upravo ovaj patern. Sistem eChallan je centralizovana web platforma hostovana na cloud infrastrukturi sa razdvojenim klijentskim aplikacijama koje komuniciraju sa istim centralnim sistemom, dok NEVDIS funkcioniše kao centralizovani repozitorij kojem više ovlaštenih klijenata pristupa kroz standardizovani API sloj, bez direktnog pristupa bazi, što po svojoj organizaciji odgovara principima slojevite arhitekture. Svi navedeni primjeri pokazuju da trojslojna arhitektura odgovara upravo onom tipu sistema koji se ovdje razvija — centralizovana evidencija kojoj pristupa više različitih aktera s različitim pravima.
+
+Trojslojna arhitektura donosi niz prednosti koje direktno odgovaraju potrebama predloženog sistema: jasno razdvajanje odgovornosti između slojeva olakšava razvoj i održavanje, sigurnosno odvajanje infrastrukturnog sloja od javne mreže podržava zahtjeve za zaštitom podataka, a nezavisno skaliranje slojeva omogućava rast sistema od kantonalne ka državnoj primjeni. Ipak, ova arhitektura ima i određene nedostatke — budući da sve operacije prolaze kroz poslovni sloj, njegovo otkazivanje čini cijeli sistem nedostupnim. 
+
+Od razmatranih arhitekturalnih paterna, svaki pokazuje određene nedostatke u kontekstu predloženog sistema. Monolitna arhitektura onemogućava sigurnosno odvajanje slojeva i ne podržava nezavisno skaliranje komponenti, što je neprihvatljivo za sistem koji istovremeno opslužuje javno dostupni građanski portal i interno zaštićene evidencije prekršaja. Mikroservisna arhitektura, s druge strane, uvodi operativnu kompleksnost koja premašuje stvarne potrebe sistema ovog opsega.  Troslojna arhitektura jedina istovremeno zadovoljava sve navedene kriterije uz operativnu jednostavnost prikladnu za implementaciju.
+
+
+Na osnovu odabrane trojslojne arhitekture, sistem je podijeljen u sljedeće dijelove:
+
+Prezentacijski sloj realizovan je kroz tri nezavisne klijentske aplikacije koje korisnici koriste kroz standardne web preglednike ili mobilne uređaje. Poslovni sloj realizovan je kao centralni aplikacijski server koji prima zahtjeve od svih klijentskih aplikacija kroz REST API, obrađuje ih prema definisanoj poslovnoj logici i posreduje pristup podacima. Infrastrukturni sloj realizovan je kao zasebni server baze podataka, fizički odvojen od aplikacijskog servera i nedostupan iz javne mreže. Radi osiguranja dostupnosti sistema, aplikacijski server postavlja se u višestrukim instancama iza load balancera, dok se za rasterećenje izvještajnih upita koristi read-replica instanca baze podataka.
+
+\begin{enumerate}
+    \item \textbf{Web portal za građane} — klijentska web aplikacija dostupna kroz preglednik, namijenjena građanima za pregled vlastitih prekršaja i elektronsko plaćanje kazni.
+    \item \textbf{Web aplikacija za službenike i administratore} — klijentska web aplikacija namijenjena internim korisnicima za evidentiranje i obradu prekršaja, upravljanje korisnicima i pregled izvještaja.
+    \item \textbf{Mobilna aplikacija za policijske službenike} — klijentska aplikacija optimizovana za mobilne uređaje, namijenjena policijskim službenicima za unos prekršaja na terenu.
+    \item \textbf{Aplikacijski server} — centralni poslovni sloj koji izlaže REST API prema svim klijentskim aplikacijama i sadrži cjelokupnu poslovnu logiku organizovanu u module definisane u prethodnom dijelu.
+    \item \textbf{Server baze podataka} — infrastrukturni sloj koji sadrži centralizovanu relacionu bazu podataka kao jedinstveni izvor istine, dostupan isključivo kroz aplikacijski server.
+    \item \textbf{Read-replica baze podataka} — dodatna kopija baze namijenjena isključivo čitanju, koja preuzima opterećenje izvještajnih upita i rasterećuje primarni server.
+    \item \textbf{Load balancer} — raspoređuje dolazne zahtjeve prema više instanci aplikacijskog servera, čime se osigurava dostupnost sistema u periodima povećanog opterećenja.
+    \item \textbf{Vanjski sistem za plaćanje} — eksterni servis s kojim se aplikacijski server integriše putem zaštićenog API-ja radi obrade elektronskih plaćanja kazni.
+\end{enumerate}
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\columnwidth]{UML_DIJAGRAM_RASPOREDJIVANJA.png}
+    \caption{Dijagram raspoređivanja informacionog sistema za upravljanje saobraćajnim prekršajima}
+    \label{fig:deployment}
+\end{figure}
+
+
+\subsection{Implementacijski okvir}
+
+Predloženi informacioni sistem implementirat će se kao web aplikacija 
+zasnovana na JavaScript ekosistemu. Za prezentacijski sloj koristit će 
+se React.js \cite{react}, biblioteka za izgradnju korisničkih interfejsa 
+koja omogućava razvoj dinamičnih web aplikacija. Za poslovni sloj 
+koristit će se Node.js sa Express.js radnim okvirom \cite{nodejs,express}, koji 
+omogućava izgradnju REST API-ja kroz koji prezentacijski sloj komunicira 
+s poslovnim slojem. Za infrastrukturni sloj koristit će se PostgreSQL 
+\cite{postgresql}, relaciona baza podataka otvorenog koda. Kontejnerizacija 
+svih komponenti sistema realizirat će se putem Docker platforme 
+\cite{docker}. Za slanje email obavještenja građanima koristit će se SMTP protokol \cite{rfc5321}, a za online plaćanje kazni Monri Payment 
+Gateway \cite{monri}, koji je lokalno zastupljen platni sistem u BiH. 
+Korisnici pristupaju sistemu putem web pretraživača, a policijski 
+službenici na terenu putem React Native mobilne aplikacije \cite{react-native}.
+
+Odabrana trojslojna arhitektura direktno je podržana odabranim 
+tehnologijama. React.js prirodno odgovara prezentacijskom sloju jer 
+omogućava razvoj više nezavisnih klijentskih aplikacija koje komuniciraju 
+s istim backend-om, što je ključna karakteristika trojslojne arhitekture. 
+Node.js sa Express.js-om odgovara poslovnom sloju jer centralizira 
+poslovnu logiku na jednom mjestu i izlaže je kroz REST API, čime se 
+osigurava da sve klijentske aplikacije koriste iste podatke i istu logiku. 
+PostgreSQL odgovara infrastrukturnom sloju jer je relaciona baza podataka 
+pogodna za centraliziranu pohranu strukturiranih podataka kakvi su 
+evidencije prekršaja, vozača i vozila. Docker kontejnerizacija omogućava 
+nezavisno skaliranje svakog sloja, što je jedna od ključnih prednosti 
+trojslojne arhitekture navedenih u poglavlju 4.A.
+
+Odabir JavaScript ekosistema za cijeli stack opravdan je činjenicom da 
+sistem eChallan \cite{echallan-india}, koji je identificiran kao najbliži 
+referentni sistem u poglavlju 2, koristi web arhitekturu zasnovanu na 
+istom principu razdvajanja klijentskih aplikacija od centralnog backend 
+sistema. PostgreSQL je odabran umjesto alternativa poput MySQL-a zbog 
+napredne podrške za složene upite i transakcije, što je kritično za 
+sistem koji mora garantirati integritet pravno obavezujućih evidencija 
+prekršaja. Docker je odabran jer omogućava konzistentno okruženje za 
+razvoj i produkciju, što smanjuje operativni rizik uvođenja sistema u 
+javnoj upravi gdje su IT resursi često ograničeni. Monri je odabran kao platni gateway jer je lokalno zastupljen platni sistem u BiH i regionu. Za slanje email obavještenja koristit će se SMTP protokol kao standardno i univerzalno 
+rješenje neovisno o provajderu.
+
+\section{Zaključak}
+\label{s5}
+
+\subsection{Ograničenja i procjena rizika}
+
+\subsubsection{Opasnosti po valjanost zaključaka}
+
+Svaki projekat informacionog sistema nosi rizik da su izvedeni zaključci subjektivni i prilagođeni uvjerenjima projektnog tima. Ovaj odjeljak transparentno navodi potencijalne prijetnje objektivnosti kako bi budući istraživači i klijenti mogli kritički procijeniti predloženo rješenje.
+
+\textbf{Interne opasnosti:}
+
+\begin{enumerate}
+    \item \textbf{Nedostatak direktnog uvida u postojeći proces} -- Projektni tim nije imao direktan pristup internim procedurama i radnim tokovima unutar MUP-a ili sudova, što znači da su funkcionalni zahtjevi definisani na osnovu javno dostupnih opisa procesa, a ne stvarnog uvida u svakodnevni rad institucija. Moguće je da postoje specifični koraci u procedurama koji nisu dokumentovani u javnim izvorima, a koji bi mogli utjecati na potpunost definisanih funkcionalnosti.
+
+    \item \textbf{Selektivnost referentne literature} -- Analiza sličnih sistema u poglavlju 2 obuhvata isključivo uspješne implementacije (eChallan, NicheRMS365, NEVDIS, eTraffic), čime je projektni tim nenamjerno prikazao optimističnu sliku o izvedivosti ovakvih projekata. Neuspjeli ili napušteni projekti digitalizacije saobraćajnih prekršaja u zemljama sličnog institucionalnog kapaciteta kao BiH nisu uključeni u analizu, što može dovesti do podcjenjivanja organizacijske i tehničke složenosti implementacije.
+\end{enumerate}
+
+\textbf{Eksterne opasnosti:}
+
+\begin{enumerate}
+    \item \textbf{Razlika profila korisnika} -- Kada smo u poglavlju 2 koristili sisteme poput eChallan (Indija) i NEVDIS (Australija) kao dokaz da ovakav sistem može funkcionirati u praksi, implicitno smo pretpostavili da će biti jednako prihvaćen i u BiH. Međutim, ti sistemi rade u centraliziranim državama s jedinstvenim policijskim i administrativnim sistemom, dok BiH ima složenu strukturu s entitetskim, kantonalnim i federalnim nadležnostima gdje različite institucije mogu imati različite procedure. Stoga zaključak da će sistem biti uspješno prihvaćen, izveden na osnovu iskustava iz tih zemalja, možda nije potpuno valjan za BiH kontekst.
+
+    \item \textbf{Tehnološka robusnost u vremenu} -- Predložena arhitektura zasnovana je na trenutno dostupnim tehnologijama. Uzimajući u obzir da se tehnološki pejzaž mijenja brzo, osobito u domenu sigurnosti podataka i regulatornih zahtjeva EU (npr. izmjene GDPR smjernica, novi zakoni o kibernetičkoj sigurnosti), postoji realan rizik da će određene arhitekturalne odluke zahtijevati prilagodbu već u roku od tri do pet godina, što može utjecati na dugoročnu ekonomsku opravdanost sistema.
+\end{enumerate}
+
+\subsubsection{Ograničenja predloženog sistema}
+
+U nastavku su opisana ograničenja predloženog informacionog sistema prema šest standardnih tipova, zajedno s analizom rizika koji iz tih ograničenja proizlaze.
+
+\textbf{a) Finansijska ograničenja}
+
+Razvoj predloženog sistema zahtijeva inicijalne investicije koje obuhvataju
+troškove razvoja softvera, nabavke ili najma serverske infrastrukture,
+integracije s vanjskim sistemima, obuke osoblja i sigurnosnih revizija.
+Procijenjeni troškovi razvoja za tim od 5--8 developera u trajanju od
+12--18 mjeseci iznose između 250.000 i 450.000 KM. S druge strane,
+očekivana dobit uključuje povećanje stope naplate kazni, smanjenje
+administrativnih troškova papirnog procesa i ubrzanje toka dokumenata.
+
+\begin{table}[H]
+\centering
+\caption{Cost-benefit analiza predloženog sistema (opseg: Kanton Sarajevo)}
+\resizebox{\columnwidth}{!}{%
+\begin{tabular}{|p{2.5cm}|p{1.8cm}|p{1.8cm}|p{1.8cm}|p{1.8cm}|p{1.8cm}|}
+\hline
+\textbf{Stavka} & \textbf{Digitalizacija evidencije} & \textbf{Automatizacija dostave} & \textbf{Naplata kazni} & \textbf{Portal za građane} & \textbf{Sigurnost podataka} \\ \hline
+Razvoj (KM) & 80.000 & 60.000 & 70.000 & 50.000 & 60.000 \\ \hline
+Održavanje (KM/god.) & 10.000 & 8.000 & 8.000 & 7.000 & 6.000 \\ \hline
+\textbf{Ukupno (KM)} & \textbf{90.000} & \textbf{68.000} & \textbf{78.000} & \textbf{57.000} & \textbf{66.000} \\ \hline
+Dobit (KM/god.) & 120.000 & 180.000 & 650.000 & 45.000 & 25.000 \\ \hline
+Omjer korist/trošak & 1.33 & 2.65 & 8.33 & 0.79 & 0.38 \\ \hline
+\end{tabular}%
+}
+\label{tab:costbenefit}
+\end{table}
+
+Finansijsko ograničenje sistema ogleda se u tome što implementacija zavisi od budžetskih odluka organa javne uprave koje podliježu godišnjim planovima i nepredvidivim preraspodjelama sredstava. Ovo stvara \textbf{finansijski rizik} -- postoji realna mogućnost da finansiranje bude odobreno za razvoj, ali ne i za dugoročno operativno održavanje.
+
+\textbf{b) Hardverska ograničenja}
+
+Sistem će biti implementiran kao web aplikacija, stoga minimalne hardverske specifikacije za krajnje korisnike nisu visoke. Policijski službenici na terenu koristit će mobilnu aplikaciju, a za rad je potreban Android uređaj (verzija 10 ili novija) ili iOS uređaj (verzija 14 ili novija) s minimalnom RAM memorijom od 3 GB i stabilnom mobilnom internet-konekcijom (4G/LTE). Službenici u institucijama koristit će web aplikaciju putem standardnog računara s pristupom internetu (minimalno: procesor 1.6 GHz, 4 GB RAM, bilo koji moderni pretraživač). Serverska infrastruktura zahtijeva minimalno dvije serverske instance s 16 GB RAM i 500 GB SSD pohranom za inicijalni kapacitet. Ovo hardversko ograničenje rezultira \textbf{tehničkim rizikom} -- institucije s zastarjelom IT infrastrukturom možda neće biti u mogućnosti odmah pristupiti sistemu bez prethodnih hardverskih nadogradnji.
+
+\textbf{c) Tehnološka ograničenja}
+
+Predloženi sistem zasnovan je na trojslojnoj web arhitekturi s  React.js frontend-om, Node.js/Express.js backend-om, PostgreSQL 
+bazom podataka i Docker kontejnerizacijom. Sve navedene tehnologije  moraju biti kompatibilne s odabranom arhitekturom i međusobno integrirane putem REST API-ja. Ključno tehnološko ograničenje je 
+što IDDEEA, kao državna agencija koja upravlja registrima vozila i vozačkih dozvola u BiH, omogućava pristup podacima isključivo kroz platformu eDataXchange, namijenjenu institucijama i ovlaštenim 
+subjektima. Pristup ovoj platformi zahtijeva formalni postupak registracije i odobrenja, zbog čega integracija nije isključivo tehničko pitanje. Ovo stvara \textbf{tehnički rizik} -- kašnjenje ili odbijanje odobrenja pristupa eDataXchange platformi može ozbiljno ograničiti funkcionalnost sistema..
+
+\textbf{d) Organizacijska ograničenja}
+
+Procjena organizacijskih rizika provedena je prema četiri dimenzije:
+
+\begin{enumerate}
+    \item \textbf{Bliskost s poslovnom oblasti} -- Projektni tim ima ograničeno iskustvo s konkretnom procedurom obrade saobraćajnih prekršaja u BiH, uključujući specifičnosti entitetskog i kantonalnog pravnog okvira. Procjena rizika: \textbf{SREDNJI}.
+
+    \item \textbf{Bliskost s tehnologijama} -- Predloženi stack (React, Node.js, PostgreSQL, Docker) su tehnologije koje su dobro dokumentovane i široko korištene, a projektni tim ih poznaje iz prethodnog iskustva. Procjena rizika: \textbf{NIZAK}.
+
+    \item \textbf{Kompatibilnost s postojećim tehnologijama} -- U BiH ne postoji jedinstveni digitalni sistem za upravljanje saobraćajnim prekršajima, a trenutni administrativni proces zasnovan je na papirnoj dokumentaciji. Digitalizacija postojećih papirnih evidencija i njihov unos u novi sistem predstavlja dodatni napor pri uvođenju sistema. Procjena rizika: \textbf{SREDNJI}.
+
+    \item \textbf{Resursi koje projekat zahtijeva} -- Procijenjeno trajanje implementacije iznosi 12-18 mjeseci uz tim od 5--8 članova, što može biti problematično za realizaciju unutar institucija javne uprave s ograničenim kapacitetima. Procjena rizika: \textbf{SREDNJI}.
+\end{enumerate}
+
+Organizacijska ograničenja dovode do \textbf{operativnog rizika} i \textbf{vremenskog rizika} - nepoznavanje internih proceduralnih detalja može rezultirati nepotpunom implementacijom funkcionalnosti, a ovisnost o institucionalnoj koordinaciji može uzrokovati kašnjenje u isporuci sistema.
+
+\textbf{e) Operativna ograničenja}
+
+Procjena rizika izvedivosti ključnih funkcionalnih zahtjeva:
+
+\begin{itemize}
+    \item \textbf{Automatizacija dostave prekršajnog naloga} - Postoji rizik da elektronski nalog može biti pravno osporiv bez dodatnih zakonodavnih izmjena, jer BiH zakon o prekršajima u određenim slučajevima zahtijeva fizički potpis ili ovjeru dokumenta. Rizik: \textbf{SREDNJI}.
+    \item \textbf{Elektronsko plaćanje kazni} - Penetracija internet bankarstva u BiH je niža u odnosu na razvijene zemlje, osobito u starijoj populaciji, što znači da će dio građana i dalje preferirati gotovinsko plaćanje. Rizik: \textbf{SREDNJI}.
+    \item \textbf{Korištenje mobilne aplikacije od strane policije} - Uvođenje digitalne opreme u rad policije na terenu zahtijeva promjenu organizacijske kulture i radnih navika, uz realan rizik otpora promjeni. Rizik: \textbf{VISOK}.
+\end{itemize}
+
+Operativna ograničenja rezultiraju \textbf{operativnim rizikom} - ako policija ili službenici nastave koristiti paralelne papirne procese uz novi sistem, efikasnost digitalizacije biće minimalna, a troškovi će se duplirati.
+
+\textbf{f) Zakonska ograničenja}
+
+Predloženi sistem podliježe sljedećim zakonima i propisima:
+
+\begin{enumerate}
+    \item \textbf{Zakon o zaštiti ličnih podataka BiH} - Sistem obrađuje lične podatke vozača (ime, prezime, adresa, JMBG, vozačka dozvola), što zahtijeva implementaciju enkripcije podataka, revizijskog traga svih pristupa i rokova čuvanja podataka. Neusklađenost može rezultirati zabranom rada sistema.
+
+    \item \textbf{Zakon o elektronskom potpisu BiH} - Za pravnu valjanost elektronski generiranih prekršajnih naloga može biti neophodan kvalificirani elektronski potpis, što zahtijeva integraciju s akreditiranim davateljem usluga e-potpisa.
+
+    \item \textbf{Zakon o prekršajima Federacije BiH} - Funkcionalni zahtjevi sistema moraju biti usklađeni s proceduralnim odredbama ovog zakona (rokovi zastare, pravo na žalbu, obavezni sadržaj prekršajnog naloga). Svako odstupanje u implementaciji toka dokumenata čini izrečenu kaznu pravno osporivom.
+\end{enumerate}
+
+Zakonska ograničenja generiraju \textbf{operativni rizik} - developeri koji nisu pravni stručnjaci mogu nenamjerno implementirati tok dokumenata koji nije u potpunosti usklađen s pozitivnim propisima, što bi dovelo do masovnog osporavanja kazni izrečenih putem sistema.
+
+
+\subsection{Završna razmatranja}
+ 
+\subsubsection{Ostvareni ciljevi projekta}
+ 
+U okviru ovog rada projektovan je informacioni sistem za upravljanje saobraćajnim prekršajima u BiH, čija je svrha zamjena sporog, papirnog i nepouzdanog administrativnog procesa digitalnim rješenjem koje automatizuje korake od evidentiranja prekršaja do naplate kazne.
+ 
+Značaj sistema potkrijepljen je relevantnom literaturom kako istraživanjima UN-a tako i Svjetske banke, te empirijska studija na 35 zemalja. Analiza postojećih rješenja pokazala je da su slični sistemi široko zastupljeni u praksi razvijenih zemalja (eChallan, NicheRMS365, Truvelo CES, NEVDIS), ali da nijedan nije u upotrebi u BiH, čime je potvrđena izvodljivost i istovremeno inovativnost predloženog sistema u domaćem kontekstu.
+ 
+Buduća isplativost sistema prvenstveno se zasniva na modulu za praćenje statusa plaćanja kazni i automatsko pokretanje zakonskih mjera u slučaju neplaćanja, čime se direktno povećavaju stopa naplate i prihodi budžeta. Najveće ograničenje sistema jeste zavisnost od integracije sa vanjskim i institucionalnim sistemima koji su u BiH heterogeni i fragmentirani, a najznačajniji rizik koji bi mogao ugroziti cijeli projekat jeste izostanak institucionalne volje i saradnje, bez koje razmjena podataka između policije, sudova i registarskih organa nije moguća.
+ 
+\subsubsection{Obuka za korištenje sistema}
+ 
+Obuka korisnika je neophodna, ali se njen obim razlikuje po kategorijama. Za interne korisnike (policijski službenici, službenici za obradu, administratori) obuka je obavezna zbog složenijih funkcionalnosti, a predlaže se kombinacija e-učenja putem tutorijala i kvizova sa praktičnom obukom u testnom okruženju, u trajanju od oko dva do tri radna dana po grupi. Za građane formalna obuka nije neophodna (portal projektovan je prema zahtjevu upotrebljivosti).
+ 
+\subsubsection{Plan održavanja sistema}
+ 
+Za prvih godinu dana eksploatacije predviđa se kombinacija sve četiri vrste akcija održavanja. \textit{Korektivno} održavanje bit će najintenzivnije u prvim mjesecima, na osnovu prijava korisnika, a rizični su moduli sa složenom logikom (generisanje naloga i obrada plaćanja). \textit{Adaptivno} održavanje bit će potrebno radi usklađivanja sa promjenama zakonske regulative i izmjenama API-ja vanjskih sistema. \textit{Preventivno} održavanje usmjereno je na infrastrukturu izloženu rastu opterećenja (aplikacijski server i baza podataka) te na redovne sigurnosne nadogradnje. \textit{Perfektivno} održavanje odnosi se na refaktoring integracijskih modula i poslovnog sloja radi lakšeg održavanja i veće otpornosti na buduće promjene.
+ 
+S obzirom na to da je riječ o sistemu kantonalnog opsega sa najmanje 10.000 registrovanih korisnika, za održavanje u prvoj godini procjenjuje se dovoljnim tim reda veličine deset osoba (programeri, administrator baze, sistemski inženjer i osoba za korisničku podršku), uz srazmjerno povećanje pri širenju sistema na državni nivo.
+
+\bibliographystyle{IEEEtran}
+\bibliography{bibliography}
+
+\end{document}

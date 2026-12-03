@@ -1,0 +1,138 @@
+\chapter{k-najbližih susjeda (k-NN) i SMOTE}\label{ch:knn}
+
+\section{k-NN klasifikator}\label{sec:knn}
+k-NN (1960-ih) se zasniva na \textbf{učenju po analogiji}: nova instanca se svrstava u klasu na osnovu \emph{k najbližih} trening instanci (instance su tačke u prostoru atributa; slične su blizu).
+
+\begin{defbox}[Osobine k-NN]
+\begin{itemize}[leftmargin=*,itemsep=0pt]
+\item \textbf{Neparametarski} -- nema pretpostavki o distribuciji podataka.
+\item \textbf{Lijeni (lazy) učenik} -- ne gradi model niti generalizira unaprijed; čuva cijeli trening skup u memoriji, a sve računanje odlaže do predikcije.
+\item Odluka: \textbf{većinsko glasanje} k susjeda (regresija: prosjek). Za $k=1$ -- klasa najbližeg susjeda.
+\end{itemize}
+\end{defbox}
+
+\begin{minipage}{0.47\textwidth}
+\textbf{Pseudokod (riječima):}
+\begin{enumerate}[itemsep=0pt,leftmargin=*]
+\item za svaku označenu trening instancu $x_i$ izračunaj udaljenost $d(x,x_i)$ do nove instance $x$;
+\item izaberi $k$ trening instanci s najmanjom udaljenošću;
+\item vrati većinsku klasu tih $k$ susjeda (kod regresije: prosjek).
+\end{enumerate}
+Ključni aspekti: (1) metrika sličnosti/distance, (2) izbor $k$, (3) evaluacija (tačnost, preciznost, recall, F1).
+\end{minipage}\hfill
+\begin{minipage}{0.48\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.85]
+\foreach \x/\y in {0.3/0.6,0.9/2.4,2.6/2.9,3.3/0.5,2.9/1.9,0.4/1.6} \fill[teorija] (\x,\y) circle (3pt);
+\foreach \x/\y in {1.35/1.05,1.95/1.5,1.1/1.85,3.2/2.8} \fill[ispit] (\x,\y) +(-3pt,-3pt) rectangle +(3pt,3pt);
+\fill[black] (1.6,1.5) circle (2.6pt) node[above right=-1pt,font=\scriptsize]{?};
+\draw[dashed,thick] (1.6,1.5) circle (0.66);
+\draw[dotted,thick] (1.6,1.5) circle (1.63);
+\node[font=\scriptsize] at (1.6,0.68) {$k=3$};
+\node[font=\scriptsize] at (1.6,-0.3) {$k=7$};
+\node[font=\scriptsize,align=left,right] at (3.6,1.6) {$k=3$: 3 \textcolor{ispit}{$\blacksquare$}\\$\Rightarrow$ kvadrat\\[1mm]$k=7$: 4 \textcolor{teorija}{$\bullet$}, 3 \textcolor{ispit}{$\blacksquare$}\\$\Rightarrow$ krug};
+\end{tikzpicture}
+
+{\small Izbor $k$ može promijeniti klasu.}
+\end{minipage}
+
+\section{Mjere udaljenosti i normalizacija}\label{sec:distance}
+
+\begin{zamkabox}[Šta je po bilješkama bitno]
+\fokus\ \textbf{min-max normalizacija prije k-NN-a} i \textbf{Hammingova distanca}. \quad
+\preskoci\ Euklidova distanca ,,neće biti`` i \textbf{ne treba pamtiti po čemu se mjere udaljenosti razlikuju} (Minkowski, Mahalanobis, kosinusna, Jaccard\dots) -- samo ono što je direktno vezano za k-NN.
+\end{zamkabox}
+
+\begin{formula}[Distance koje se koriste u k-NN zadacima]
+\begin{align*}
+\text{Hamming (kategorički): } d(X,Y)&=\text{broj atributa u kojima se } X \text{ i } Y \text{ razlikuju}\\
+\text{Manhattan: } d(X,Y)&=\textstyle\sum_i |x_i-y_i|\\
+\text{Euklidova: } d(X,Y)&=\sqrt{\textstyle\sum_i (x_i-y_i)^2}
+\end{align*}
+\end{formula}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.8]
+\draw[step=1,gray!30] (0,0) grid (4,3);
+\fill (0,0) circle (2pt) node[below left,font=\scriptsize]{$A$};
+\fill (4,3) circle (2pt) node[above right,font=\scriptsize]{$B$};
+\draw[thick,teorija] (0,0) -- (4,3) node[midway,above left,font=\scriptsize]{Euklid $=5$};
+\draw[thick,ispit] (0,0) -- (4,0) -- (4,3);
+\node[font=\scriptsize,ispit] at (2.5,-0.4) {Manhattan $=4+3=7$};
+\end{tikzpicture}
+\end{center}
+
+\begin{defbox}[Min-max normalizacija prije k-NN \faIspit\ FOKUS]
+\[ v'=\frac{v-\min_A}{\max_A-\min_A}\in[0,1] \]
+k-NN računa udaljenosti, pa \textbf{atribut s najvećim rasponom dominira} distancom (npr.\ plata 2000--5000 \texteuro\ naspram visine 160--180 cm: razlika u visini praktično ne utiče). Nakon min-max svi atributi su u $[0,1]$ i jednako doprinose. Primjer s računicom: \lnk{vj:knn}{V12}.
+\end{defbox}
+
+\textbf{Hamming na numeričkim podacima?} Ne direktno -- kontinuirane vrijednosti se gotovo uvijek razlikuju, pa bi svaki atribut davao 1. Prvo treba \textbf{diskretizovati} (binning) u kategorije (vidi \lnk{isp:P4}{Ispit P4b}).
+
+\section{Izbor $k$, brzina, k-NN za regresiju}\label{sec:izbork}
+\begin{itemize}
+\item \textbf{Premalo $k$} (npr.\ 1) -- granica osjetljiva na šum $\Rightarrow$ \textbf{overfitting}. \textbf{Preveliko $k$} -- zanemaruje lokalnu strukturu, uključuje tačke drugih klasa $\Rightarrow$ \textbf{underfitting}.
+\item Nema egzaktne formule. Pravilo palca: $k\approx\sqrt{n}$. \textbf{Neparan $k$} (izbjegava izjednačeno glasanje kod 2 klase).
+\item \textbf{Eksperimentalno}: unakrsnom validacijom od $k=1$ naviše, prati se stopa greške; bira se $k$ s minimalnom greškom (dijagram greška--$k$).
+\end{itemize}
+
+\textbf{Brzina:} nema faze treniranja (lijeni algoritam), ali je \textbf{predikcija spora} -- za svaku novu instancu računa udaljenost do \emph{svih} trening instanci ($O(nd)$), i cijeli skup mora biti u memoriji.
+
+\begin{defbox}[Može li se k-NN koristiti za regresiju? \faIspit\ FOKUS]
+\textbf{Da -- k-NN regresor.} Kada je ciljna varijabla kontinuirani broj (cijena, temperatura, prosjek ocjena), nađe se $k$ najbližih trening instanci i predikcija je \textbf{aritmetička sredina} njihovih ciljnih vrijednosti (ili težinski prosjek, s većom težinom za bliže susjede, npr.\ $w=1/d$).
+Primjer: 3 najbliža susjeda imaju prosjek ocjena 3.7, 4.2 i 4.5 $\Rightarrow$ predikcija $=\frac{3.7+4.2+4.5}{3}\approx4.13$ (\lnk{isp:P4}{Ispit P4c}).
+\end{defbox}
+
+\textbf{Prednosti:} jednostavan, bez treniranja, bez pretpostavki o distribuciji, radi i za klasifikaciju i za regresiju.
+\textbf{Nedostaci:} spora predikcija, memorija, nenormalizovani atributi dominiraju, u visokim dimenzijama sve tačke postaju podjednako udaljene, osjetljiv na šum.
+
+(Izvedenice -- težinski k-NN, radius neighbors, nearest centroid, LOF -- \preskoci.)
+
+\section{Primjer k-NN s Hammingovom distancom}\label{sec:knnprimjer}
+Skup \texttt{buys\_computer} (14 instanci, atributi age, income, student, credit\_rating). Nova instanca: \texttt{[middle\_aged, medium, yes, fair]}.
+Hamming distance do svih 14: najbliže su instance 10 \texttt{[senior, medium, yes, fair]} i 13 \texttt{[middle\_aged, high, yes, fair]} sa $d=1$, obje \texttt{yes}.
+$k=1$ i $k=3$ $\Rightarrow$ \textbf{yes}. Za $k=5$ problem: čak 8 instanci ima $d=2$ (izjednačenje) $\Rightarrow$ bolje metrike (npr.\ young--middle\_aged bliže nego young--senior).
+
+\section{SMOTE}\label{sec:smote}
+\nesigurno\ Bilješka kaže ,,Smote knn nece bit na ispitu``. Na prošlogodišnjem ispitu (\lnk{isp:P5}{P5.2}) i u uputi (\lnk{up:P11}{U-P11}) je ipak bila SMOTE računica, pa je ostavljena samo formula i jedan primjer -- 2 minute učenja.
+
+\begin{defbox}[SMOTE -- Synthetic Minority Oversampling Technique]
+Oversampling manjinske klase kreiranjem \textbf{sintetičkih} instanci \textbf{interpolacijom} (umjesto dupliciranja) $\Rightarrow$ nove instance nisu identične originalnim, manji rizik overfittinga. Bazni SMOTE je \textbf{k-NN baziran}.
+\begin{enumerate}[itemsep=0pt]
+\item Posmatraju se \textbf{samo instance manjinske klase}.
+\item Za instancu $x$ nađi njenih $k$ najbližih susjeda (iz manjinske klase, tipično $k=5$, Euklidova distanca).
+\item Nasumično izaberi susjeda $x_{nn}$ i slučajni broj $\lambda\in[0,1)$.
+\item Nova instanca leži na duži između $x$ i susjeda:
+\end{enumerate}
+\[ x_\text{novo}=x+\lambda\,(x_{nn}-x)\qquad\big(\text{na predavanju zapisano kao } x-\lambda\,(x-x_{nn})\text{ -- isto}\big) \]
+\end{defbox}
+
+\begin{center}
+\begin{tikzpicture}[scale=0.9]
+\begin{axis}[width=7cm,height=5.4cm,xmin=3,xmax=7,ymin=6,ymax=9,grid=major,grid style={gray!20},xlabel={$x_1$},ylabel={$x_2$},title={\small SMOTE primjer s predavanja: $\lambda=0.8$}]
+\addplot[thick,dashed,gray] coordinates {(4,7)(6,8)};
+\addplot[only marks,mark=*,mark size=3pt,ispit] coordinates {(4,7)(6,8)};
+\addplot[only marks,mark=o,mark size=3.5pt,thick,vjezba] coordinates {(5.6,7.8)};
+\node[font=\scriptsize,below right] at (axis cs:4,7) {$x=(4,7)$};
+\node[font=\scriptsize,above left] at (axis cs:6,8) {$x_{nn}=(6,8)$};
+\node[font=\scriptsize,below right,vjezba] at (axis cs:5.6,7.8) {novo $=(5.6,\,7.8)$};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+Račun: $x_{nn}-x=(2,1)$; $0.8\cdot(2,1)=(1.6,0.8)$; $x_\text{novo}=(4+1.6,\;7+0.8)=(5.6,\;7.8)$.
+
+
+\textbf{Izvedenice} (\preskoci): \textbf{SMOTE-NC} -- za mješovite atribute, kategorički se biraju većinskim glasanjem susjeda; \textbf{ADASYN} -- više sintetičkih instanci oko manjinskih instanci koje je teže klasificirati.
+
+\begin{vjezbabox}[Veza s vježbama]
+Na \texttt{attrition.csv}: \texttt{MonthlyIncome} (1009--19999) bi potpuno nadjačao \texttt{DistanceFromHome} (1--29) bez normalizacije.
+\end{vjezbabox}
+
+\begin{ispitbox}
+\begin{itemize}[leftmargin=*]
+\item \lnk{isp:P4}{Ispit P4} -- dominantni atribut u Euklidu, Hamming nad numeričkim, k-NN regresija.
+\item \lnk{isp:P5}{Ispit P5.2} -- SMOTE računica (B1, B2, faktor 0.3).
+\item \lnk{up:P10}{Uputa P10} -- k-NN s Manhattan distancom, $k=3$. \lnk{up:P11}{Uputa P11} -- SMOTE računica. \lnk{up:P14}{Uputa P14} -- šta normalizirati.
+\item Vježbanje: \lnk{vj:knn}{V12}, \lnk{vj:smote}{V13}.
+\end{itemize}
+\end{ispitbox}

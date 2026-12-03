@@ -1,0 +1,367 @@
+% ============================================================
+\section{Emulacija i binarna translacija}
+% ============================================================
+\begin{brief}{Brief: Emulacija i binarna translacija}{13--33}
+\textbf{O čemu je:} \emph{kako} se jedan ISA oponaša na drugom. Ide od najsporije/najjednostavnije tehnike
+ka najbržoj/najsloženijoj: prosto interpretiranje $\to$ poravnato $\to$ poziciono ovisno $\to$ predekodiranje
+$\to$ direktno poravnato $\to$ (statička) binarna translacija $\to$ dinamička BT. Zatim problemi BT
+(otkrivanje koda, indirektni skokovi, povratak iz potprograma, samomodifikujući kod, prekidi, flegovi).
+\textbf{Najviše koda u cijelom gradivu} i \textbf{3 zadatka} na kraju.
+\begin{itemize}
+  \item Interpretiranje (5 varijanti, sve s kodom) \str{13--18}; IA-32/CISC \str{18--22}
+  \item Statička BT x86$\to$PowerPC \str{22--25}; dinamička BT \str{25--30}
+  \item Tabela ocjene metoda \str{30}; Zadaci \str{31--33} (vidi Dio II, \S\ref{sec:z-emul})
+\end{itemize}
+\end{brief}
+
+\subsection{Šta je emulacija \secstr{13}}
+\pojam{Emulacija} u užem smislu = oponašanje jednog instrukcijskog skupa na drugoj arhitekturi
+(program = \emph{emulator}). Za emulaciju ISA treba oponašati: \textbf{instrukcije, trapove, interapte,
+memorijsku arhitekturu i registarski skup} (+ obično periferiju). Dva glavna načina:
+\begin{itemize}
+  \item \pojam{Interpretiranje} -- ciklus: dohvati instrukciju izvornog ISA, analiziraj, izvrši, pređi na sljedeću.
+  \item \pojam{Binarna translacija (BT)} -- blok izvornih instrukcija se konvertuje u blok izvršnih (domaćinskih).
+\end{itemize}
+
+\subsection{Interpretiranje -- pet varijanti \secstr{13--18}}
+
+\subsubsection{1) Prosto interpretiranje \str{13--14}}
+Glavna petlja: čitaj instrukciju, dekodiraj (\code{extract}), \code{switch} po opkodu, pozovi rutinu.
+Jednostavno, ali \textbf{puno grananja}: izlaz iz petlje, switch, poziv rutine, podvarijante, povratak, test kraja.
+\begin{ccode}
+while (!halt && !interrupt) {
+    inst = code[PC];
+    opcode = extract(inst,31,6);
+    switch(opcode) {
+        case LWZ:    LWZ(inst);    break;
+        case ALU:    ALU(inst);    break;
+        case Branch: Branch(inst); break;
+        ...
+    }
+}
+LWZ(inst){                       // Load Word and Zero (PowerPC)
+    RT = extract(inst,25,5);
+    RA = extract(inst,20,5);
+    displacement = extract(inst,15,16);
+    if (RA == 0) source = 0;
+    else source = regs[RA];
+    address = source + displacement;
+    regs[RT] = (data[address] << 32) >> 32;
+    PC = PC + 4;
+}
+ALU(inst){
+    RT = extract(inst,25,5); RA = extract(inst,20,5); RB = extract(inst,15,5);
+    source1 = regs[RA]; source2 = regs[RB];
+    extended_opcode = extract(inst,10,10);
+    switch(extended_opcode) {
+        case Add:         Add(inst);         break;
+        case AddCarrying: AddCarrying(inst); break;
+        case AddExtended: AddExtended(inst); break;
+        ...
+    }
+    PC = PC + 4;
+}
+\end{ccode}
+
+\subsubsection{2) Poravnato (threaded) interpretiranje \str{14--15}}
+\textbf{Dupliciranje koda}: na kraj \emph{svake} rutine iskopira se dekodiranje sljedeće instrukcije i skok
+preko tabele \code{dispatch}. Nema centralne petlje ni poziva funkcija. Brže, troši više memorije
+(a za emulator je brzina važnija od elegancije).
+\begin{ccode}
+LoadWordAndZero:
+    RT = extract(inst,25,5);  RA = extract(inst,20,5);
+    displacement = extract(inst,15,16);
+    if (RA == 0) source = 0; else source = regs[RA];
+    address = source + displacement;
+    regs[RT] = (data(address) << 32) >> 32;
+    PC = PC + 4;
+    if (halt || interrupt) goto exit;
+    inst = code[PC];                              // <-- dekodiranje sljedece
+    opcode = extract(inst,31,6);                  //     instrukcije je
+    extended_opcode = extract(inst,10,10);        //     ISKOPIRANO u svaku
+    routine = dispatch[opcode,extended_opcode];   //     rutinu
+    goto *routine;
+Add:
+    ...
+    regs[RT] = source1 + source2;
+    PC = PC + 4;
+    if (halt || interrupt) goto exit;
+    inst = code[PC];
+    opcode = extract(inst,31,6);
+    extended_opcode = extract(inst,10,10);
+    routine = dispatch[opcode,extended_opcode];
+    goto *routine;
+\end{ccode}
+
+\subsubsection{3) Poziciono ovisno poravnato interpretiranje \str{15--16}}
+„Prljav trik“: adresa rutine se dobija \textbf{direktno iz opkoda, bez tabele}. Za 8-bitne procesore:
+rutina za opkod $n$ počinje na adresi $n \cdot 256$ (\code{0x0000, 0x0100, \dots, 0xFF00}). Stavi opkod u
+\emph{viši bajt} registra $\Rightarrow$ registar je odmah adresa skoka. Uvećanje PC + dekodiranje + skok u 2--3 instrukcije:
+\begin{asmcode}
+; Emulator Z80 na 80286 (G.A. Lunter)   ; SI oponasa PC, BL je uvijek 0
+    INC  SI          ; PC++
+    MOV  BH,[SI]     ; opkod -> visi bajt BX  => BX = opkod*256
+    JMP  BX          ; skok na rutinu
+\end{asmcode}
+Drugi primjer (Tezxas, Z80 na MC68000): \code{MOVE.B (A6)+,(-4EF0,A5)} upiše opkod kao neposredni parametar
+naredne instrukcije \code{JMP (\$2004,A4)}; A4 = A5 osim kod tajmer interapta (tada pokazuje na rutinu za obradu).
+\textbf{Mana:} loša portabilnost (vezano za konkretan domaćinski asembler).
+
+\subsubsection{4) Predekodiranje \str{16--17}}
+Problem: \code{extract} se poziva pri \emph{svakom} izvršenju instrukcije (milionima puta u petlji).
+Rješenje: instrukcije se jednom raspakuju u \textbf{međukod} -- strukturu sa već izdvojenim poljima.
+Program je sada na 2 mjesta: \code{data} (originalni format) i \code{code} (raspakovano; npr.\ 10 B umjesto 4 B po instrukciji).
+Dva PC-a: \textbf{SPC} (simulirani, izvorni) i \textbf{TPC} (indeks u međukodu).
+Niz \code{code} se puni statički (pri učitavanju) ili dinamički.
+\begin{ccode}
+struct instruction {
+    unsigned long op;
+    unsigned char dest;
+    unsigned char src1;
+    unsigned int  src2;
+} code[CODE_SIZE];
+
+Load_Word_and_Zero:
+    RT = code[TPC].dest;
+    RA = code[TPC].src1;
+    displacement = code[TPC].src2;
+    if (RA == 0) source = 0; else source = regs[RA];
+    address = source + displacement;
+    regs[RT] = (data[address] << 32) >> 32;
+    SPC = SPC + 4;          // simulirani PC
+    TPC = TPC + 1;          // PC u medjukodu
+    if (halt || interrupt) goto exit;
+    opcode  = code[TPC].op;
+    routine = dispatch[opcode];
+    goto *routine;
+\end{ccode}
+
+\subsubsection{5) Direktno poravnato interpretiranje \str{17--18}}
+Kao predekodiranje, ali umjesto opkoda u strukturi se čuva \textbf{adresa rutine} $\Rightarrow$ nestaje linija
+\code{routine = dispatch[opcode]} (jedna indirekcija manje).
+\begin{ccode}
+    ...
+    SPC = SPC + 4;
+    TPC = TPC + 1;
+    if (halt || interrupt) goto exit;
+    routine = code[TPC].op;     // u polju op je direktno adresa rutine
+    goto *routine;
+\end{ccode}
+
+\begin{intuicija}
+Sve varijante interpretiranja se svode na pitanje: \emph{koliko posla oko dekodiranja ponavljamo pri svakom izvršenju?}
+Prosto: sve, svaki put. Poravnato: isto dekodiranje, ali bez centralne petlje. Predekodiranje: dekodiranje jednom,
+ostaje tabela \code{dispatch}. Direktno poravnato: ni tabele. BT: ni rutine -- generisan je gotov domaćinski kod.
+\end{intuicija}
+
+\subsection{CISC (IA-32) specifičnosti \secstr{18--22}}
+RISC (PowerPC, ARM) je lako dekodirati -- polja na fiksnim mjestima. CISC (8086, VAX): promjenjiva dužina,
+opkod nije uvijek u istom bajtu, ovisnost o kontekstu (\code{ADD AX,BX}/\code{ADD EAX,EBX}/\code{ADD RAX,RBX} imaju isti opkod;
+značenje zavisi od režima i bita u tabeli segmenata).
+
+\textbf{IA-32 instrukcija (1--15 bajta), 6 dijelova, samo opkod obavezan} \str{18}:
+prefiksi (ponavljanje, segment, 16/32 operand, 16/32 adresa) $\cdot$ opkod (1--3 B) $\cdot$ ModR/M (mod 2b, reg 3b, r/m 3b)
+$\cdot$ SIB (skala 2b, indeks 3b, baza 3b) $\cdot$ pomak $\cdot$ neposredna konstanta.
+
+Dekodiranje u 2 faze: (1) parsiranje polja u strukturu, (2) skok na podvarijantu \str{19}.
+Nema smisla raspakovati cijeli program -- kombinuje se s prostim interpretiranjem (raspakuje se kad se instrukcija prvi put sretne).
+\begin{ccode}
+struct IA32instr {
+    unsigned short opcode, prefixmask;
+    char ilen;                                  // duzina instrukcije
+    InterpreterFunctionPointer execute;         // semanticka rutina
+    struct {   // [Rbase + (Rindex << shmt) + displacement]
+        char mode; char Rbase; char Rindex; char shmt;
+        long displacement;
+    } operandRM;
+    struct { char mode; char regname; long immediate; } operandRI;
+} instr;
+\end{ccode}
+\begin{ccode}
+IA32instr IA32_FetchDecode(PC) {
+    fetch_ptr = PC;
+    byte = code[++fetch_ptr];                        // 1. prefiksi
+    while (is_IA32_prefix(byte)) {
+        add_prefix_attribute(byte, instr);
+        byte = code[++fetch_ptr];
+    }
+    instr.opcode = byte;                             // 2. opkod
+    if (instr.opcode == 0x0f)
+        instr.opcode = 0x100 | code[++fetch_ptr];    //    2-bajtni opkod
+    decode_action = IA32_fetch_decode_table[instr.opcode].DecodeAction;   // 3.
+    instr.execute = IA32_fetch_decode_table[instr.opcode].InterpreterFunctionPointer;
+    if (need_Mod_RM(decode_action)) {                // 4. operandi
+        parse_Mod_RM_byte(instr);
+        if (need_SIB_byte(instr->operandRM.mode)) fetch_SIB_byte(instr);
+        if (need_displacement(instr->operandRM.mode)) fetch_displacement(instr);
+    }
+    if (need_immediate(decode_action)) fetch_immediate(instr);
+    instr.ilen = bytes_fetched_for_this_instr;       // 5.
+    return instr;
+}
+
+void cpu_loop() {
+    while (!halt) {
+        instr = IA32_FetchDecode(PC);
+        if (!IA32_string_instruction) instr.execute();
+        else while (need_to_repeat(instr.prefixmask)) {   // REP prefiks
+                 instr.execute();
+                 handle_asyn_event();                      // npr. interapt
+             }
+        PC = PC + instr.ilen;
+        handle_asyn_event();
+    }
+}
+\end{ccode}
+\begin{ccode}
+// ADD: register + Reg/Mem --> register
+ADD_RX_32b(IA32instr instr) {
+    unsigned op1_32, op2_32, sum_32;
+    op1_32 = IA32_GPR[instr.operandRI.regname];
+    if (mem_operand(instr.operandRM.mode)) {
+        unsigned mem_addr = resolve_mem_address(instr);
+        op2_32 = virtual_mem(instr.segment, mem_addr);
+    } else
+        op2_32 = IA32_GPR[instr.operandRM.Rbase];
+    sum_32 = op1_32 + op2_32;
+    IA32_GPR[instr.operandRI.regname] = sum_32;
+    SET_IA32_CC_FLAGS(op1_32, op2_32, sum_32, IA32_INSTR_ADD32);
+}
+\end{ccode}
+\textbf{Ubrzanje} \str{21--22}: česte instrukcije (\code{ADD EAX,EBX}) su češće od složenih (\code{ADD [ESI+4*EDI],ECX}) $\Rightarrow$
+grananje po prvom bajtu u jednu od 256 brzih rutina; jednobajtne odmah izvrši; česte 2-bajtne (opkod + mod/rm) još jedno grananje;
+ostale punom rutinom.
+
+\subsection{Binarna translacija \secstr{22--25}}
+\pojam{BT}: umjesto analize i skoka na rutinu, za svaku gostujuću instrukciju se \textbf{generiše domaćinski kod}.
+Konvencija u primjeru: \code{r1} $\to$ x86 registri (u memoriji), \code{r2} $\to$ x86 memorija, \code{r3} = x86 PC.
+\begin{asmcode}
+add edx,[eax+4]
+mov [eax+4],edx
+add eax,4
+\end{asmcode}
+Prevod instrukciju po instrukciju (neoptimalno -- svaki registar se čita/piše u memoriju, PC ažurira stalno):
+\begin{ppccode}
+lwz  r4,0(r1)     ; load %eax from register block
+addi r5,r4,4      ; add 4 to %eax
+lwzx r5,r2,r5     ; load operand from memory
+lwz  r4,12(r1)    ; load %edx from register block
+add  r5,r4,r5     ; perform add
+stw  r5,12(r1)    ; put result into %edx
+addi r3,r3,3      ; update PC (3 bytes)
+lwz  r4,0(r1)     ; load %eax from register block
+addi r5,r4,4      ; add 4 to %eax
+lwz  r4,12(r1)    ; load %edx from register block
+stwx r4,r2,r5     ; store %edx value into memory
+addi r3,r3,3      ; update PC (3 bytes)
+lwz  r4,0(r1)     ; load %eax from register block
+addi r4,r4,4      ; add immediate
+stw  r4,0(r1)     ; place result back into %eax
+addi r3,r3,3      ; update PC (3 bytes)
+\end{ppccode}
+\textbf{Optimizacije} \str{22--23}: PC ažurirati samo na kraju niza (treba tek pri pozivu potprograma);
+\textbf{mapiranje registara} gosta na registre domaćina (RISC ima puno registara); ako ih nema dovoljno --
+bojenje grafova, u registrima drži one koji su trenutno potrebni. Sa \code{r4}=eax, \code{r7}=edx:
+\begin{ppccode}
+addi r16,r4,4     ; add 4 to %eax
+lwzx r17,r2,r16   ; load operand from memory
+add  r7,r17,r7    ; perform add of %edx
+addi r16,r4,4     ; add 4 to %eax
+stwx r7,r2,r16    ; store %edx value into memory
+addi r4,r4,4      ; increment %eax
+addi r3,r3,9      ; update PC (9 bytes) -- samo jednom
+\end{ppccode}
+
+\subsubsection{Problem otkrivanja koda \str{23--25}}
+Statička analiza „šta je kod“ je \textbf{nerješiva u opštem slučaju} (ekvivalentno halting problemu):
+\begin{itemize}
+  \item \textbf{Promjenjiva dužina instrukcija} (x86): skok na 3.\ ili 4.\ bajt iste sekvence daje potpuno različite instrukcije.
+  \item \textbf{Miješanje koda i podataka}: konvencija \code{CALL POTPROGRAM / DW 1000 / DW 2000} (parametri iza poziva);
+        prazni bajtovi za poravnanje iza bezuslovnog skoka.
+  \item \textbf{Indirektni skokovi} -- \emph{najveći problem}: izračunata adresa je \textbf{izvorni} PC, ne domaćinski:
+\end{itemize}
+\begin{asmcode}
+mov eax,[esp+4]   ; load jump address from memory
+jmp eax           ; jump indirect through %eax
+\end{asmcode}
+\begin{ppccode}
+addi  r16,r11,4   ; compute x86 address
+lwzx  r4,r2,r16   ; get x86 jump address from x86 memory image
+mtctr r4          ; move to count register
+bctr              ; jump indirect through ctr   <-- POGRESNO: r4 je x86 adresa!
+\end{ppccode}
+Rješenje: \textbf{tabela mapiranja SPC$\to$TPC} (izvorni PC $\to$ odredišni PC). Velika je i teško ju je napraviti (jednako teško kao otkrivanje koda),
+posebno za CISC. RISC (fiksna dužina) je lakši; najlakše su arhitekture \emph{dizajnirane} za BT (JVM: nema skokova na proizvoljnu lokaciju ni miješanja koda i podataka).
+
+\subsection{Dinamička binarna translacija \secstr{25--30}}
+\begin{intuicija}
+Interpretiranje nema problem s otkrivanjem koda, ali je sporo. BT je brza, ali ne zna šta je kod.
+\textbf{Dinamička BT} = interpretiraj \emph{i usput} prevodi ono što si stvarno izvršio. Što duže program radi,
+to je više koda prevedeno i sve je brže.
+\end{intuicija}
+\begin{itemize}
+  \item \pojam{Osnovni blok}: sekvenca od početka do instrukcije uslovnog/bezuslovnog skoka, poziva ili povratka iz potprograma.
+        Uz blok se pamti izvorni PC početka i kraja $\Rightarrow$ simulirani PC se ne ažurira poslije svake instrukcije.
+  \item \pojam{Emulacijski menadžer (EM)} \str{26}: kad naiđe skok, gleda \textbf{SPC$\to$TPC tabelu} (heš):
+    \begin{itemize}
+      \item SPC \textbf{nije} u tabeli $\Rightarrow$ interpretiraj i prevodi novi blok, upiši ga u tabelu; na kraj bloka stavi
+            upis novog SPC + skok u EM.
+      \item SPC \textbf{jeste} u tabeli $\Rightarrow$ skoči na TPC (izvršava se domaćinski kod).
+    \end{itemize}
+  \item Na kraju svakog prevedenog bloka: \code{bl F000} (skok u EM) + mašinska riječ sa izvornim PC-om (primjer x86$\to$PPC, slika \str{27}).
+\end{itemize}
+
+\subsubsection{Uvezivanje (chaining) osnovnih blokova \str{28}}
+Ako je odredišni blok već preveden, skok u EM na kraju bloka se \textbf{zamijeni direktnim skokom u taj blok}.
+Bezuslovni skok/poziv: 1 skok za popraviti; uslovni: 2 skoka. Indirektni skok: najjednostavnije se vratiti u EM.
+
+\pojam{Softversko predviđanje skokova} -- ako indirektni skok skače na mali broj adresa, prvo brzo provjeri česte:
+\begin{ccode}
+if (Rx == addr_1) goto target_1;
+else if (Rx == addr_2) goto target_2;
+else if (Rx == addr_3) goto target_3;
+else hash_lookup(Rx);           // spori nacin
+\end{ccode}
+
+\subsubsection{Povratak iz potprograma, shadow stack \str{28--29}}
+Povratna adresa na steku je \emph{izvorna} $\Rightarrow$ opet EM. Ne smije se jednostavno zamijeniti domaćinskom
+(programi mijenjaju vrh steka, npr.\ obrada izuzetaka). \pojam{Shadow stack} (u EM): pri pozivu se čuva povratna adresa
+\textbf{u oba formata} + izvorni SP. Pri povratku: ako se izvorna adresa sa steka poklapa sa onom na shadow steku $\Rightarrow$ skoči na
+sačuvanu domaćinsku; inače pretraži tabelu.
+
+\subsubsection{Ostali problemi DBT \str{29--30}}
+\begin{itemize}
+  \item \textbf{Samomodifikujući kod} (npr.\ privremena zamjena instrukcija NOP-om): blokove sa potencijalnom
+        modifikacijom izvršavati samo interpretiranjem kroz EM.
+  \item \textbf{Samoreferencirajući kod} (program čita svoje instrukcije, debageri): za statičku BT nerješivo;
+        dinamička nema problem -- original je u memoriji.
+  \item \textbf{Prekidi}: rutine trebaju izvorni PC; jedna izvorna instrukcija = više domaćinskih $\Rightarrow$ prekid može doći u
+        nekonzistentnom stanju.
+  \item \textbf{Registri}: ako domaćin ima manje registara -- \pojam{regionalna alokacija} (najkorišteniji registri gosta u registrima
+        domaćina tokom bloka).
+  \item \textbf{Formati podataka}: big/little endian, FP, BCD, poravnanje.
+  \item \textbf{Flegovi}: rijetko korištene (npr.\ i386 auxiliary carry, samo za BCD) se isplati \emph{ne} oponašati.
+\end{itemize}
+
+\subsection{Ocjena metoda emulacije \secstr{30}}
+\small
+\par\noindent\begin{tabularx}{\linewidth}{@{}Xllll@{}}
+\toprule
+\textbf{Metoda} & \textbf{Memorija} & \textbf{Perf.\ u stabil.\ stanju} & \textbf{Brzina pokretanja} & \textbf{Portabilnost}\\
+\midrule
+Prosto interpretiranje & najmanja & sporo & brzo & odlična\\
+Interpretiranje s poravnatim kodom & mala & sporo & brzo & odlična\\
+Poziciono ovisni kod & srednja & srednje & brzo & loša\\
+Direktno poravnato interpretiranje & velika & sporo & srednje & srednja\\
+Statička binarna translacija & najveća & najbrže & sporo & loša\\
+Dinamička binarna translacija & vrlo velika & brzo & vrlo sporo & loša\\
+\bottomrule
+\end{tabularx}
+\normalsize
+
+\begin{ispit}
+Zadaci ove oblasti (str.~31--33): \textbf{(1)} napisati emulator u C prostim interpretiranjem,
+\textbf{(2)} kodirati instrukcije u prirodnom / predekodiranom / direktno poravnatom formatu,
+\textbf{(3)} dinamička BT na i386. Sve riješeno i objašnjeno u Dijelu II, \S\ref{sec:z-emul}.
+\end{ispit}
+\clearpage

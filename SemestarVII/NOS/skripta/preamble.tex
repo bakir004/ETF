@@ -1,0 +1,187 @@
+% ============================================================
+%  Preambula -- NOS skripta (kompajlirati sa XeLaTeX)
+% ============================================================
+\usepackage{fontspec}
+\setmainfont{texgyrepagella}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setsansfont{texgyreheros}[Extension=.otf,UprightFont=*-regular,BoldFont=*-bold,
+  ItalicFont=*-italic,BoldItalicFont=*-bolditalic]
+\setmonofont{Menlo}[Scale=0.82]
+
+\usepackage{polyglossia}
+\setdefaultlanguage{croatian} % najbliže bosanskom (hifenacija, "Sadržaj", ...)
+
+\usepackage[a4paper,margin=2.1cm,top=2.3cm,bottom=2.3cm]{geometry}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{booktabs,tabularx,longtable,array,multirow}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt,parsep=0pt}
+\usepackage{amsmath,amssymb}
+\usepackage{fontawesome5}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage[most]{tcolorbox}
+\usepackage{listings}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=nosblue,urlcolor=nosblue,
+  pdftitle={NOS -- skripta (virtualizacija)},pdfauthor={}}
+\usepackage{bookmark}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+% ---------------- boje ----------------
+\definecolor{nosblue}{HTML}{1F4E79}
+\definecolor{nosteal}{HTML}{0E7C7B}
+\definecolor{nosorange}{HTML}{C55A11}
+\definecolor{nosred}{HTML}{B0272D}
+\definecolor{nosgreen}{HTML}{3B7A1E}
+\definecolor{nosgray}{HTML}{F3F4F6}
+\definecolor{codebg}{HTML}{F7F8FA}
+\definecolor{codekw}{HTML}{0033B3}
+\definecolor{codecom}{HTML}{6A737D}
+\definecolor{codestr}{HTML}{067D17}
+\definecolor{codenum}{HTML}{1750EB}
+\definecolor{codeid2}{HTML}{871094}
+
+% ---------------- naslovi ----------------
+\titleformat{\part}[display]{\sffamily\bfseries\Huge\centering\color{nosblue}}
+  {\large DIO \thepart}{8pt}{}
+\titleformat{\section}{\sffamily\bfseries\Large\color{nosblue}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\sffamily\bfseries\large\color{nosteal}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\sffamily\bfseries\normalsize\color{black!80}}{}{0em}{}
+\titlespacing*{\section}{0pt}{14pt}{6pt}
+\titlespacing*{\subsection}{0pt}{10pt}{4pt}
+\titlespacing*{\subsubsection}{0pt}{8pt}{2pt}
+\setcounter{secnumdepth}{2}
+\setcounter{tocdepth}{2}
+
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\sffamily\small\color{black!60}NOS -- skripta (do višeprocesorskih sistema)}
+\fancyhead[R]{\sffamily\small\color{black!60}\nouppercase{\leftmark}}
+\fancyfoot[C]{\sffamily\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\renewcommand{\sectionmark}[1]{\markboth{\thesection\ #1}{}}
+
+% ---------------- reference na original ----------------
+% \str{14}       -> značka "str. 14" (stranica u originalnoj radnoj skripti)
+% \str{13--33}   -> raspon
+\newcommand{\str}[1]{\hspace{2pt}\tcbox[on line,colback=nosorange!12,colframe=nosorange!70,
+  boxrule=0.4pt,arc=2pt,left=2pt,right=2pt,top=0pt,bottom=0pt,
+  fontupper=\sffamily\scriptsize\bfseries\color{nosorange}]{\faBook\ str.~#1}}
+
+% naslov sekcije sa stranicom originala desno
+\newcommand{\secstr}[1]{\hfill\str{#1}}
+
+% ---------------- kutije ----------------
+% Brief na početku poglavlja: šta je gdje
+\newtcolorbox{brief}[2]{enhanced,breakable,colback=nosblue!4,colframe=nosblue,
+  boxrule=0.8pt,arc=3pt,left=6pt,right=6pt,top=4pt,bottom=4pt,
+  title={\faMap\ \ #1\quad{\mdseries\small\faBook\ original: str.~#2}},fonttitle=\sffamily\bfseries,
+  attach boxed title to top left={yshift=-2mm,xshift=3mm},
+  boxed title style={colback=nosblue,arc=2pt},
+  }
+
+\newtcolorbox{intuicija}[1][]{enhanced,breakable,colback=nosteal!6,colframe=nosteal!80,
+  boxrule=0.5pt,arc=2pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  title={\faLightbulb[regular]\ Intuitivno#1},fonttitle=\sffamily\bfseries\small,
+  coltitle=white,colbacktitle=nosteal!85}
+
+\newtcolorbox{ispit}[1][]{enhanced,breakable,colback=nosred!5,colframe=nosred!80,
+  boxrule=0.5pt,arc=2pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  title={\faExclamationTriangle\ Pazi / za ispit#1},fonttitle=\sffamily\bfseries\small,
+  coltitle=white,colbacktitle=nosred!85}
+
+\newtcolorbox{recept}[1][]{enhanced,breakable,colback=nosgreen!6,colframe=nosgreen!80,
+  boxrule=0.5pt,arc=2pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  title={\faTools\ Recept#1},fonttitle=\sffamily\bfseries\small,
+  coltitle=white,colbacktitle=nosgreen!85}
+
+\newtcolorbox{postavka}[1]{enhanced,breakable,colback=nosgray,colframe=black!35,
+  boxrule=0.5pt,arc=2pt,left=5pt,right=5pt,top=3pt,bottom=3pt,
+  title={\faClipboard[regular]\ Postavka},fonttitle=\sffamily\bfseries\small,
+  coltitle=black,colbacktitle=black!10,
+  after title={\hfill\sffamily\small\faBook\ str.~#1}}
+
+% kratka definicija pojma (bold + tekst)
+\newcommand{\pojam}[1]{\textbf{\color{nosblue}#1}}
+
+% ---------------- listings (syntax highlighting) ----------------
+\lstdefinestyle{nosbase}{
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{codekw}\bfseries,
+  keywordstyle=[2]\color{codeid2}\bfseries,
+  commentstyle=\color{codecom}\itshape,
+  stringstyle=\color{codestr},
+  numberstyle=\tiny\color{black!40},
+  backgroundcolor=\color{codebg},
+  frame=leftline,framerule=2.2pt,rulecolor=\color{nosblue!70},
+  xleftmargin=8pt,framexleftmargin=4pt,
+  aboveskip=6pt,belowskip=6pt,
+  columns=fullflexible,keepspaces=true,
+  showstringspaces=false,breaklines=true,breakatwhitespace=false,
+  tabsize=4,upquote=true,
+  extendedchars=true,
+}
+\lstset{style=nosbase}
+
+\lstdefinelanguage{CC}[ANSI]{C}{
+  morekeywords={uint8_t,uint16_t,uint32_t,goto,unsigned,void,struct,typedef,static},
+  morekeywords=[2]{extract,dispatch,fetch16,set_zs,predecode,interpret,run},
+}
+
+\lstdefinelanguage{x86}{
+  morekeywords={mov,add,sub,and,or,xor,cmp,jmp,jz,jc,jnz,call,ret,push,pop,pushf,popf,
+    in,out,inc,dec,loop,int,lea,nop,
+    MOV,ADD,SUB,AND,OR,XOR,CMP,JMP,JZ,JC,JNZ,CALL,RET,PUSH,POP,PUSHF,POPF,IN,OUT,INC,DEC,
+    LOOP,INT,NOP,DW,DB,dw,db},
+  morekeywords=[2]{eax,ebx,ecx,edx,esi,edi,ebp,esp,al,ah,bl,bh,cl,ch,dl,dh,ax,bx,cx,dx,si,
+    EAX,EBX,ECX,EDX,ESI,EDI,EBP,ESP,AL,AH,BL,BH,CL,CH,DL,DH,AX,BX,CX,DX,SI},
+  sensitive=false,
+  morecomment=[l]{;},
+}
+
+\lstdefinelanguage{ppc}{
+  morekeywords={lwz,lwzx,stw,stwx,add,addi,addic,mtctr,bctr,srwi,slwi,or,xor,bl,beq,b},
+  morekeywords=[2]{r1,r2,r3,r4,r5,r7,r11,r16,r17,r28,r29,r30,ctr},
+  morecomment=[l]{;},
+}
+
+\lstdefinelanguage{jvm}{
+  morekeywords={iconst_m1,iconst_0,iconst_1,iconst_2,iconst_3,iconst_4,iconst_5,
+    iload,iload_0,iload_1,iload_2,iload_3,istore,istore_0,istore_1,istore_2,istore_3,
+    aload,aload_0,aload_1,aload_2,aload_3,astore,getfield,putfield,getstatic,putstatic,
+    iadd,isub,imul,idiv,irem,iaload,iastore,iinc,sipush,bipush,ldc,
+    if_icmpge,if_icmplt,if_icmpeq,if_icmpne,if_icmpgt,if_icmple,ifne,ifeq,goto,
+    invokevirtual,invokestatic,invokespecial,ireturn,return,areturn,new,newarray,dup,pop,
+    ldc.i4.1,ldc.i4.0,ldc.i4.2,ldarg.0,ldfld,ldobj,ldelem.i4,add,mul,ret,
+    LOAD_FAST,LOAD_CONST,BINARY_POWER,STORE_FAST,BINARY_ADD,RETURN_VALUE},
+  sensitive=true,
+  morecomment=[l]{//},
+  alsoletter={_.},
+}
+
+\lstdefinelanguage{dalvik}{
+  morekeywords={move,return,goto,if-eqz,or-int/2addr,mul-float/2addr},
+  morekeywords=[2]{v0,v1,v2},
+  alsoletter={-/},
+  morecomment=[l]{//},
+}
+
+\lstdefinelanguage{JavaX}{
+  language=Java,
+  morekeywords={continue},
+}
+
+\lstnewenvironment{ccode}[1][]{\lstset{language=CC,#1}}{}
+\lstnewenvironment{asmcode}[1][]{\lstset{language=x86,#1}}{}
+\lstnewenvironment{ppccode}[1][]{\lstset{language=ppc,#1}}{}
+\lstnewenvironment{jvmcode}[1][]{\lstset{language=jvm,#1}}{}
+\lstnewenvironment{javacode}[1][]{\lstset{language=JavaX,#1}}{}
+\lstnewenvironment{dalvikcode}[1][]{\lstset{language=dalvik,#1}}{}
+\lstnewenvironment{shcode}[1][]{\lstset{language=bash,#1}}{}
+\lstnewenvironment{plaincode}[1][]{\lstset{language={},#1}}{}
+
+\newcommand{\code}[1]{\texttt{\small #1}}

@@ -1,0 +1,205 @@
+\chapter{Klasifikacija i stablo odlučivanja}\label{ch:stablo}
+
+\section{Klasifikacija -- osnovni principi}\label{sec:klasifikacija}
+
+\begin{defbox}[Klasifikacija]
+Tehnika koja svaku instancu iz skupa podataka svrstava u jednu od \emph{unaprijed definisanih klasa}, na osnovu karakteristika te instance.
+Cilj je pronaći model za ciljni atribut (labelu klase) kao funkciju vrijednosti ostalih atributa, tako da se \emph{prethodno neviđene} instance klasificiraju sa što većom tačnošću.
+Klasifikacija predviđa \textbf{kategoriju}, regresija predviđa \textbf{numeričku vrijednost} -- obje su nadgledano učenje.
+\end{defbox}
+
+\textbf{Metode klasifikacije:} stabla (Decision Tree, Random Forest), zasnovane na sličnosti (k-NN), linearne (logistička regresija, LDA), probabilističke (Naivni Bayes), neuronske mreže.
+\textbf{Primjene:} predviđanje bolesti, procjena kreditnog rizika u bankama i osiguranju, marketing (klijenti skloni/neskloni potrošnji), meteorologija, proizvodnja.
+
+\textbf{Koraci procesa klasifikacije:}
+\begin{enumerate}[itemsep=0pt]
+\item \textbf{Treniranje} (indukcija) -- algoritam uči model iz trening skupa s poznatim labelama.
+\item \textbf{Testiranje} -- model se evaluira na \emph{neovisnom} testnom skupu (iz iste populacije, nekorišten u treniranju); predikcije se porede sa stvarnim labelama.
+\item \textbf{Validacija} -- treći skup za podešavanje hiperparametara i izbor najboljeg modela.
+\item \textbf{Primjena} (dedukcija) -- klasifikacija novih instanci.
+\end{enumerate}
+Ključno: predprocesiranje na početku (čišćenje, relevantnost atributa, transformacija, redukcija).
+
+\section{Stablo odlučivanja -- struktura i algoritam}\label{sec:stablo}
+
+\begin{minipage}{0.5\textwidth}
+\begin{itemize}[leftmargin=*]
+\item unutrašnji čvor = \textbf{test na atribut},
+\item grana = \textbf{ishod testa},
+\item list = \textbf{klasa},
+\item najviši čvor = korijen.
+\end{itemize}
+Klasifikacija: prati se put od korijena do lista.
+Kompleksnost: broj čvorova, broj listova, dubina, broj korištenih atributa.
+\end{minipage}
+\begin{minipage}{0.5\textwidth}
+\centering
+\begin{tikzpicture}[level distance=13mm,
+  level 1/.style={sibling distance=27mm},level 2/.style={sibling distance=14mm},
+  edge from parent/.style={draw,thin},font=\footnotesize]
+\node[cvor] {Područje}
+ child {node[cvor] {Cijena}
+   child {node[list] {Ne} edge from parent node[left,font=\tiny]{Visoka}}
+   child {node[list] {Da} edge from parent node[right,font=\tiny]{Niska}}
+   edge from parent node[left,font=\tiny,pos=0.4]{Prigradsko}}
+ child {node[list] {Da} edge from parent node[right,font=\tiny,pos=0.6]{Ruralno}}
+ child {node[cvor] {brojVlasnika}
+   child {node[list] {Da} edge from parent node[left,font=\tiny]{Više}}
+   child {node[list] {Ne} edge from parent node[right,font=\tiny]{Jedan}}
+   edge from parent node[right,font=\tiny,pos=0.4]{Urbano}};
+\end{tikzpicture}
+\end{minipage}
+
+\textbf{Pohlepni (greedy) top-down rekurzivni algoritam} (ID3, C4.5, CART):
+\begin{enumerate}[itemsep=0pt]
+\item Za trenutnu particiju $D$ izračunaj mjeru selekcije za svaki atribut; uzmi najbolji kao \emph{atribut podjele}.
+\item Napravi granu za svaku vrijednost (ili binarnu podjelu) i podijeli instance.
+\item Rekurzivno ponovi za svaku particiju.
+\end{enumerate}
+
+\textbf{Kriteriji zaustavljanja:} sve instance u particiji su iste klase; nema preostalih atributa; particija je prazna; dostignuta max.\ dubina; najbolja vrijednost kriterija nije veća od praga.
+
+\textbf{Numerički atributi:} sortiraj vrijednosti; kandidati za tačku podjele su sredine susjednih vrijednosti $\frac{a_i+a_{i+1}}{2}$; bira se tačka s minimalnom očekivanom informacijom.
+
+\section{Prije gradnje stabla: ukloniti nebitne varijable}\label{sec:nebitne}
+\fokus\ 
+Prvo se izbace varijable koje ne mogu pomoći modelu, \textbf{pa se tek onda gradi stablo}:
+\begin{itemize}[itemsep=0pt]
+\item \textbf{identifikatori} (ID, \texttt{EmployeeNumber}, \texttt{Unnamed:0}) -- jedinstvena vrijednost za svaku instancu; IG bi ih čak birao za korijen (vidi \ref{sec:mjere}), a ne generaliziraju;
+\item \textbf{konstante} (\texttt{EmployeeCount}=1, \texttt{StandardHours}=80, \texttt{Over18}) -- ne razlikuju instance;
+\item \textbf{redundantne}, jako korelirane s drugom varijablom (npr.\ godine u firmi i godine na trenutnoj poziciji) -- korelacija/$\chi^2$ iz \ref{sec:korelacija};
+\item varijable bez veze s ciljnom klasom (slaba korelacija / neznačajan $\chi^2$ s labelom).
+\end{itemize}
+Zatim: popuniti nedostajuće vrijednosti (numeričke mean/median, kategoričke mod), po potrebi diskretizovati numeričke atribute (ID3) -- vidi \lnk{up:P15}{U-P15}. Normalizacija za stablo nije potrebna.
+
+\section{Primjer: kupiti\_Kuću}\label{sec:primjerkuca}
+Trening skup ima 13 instanci: 9 ,,Da``, 4 ,,Ne``.
+Područje: prigradsko 5 (2 Da, 3 Ne), ruralno 4 (4 Da), urbano 4 (3 Da, 1 Ne).
+\begin{align*}
+\operatorname{Info}(D) &= -\tfrac{9}{13}\log_2\tfrac{9}{13}-\tfrac{4}{13}\log_2\tfrac{4}{13} = 0.89\\
+\operatorname{Info}_{\text{Područje}}(D) &= \tfrac{5}{13}\,I(2,3)+\tfrac{4}{13}\,I(4,0)+\tfrac{4}{13}\,I(3,1)=\tfrac{5}{13}0.971+0+\tfrac{4}{13}0.811=0.62\\
+\operatorname{Gain}(\text{Područje}) &= 0.89-0.62=0.27
+\end{align*}
+Ostali: Gain(tipKuće)$=0.05$, Gain(Cijena)$=0.11$, Gain(brojVlasnika)$=0.02$ $\Rightarrow$ \textbf{korijen je Područje}. Grana Ruralno je čista $\to$ list ,,Da``.
+U grani Prigradsko najveći gain ima Cijena (Visoka$\to$Ne, Niska$\to$Da), u grani Urbano brojVlasnika. Rezultat je stablo na slici gore.
+
+\section{Mjere selekcije atributa -- kojim atributom krenuti}\label{sec:mjere}
+\fokus\ 
+Pitanje ,,kojim atributom bi krenuli (korijen)?`` = \textbf{onim koji ima najbolju mjeru selekcije}: najveću informacijsku dobit / najveći gain ratio / najmanji Gini nakon podjele.
+Povezivanje mjere s atributima: \textbf{atribut s mnogo različitih vrijednosti $\Rightarrow$ gain ratio}; binarne podjele $\Rightarrow$ Gini (CART).
+
+
+\begin{formula}[Informacijska dobit (ID3)]
+\begin{align*}
+\operatorname{Info}(D) &= -\sum_{i=1}^{m} p_i \log_2 p_i, \qquad p_i=\frac{|C_{i,D}|}{|D|} \quad\text{(entropija)}\\
+\operatorname{Info}_A(D) &= \sum_{j=1}^{v}\frac{|D_j|}{|D|}\operatorname{Info}(D_j)\\
+\operatorname{Gain}(A) &= \operatorname{Info}(D)-\operatorname{Info}_A(D) \qquad\text{bira se \textbf{najveći}; ako je }\max \operatorname{Gain}\le 0\text{, čvor postaje list}
+\end{align*}
+\end{formula}
+
+\begin{formula}[Omjer dobitka -- Gain Ratio (C4.5)]
+\[ \operatorname{SplitInfo}_A(D)=-\sum_{j=1}^{v}\frac{|D_j|}{|D|}\log_2\frac{|D_j|}{|D|}, \qquad
+   \operatorname{GainRatio}(A)=\frac{\operatorname{Gain}(A)}{\operatorname{SplitInfo}_A(D)} \]
+Bira se najveći; zaustavlja se ako je $\max\operatorname{GainRatio}\le0$ ili $\operatorname{SplitInfo}=0$.
+\end{formula}
+
+\begin{formula}[Gini indeks (CART)]
+\begin{align*}
+\operatorname{Gini}(D) &= 1-\sum_{i=1}^{m}p_i^2, &
+\operatorname{Gini}_A(D) &= \frac{|D_1|}{|D|}\operatorname{Gini}(D_1)+\frac{|D_2|}{|D|}\operatorname{Gini}(D_2)\\
+\Delta\operatorname{Gini}(A) &= \operatorname{Gini}(D)-\operatorname{Gini}_A(D)
+\end{align*}
+Uvijek \textbf{binarna} podjela; za atribut sa $v$ vrijednosti postoji $2^v-2$ binarnih particija (bez praznog i punog skupa; u parovima $\frac{2^v-2}{2}$). Bira se atribut s \textbf{maksimalnim smanjenjem nečistoće}, tj.\ minimalnim $\operatorname{Gini}_A$.
+\end{formula}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=8cm,height=5cm,xlabel={$p$ (udio pozitivne klase)},ylabel={nečistoća},domain=0.001:0.999,samples=80,legend pos=north east,legend style={font=\footnotesize},ymin=0,ymax=1.1,grid=major,grid style={gray!20}]
+\addplot[thick,teorija] {-x*ln(x)/ln(2)-(1-x)*ln(1-x)/ln(2)};
+\addlegendentry{Entropija}
+\addplot[thick,ispit,dashed] {1-x^2-(1-x)^2};
+\addlegendentry{Gini}
+\end{axis}
+\end{tikzpicture}
+
+{\small Obje mjere su maksimalne za $p=0.5$ (najveća ,,pomiješanost``) i $0$ za čist čvor. Max.\ entropija za 2 klase $=1$, max.\ Gini $=0.5$.}
+\end{center}
+
+\begin{zamkabox}[Zašto Gain Ratio? (veoma često na ispitu)]
+Informacijska dobit \textbf{preferira atribute s mnogo vrijednosti}. Ekstremni slučaj: jedinstveni ID (\texttt{produkt\_id}) -- svaka particija ima jednu instancu, sve su čiste, $\operatorname{Info}_{ID}(D)=0$, pa je $\operatorname{Gain}$ \emph{maksimalan}, iako je takva podjela potpuno beskorisna (ne generalizira).
+Gain ratio dijeli gain sa SplitInfo, koji raste s brojem vrijednosti ($\log_2 v$ za ravnomjernu podjelu) $\Rightarrow$ \textbf{kažnjava atribute s mnogo kategorija}. Zato se Gain ratio preferira kada kategoričke varijable imaju veoma veliki broj kategorija.
+\end{zamkabox}
+
+Druge mjere: likelihood-ratio ($\chi^2$), DKM, binarni kriterij, twoing; za regresijsko stablo SS (Sum of Squares).
+
+\section{Rezanje (pruning) stabla}\label{sec:pruning}
+\preskoci\ 
+Po bilješkama s predavanja rezanje se \textbf{ne uči detaljno}. Dovoljno je: rezanje uklanja podstabla i zamjenjuje ih listom $\Rightarrow$ jednostavnije stablo, \textbf{manje overfittinga}. Pre-pruning = rano zaustavljanje rasta, post-pruning = rezanje gotovog stabla.
+
+\section{Prednosti i nedostaci stabla}\label{sec:prosCons}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{XX}
+\toprule
+\textbf{Prednosti} & \textbf{Nedostaci}\\ \midrule
+razumljivost, interpretabilnost & manja pogodnost za regresiju\\
+lako pretvaranje u pravila & \textbf{sklonost greškama kod višeklasnih problema s malim brojem uzoraka}\\
+radi s kategoričkim i kontinuiranim atributima & računski zahtjevna izgradnja (mnogo atributa)\\
+jasno prikazuje važnost atributa & sortiranje/rezanje kontinuiranih vrijednosti zahtjevno\\
+otpornost na šum i nedostajuće vrijednosti & ograničenje na diskretne labele (klasifikacijska stabla)\\
+neparametarska (bez pretpostavki o distribuciji) & \textbf{nestabilnost} -- preosjetljivost na trening skup\\
+modelira nelinearne odnose; efikasno na velikim skupovima & \textbf{sklonost overfittingu}\\
+može se kombinovati u ansamble & \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\begin{zamkabox}[Dubina stabla]
+Veća dubina \textbf{ne} povećava uvijek tačnost na testnom skupu -- duboko stablo ,,pamti`` trening skup (100\% trening tačnost) i \textbf{overfituje}. Premala dubina $\Rightarrow$ \textbf{underfitting}.
+Overfitting se smanjuje: manjim \texttt{max\_depth}, većim \texttt{min\_samples\_split} / \texttt{min\_samples\_leaf}, rezanjem (\texttt{ccp\_alpha}), ansamblima (Random Forest).
+\end{zamkabox}
+
+\section{Koji algoritam koristi koju mjeru}\label{sec:algoritmi}
+\fokus\ 
+\begin{center}\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{lXXXl}
+\toprule
+ & \textbf{Kriterij} & \textbf{Numerički / nedost.} & \textbf{Rezanje} & \textbf{Grane}\\ \midrule
+ID3 (Quinlan 1986) & informacijska dobit & ne / ne & \textbf{nema} & višestruke\\
+C4.5 (Quinlan) & gain ratio & da / da & error-based (post) & višestruke\\
+CART (Breiman i dr.) & Gini / twoing; LSD za regresiju & da & cost-complexity & \textbf{binarne}\\
+CHAID & $\chi^2$ (nominalni), F-test (kontinuirani), likelihood-ratio (ordinalni) & nedostajuće = posebna kategorija & \textbf{nema} & višestruke\\ \bottomrule
+\end{tabularx}
+\end{center}
+ID3 se zaustavlja kad su sve instance iste klase ili najbolji gain $\le0$. C4.5 kad je broj instanci ispod praga. CART ne zahtijeva parametre, gradi i regresijska stabla, izoluje nepodobnosti u poseban čvor.
+\textbf{Za ispit:} zapamti koju mjeru koristi koji algoritam -- ID3 $\to$ informacijska dobit, C4.5 $\to$ gain ratio, CART $\to$ Gini (binarna stabla), CHAID $\to$ $\chi^2$.
+(Proširenja -- oblivious, fuzzy, SLIQ/SPRINT/BOAT -- \preskoci.)
+
+\section{Pravila: izvođenje iz stabla, tačnost i obuhvat}\label{sec:pravila}
+\fokus\ 
+Pravilo: \texttt{IF} uslov \texttt{THEN} zaključak. Uslov = konjunkcija (AND) testova na atribute, zaključak = klasa.
+\textbf{Ekstrakcija iz stabla}: jedno pravilo za svaki put od korijena do lista; testovi duž puta se spajaju sa AND, list daje THEN dio; između pravila je implicitni OR. Npr.\
+\texttt{IF Područje = Prigradsko AND Cijena = Niska THEN kupiti\_Kuću = Da}.
+
+\textbf{Redukcija pravila}: generalizacija više pravila u jedno; preklapanja se rješavaju prioritetom (prvo pravilo koje odgovara); nepokrivene instance dobijaju \emph{default klasu} (najčešća u trening skupu).
+
+\begin{formula}[Metrike pravila]
+\[ \operatorname{accuracy}(R)=\frac{n_\text{correct}}{n_\text{covers}}, \qquad \operatorname{coverage}(R)=\frac{n_\text{covers}}{|D|} \]
+$n_\text{covers}$ -- broj instanci koje zadovoljavaju IF dio; $n_\text{correct}$ -- od njih, broj onih čija je klasa jednaka THEN dijelu; $|D|$ -- ukupan broj instanci.
+Tačnost = koliko je pravilo precizno na onome što pokriva; obuhvat = koliki dio skupa pokriva.
+\end{formula}
+
+\textbf{Algoritmi za direktno učenje pravila:} \textbf{Zero-R} (uvijek većinska klasa -- bazna linija), \textbf{1R/OneR} (za svaki atribut pravila po vrijednosti $\to$ većinska klasa; bira atribut s najmanjom greškom), \textbf{RIPPER} (rast, rezanje, optimizacija; više atributa), IREP++, SLIPPER, TRIPPER.
+
+\begin{vjezbabox}[U vježbama (Vježba 4)]
+Na \texttt{AdultIncome1.csv} se gradilo, evaluiralo i vizualiziralo stablo, te mijenjali hiperparametri (\texttt{criterion} gini/entropy, \texttt{max\_depth}, \texttt{min\_samples\_split}, \texttt{min\_samples\_leaf}) i gledao njihov uticaj na tačnost. \texttt{criterion='entropy'} $\approx$ informacijska dobit (ID3-pristup), \texttt{'gini'} = CART.
+\end{vjezbabox}
+
+\begin{ispitbox}
+\begin{itemize}[leftmargin=*]
+\item \lnk{isp:P1}{Ispit P1} -- tvrdnje o dubini, overfittingu, \texttt{min\_samples\_split}; IG vs.\ Gain ratio.
+\item \lnk{isp:P2}{Ispit P2} -- tačnost i obuhvat pravila R1, R2 na testnom skupu.
+\item \lnk{isp:P7}{Ispit P7.2} -- hiperparametar vs.\ parametar stabla.
+\item \lnk{up:P2}{Uputa P2} (Gain ratio za mnogo kategorija), \lnk{up:P3}{Uputa P3} (atribut s jedinstvenim vrijednostima $\Rightarrow$ dubina 0 ili 1), \lnk{up:P15}{Uputa P15} (priprema podataka za stablo).
+\item Vježbanje: \lnk{vj:ig}{V4 (entropija, gain, gain ratio, Gini)}, \lnk{vj:pravila}{V5 (pravila)}.
+\end{itemize}
+\end{ispitbox}

@@ -1,0 +1,123 @@
+\chapter{Optimizacija hiperparametara}\label{ch:hiper}
+
+\section{Hiperparametri vs.\ parametri}\label{sec:hiperparam}
+\fokus\ Razlika parametar/hiperparametar i \textbf{hiperparametri stabla odlučivanja} (pitano i na prošlom ispitu, \lnk{isp:P7}{P7.2}).
+
+\begin{defbox}[Hiperparametri]
+Parametri koji se \textbf{ne uče iz podataka}, nego se \textbf{postavljaju prije treniranja} (dubina stabla, stopa učenja, broj klastera).
+Određuju kapacitet modela i nivo prilagođavanja podacima; dobro odabrani smanjuju overfitting. Optimalne vrijednosti nisu univerzalne -- zavise od algoritma i skupa podataka.
+
+\textbf{Parametri modela} se \textbf{uče direktno iz podataka} tokom treniranja: koeficijenti linearne regresije, težine neurona, \textbf{pragovi podjele (i izabrani atributi) u čvorovima stabla}.
+\end{defbox}
+
+\begin{center}\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+\textbf{Algoritam} & \textbf{Hiperparametri}\\ \midrule
+Stablo odlučivanja & kriterij podjele (\texttt{criterion}: gini/entropy), \texttt{max\_depth}, \texttt{min\_samples\_split}, \texttt{min\_samples\_leaf}, \texttt{max\_features}, \texttt{ccp\_alpha}\\
+Random Forest & \texttt{n\_estimators} (broj stabala), \texttt{max\_features}, \texttt{max\_depth}, \texttt{bootstrap}\\
+Neuronske mreže & broj slojeva, broj neurona, aktivacijska funkcija, stopa učenja\\
+k-NN & broj susjeda $k$, metrika distance, težine\\
+SVM & kernel, $C$\\
+Linearna regresija & regularizacija (Lasso, Ridge, ElasticNet)\\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\textbf{Optimizacija (tuning)} -- pronalazak vrijednosti hiperparametara koje \textbf{minimiziraju generalizacijsku grešku}. Ne postoji formula: testiraju se kombinacije i porede performanse. Hiperparametri se podešavaju \textbf{isključivo na validacijskom skupu (ili CV)}, a testni skup se čuva za konačnu evaluaciju.
+
+\textbf{U-kriva (bias--variance tradeoff)}: povećanjem kompleksnosti trening greška stalno opada, a validacijska prvo opada, pa raste (vidi sliku u \ref{sec:overfit}). Preplitko stablo = visok bias (underfitting), preduboko = visoka varijansa (overfitting). Cilj je dno U-krive.
+
+\section{Strategije pretrage}\label{sec:strategije}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=5.4cm,height=5.4cm,xmin=0,xmax=1,ymin=0,ymax=1,ticks=none,xlabel={važan hiperparametar},ylabel={nevažan hiperparametar},title={\small Grid Search (9 tačaka)}]
+\addplot[only marks,mark=*,mark size=2pt,teorija] coordinates {(0.17,0.17)(0.5,0.17)(0.83,0.17)(0.17,0.5)(0.5,0.5)(0.83,0.5)(0.17,0.83)(0.5,0.83)(0.83,0.83)};
+\addplot[thick,vjezba,domain=0:1,samples=60] ({x},{0.3*exp(-((x-0.66)^2)/0.008)});
+\end{axis}
+\end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[width=5.4cm,height=5.4cm,xmin=0,xmax=1,ymin=0,ymax=1,ticks=none,xlabel={važan hiperparametar},title={\small Random Search (9 tačaka)}]
+\addplot[only marks,mark=*,mark size=2pt,ispit] coordinates {(0.08,0.62)(0.27,0.21)(0.38,0.88)(0.47,0.44)(0.58,0.12)(0.64,0.71)(0.71,0.35)(0.86,0.93)(0.94,0.55)};
+\addplot[thick,vjezba,domain=0:1,samples=60] ({x},{0.3*exp(-((x-0.66)^2)/0.008)});
+\end{axis}
+\end{tikzpicture}
+
+{\small Grid isproba samo 3 različite vrijednosti važnog hiperparametra, Random isproba 9 različitih -- veća šansa da ,,pogodi`` optimum (zelena kriva). Zato je Random Search bolji kada ima mnogo dimenzija i hiperparametri nisu jednako važni.}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Manual search} -- ad-hoc; \emph{istraživač} bira kombinacije prema iskustvu i intuiciji, ručno mijenja kod, trenira i evaluira na validacijskom skupu (npr.\ \texttt{n\_estimators} = 100, 200, 500, 1000, pa fino oko najboljeg). Pogodno za male modele / kad postoji iskustvo; dugotrajno, zahtijeva poznavanje domene, neefikasno već za mali broj kombinacija.
+\item \textbf{Grid Search} -- \textbf{iscrpno} testira \textbf{sve kombinacije} zadanih vrijednosti (\texttt{GridSearchCV}: \texttt{estimator}, \texttt{param\_grid}, \texttt{scoring}, \texttt{cv}); svaka kombinacija se interno validira k-fold CV-om i rangira po prosjeku.
+  \emph{+} garantuje najbolju kombinaciju \emph{unutar mreže}. \emph{$-$} broj kombinacija raste eksponencijalno: vremenski i resursno zahtjevan, pogodan za \textbf{mali} prostor pretrage.
+\item \textbf{Random Search} -- nasumično uzorkuje \textbf{fiksni broj} (\texttt{n\_iter}) kombinacija iz distribucija/lista (\texttt{RandomizedSearchCV}; za kontinuirane hiperparametre distribucije, npr.\ \texttt{sp\_randint}).
+  \emph{+} brži, efikasniji za \textbf{veliki broj hiperparametara} i kada je samo nekoliko njih bitno. \emph{$-$} ne garantuje apsolutni optimum.
+\item \textbf{Bayesova optimizacija} -- koristi prethodne rezultate da predvidi sljedeću obećavajuću kombinaciju.
+\end{itemize}
+
+\begin{formula}[Brojanje modela]
+Grid: broj kombinacija $n=\prod_j |\text{vrijednosti}_j|$; uz $k$-fold CV treniranja: $n\cdot k$.
+Primjer s predavanja: \texttt{n\_estimators} (4) $\times$ \texttt{max\_features} (2) $\times$ \texttt{max\_depth} (5) $\times$ \texttt{criterion} (2) $=80$ kombinacija; uz \texttt{cv=5} $\Rightarrow$ 400 treniranja.
+Random: $\texttt{n\_iter}\cdot k$ (npr.\ $20\cdot5=100$).
+Nested CV: $k_\text{outer}\cdot k_\text{inner}\cdot n$.
+\end{formula}
+
+\textbf{Kada koju metodu?}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{Xl}
+\toprule
+Malo hiperparametara, mali prostor, treba tačan optimum & Grid Search\\
+Mnogo hiperparametara / velik ili kontinuiran prostor, ograničeni resursi, samo neki bitni & Random Search\\
+Mali model, postoji iskustvo, brza intuicija & Manual\\
+Skupa evaluacija modela, želimo pametno birati sljedeću tačku & Bayesova optimizacija\\
+Praksa: \textbf{coarse-to-fine} & prvo Random (suzi prostor), pa Grid oko najboljih vrijednosti\\ \bottomrule
+\end{tabularx}
+\end{center}
+Hiperparametri koji variraju kroz redove veličine (stopa učenja, regularizacija) uzorkuju se na \textbf{log skali}. Postavi \texttt{random\_state} (ponovljivost) i \texttt{n\_jobs=-1} (paralelno).
+
+\section{Ugniježđena (nested) unakrsna validacija}\label{sec:nested}
+
+\textbf{Problem:} Grid/Random Search biraju hiperparametre CV-om; ako se \emph{isti} foldovi koriste i za izbor i za konačnu procjenu $\Rightarrow$ \textbf{data leakage}, metrika je \textbf{optimistički pristrasna}.
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=0.6cm,font=\scriptsize]
+\foreach \r in {1,2,3}{
+  \node[left] at (0,-\r*2+1) {vanjski fold \r};
+  \foreach \c in {1,2,3}{
+    \ifnum\c=\r \fill[ispit!50] (\c*2-2,-\r*2+0.6) rectangle (\c*2-0.1,-\r*2+1.4);
+    \else \fill[teorija!25] (\c*2-2,-\r*2+0.6) rectangle (\c*2-0.1,-\r*2+1.4); \fi
+  }
+  % unutrasnja petlja
+  \fill[vjezba!40] (6.6,-\r*2+0.6) rectangle (7.6,-\r*2+1.4);
+  \fill[teorija!25] (7.65,-\r*2+0.6) rectangle (8.6,-\r*2+1.4);
+  \fill[teorija!25] (8.9,-\r*2+0.6) rectangle (9.9,-\r*2+1.4);
+  \fill[vjezba!40] (9.95,-\r*2+0.6) rectangle (10.9,-\r*2+1.4);
+  \draw[->] (6.0,-\r*2+1) -- (6.5,-\r*2+1);
+}
+\node at (8.75,1.4) {unutrašnja CV ($k_\text{inner}=2$) na}; \node at (8.75,0.85) {trening dijelu: bira hiperparametre};
+\fill[teorija!25] (0,-6.6) rectangle (0.4,-6.2); \node[right] at (0.45,-6.4) {trening};
+\fill[ispit!50] (2,-6.6) rectangle (2.4,-6.2); \node[right] at (2.45,-6.4) {vanjski test};
+\fill[vjezba!40] (4.4,-6.6) rectangle (4.8,-6.2); \node[right] at (4.85,-6.4) {validacija (unutrašnja)};
+\end{tikzpicture}
+\end{center}
+
+\begin{enumerate}[itemsep=1pt]
+\item \textbf{Vanjska petlja}: podaci se dijele na $k_\text{outer}$ foldova; svaki je jednom test.
+\item \textbf{Unutrašnja petlja}: trening dio vanjske petlje se ponovo dijeli (trening/validacija) i GridSearchCV/RandomizedSearchCV bira hiperparametre -- \emph{bez dodira s vanjskim testom}.
+\item Model s izabranim hiperparametrima se trenira i \textbf{testira na vanjskom test foldu}.
+\item Ponavlja se za sve vanjske foldove; \textbf{prosjek} vanjskih rezultata = nepristrasna procjena cijelog postupka (treniranje + tuning).
+\end{enumerate}
+\textbf{Ograničenje:} broj modela raste sa $k\cdot n$ na $k_\text{outer}\cdot k_\text{inner}\cdot n$ $\Rightarrow$ obično $k_\text{outer}=10$, $k_\text{inner}=3$ ili $5$.
+Primjer s predavanja: različiti vanjski foldovi biraju različit \texttt{max\_features} (2 ili 4), a \texttt{n\_estimators}=500 je stabilan; Accuracy $0.920\pm0.011$.
+
+\begin{vjezbabox}[U vježbama (Vježbe 4 i 5)]
+U Vježbi 4 se GridSearch-om ispitivao uticaj hiperparametara stabla na tačnost; u Vježbi 5 se podešavao broj modela u bagging ansamblu i rezultati porede boxplotom tačnosti.
+\end{vjezbabox}
+
+\begin{ispitbox}
+\begin{itemize}[leftmargin=*]
+\item \lnk{isp:P7}{Ispit P7} -- tačne tvrdnje o Grid/Random/Manual search; 1 hiperparametar + 1 parametar stabla.
+\item \lnk{up:P13}{Uputa P13} -- kada je Random Search bolji od Grid Search-a.
+\item Vježbanje: \lnk{vj:grid}{V11 (brojanje modela)}.
+\end{itemize}
+\end{ispitbox}

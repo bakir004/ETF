@@ -1,0 +1,123 @@
+% ============================================================
+%  Mapa gradiva -- gdje je šta
+% ============================================================
+\section*{Mapa gradiva -- gdje je šta u originalu}
+\addcontentsline{toc}{section}{Mapa gradiva -- gdje je šta u originalu}
+
+\begin{intuicija}[: kako koristiti ovu skriptu]
+Ispit je open book, pa je cilj ove skripte da za svako pitanje za \textbf{10 sekundi} znaš
+\emph{u kom poglavlju} i \emph{na kojoj stranici originala} je odgovor. Zato:
+\begin{enumerate}
+  \item Ova stranica + sljedeća = \textbf{mapa} cijelog gradiva po stranicama originala.
+  \item Svako poglavlje počinje plavim \textbf{briefom} (šta je unutra, gdje).
+  \item Zelene kutije \textbf{Recept} = kako se rješava tip zadatka; crvene = zamke.
+  \item Dio II = svi zadaci sa kraja oblasti, riješeni i objašnjeni korak po korak.
+  \item Dodatak = abecedni indeks pojmova $\rightarrow$ stranica originala.
+\end{enumerate}
+\end{intuicija}
+
+\renewcommand{\arraystretch}{1.15}
+\small
+\begin{longtable}{@{}p{0.27\linewidth}p{0.56\linewidth}r@{}}
+\toprule
+\textbf{Poglavlje} & \textbf{Podteme (redom kako se javljaju)} & \textbf{Str.}\\
+\midrule
+\endhead
+\textbf{1. Principi virtualizacije} & Apstrakcija, interfejsi ISA / sistemski pozivi / API / ABI & 3--4\\
+ & Nedostaci standardnih interfejsa, kompatibilnost kao dvosjekli mač & 5--6\\
+ & Definicija virtualizacije (izomorfizam gost$\to$domaćin), ko vidi koju „mašinu“ & 6--7\\
+ & Sistemske VM: prirodni / kao aplikacija / hibridni smještaj & 7--8\\
+ & Sistemske VM po razlici ISA: emulacija, hardverska, kodizajnirana, ugošćena, paravirtualizacija & 9--10\\
+ & Procesne VM: interpretiranje, BT, multitasking, dinamička optimizacija, preusmjerenje sist.\ poziva, HLL VM & 10--12\\
+ & \textbf{Tabela izbora metode virtualizacije} & 12\\
+\midrule
+\textbf{2. Emulacija i binarna translacija} & Šta treba emulirati; interpretiranje vs.\ BT & 13\\
+ & Prosto interpretiranje (kod) & 13--14\\
+ & Poravnato (threaded) interpretiranje (kod) & 14--15\\
+ & Poziciono ovisno poravnato interpretiranje (Z80 primjeri) & 15--16\\
+ & Predekodiranje; direktno poravnato interpretiranje (kod) & 16--18\\
+ & CISC / IA-32 specifičnosti, format instrukcije, FetchDecode, cpu\_loop & 18--22\\
+ & Binarna translacija x86$\to$PowerPC, mapiranje registara & 22--23\\
+ & Problem otkrivanja koda, kod+podaci, indirektni skokovi & 23--25\\
+ & Dinamička BT, osnovni blok, emulacijski menadžer, SPC$\to$TPC & 25--27\\
+ & Uvezivanje blokova, softversko predviđanje skokova & 28\\
+ & Shadow stack, samomodifikujući / samoreferencirajući kod & 28--30\\
+ & Prekidi, registri, formati podataka, flegovi & 30\\
+ & \textbf{Tabela ocjene metoda emulacije} & 30\\
+ & \textbf{Zadaci 1--3} (emulator u C, kodiranje, DBT) & 31--33\\
+\midrule
+\textbf{3. Procesne VM} & Uvod, problem kompatibilnosti (funkcionalna/performansna, iznutra/spolja) & 34--35\\
+ & Struktura procesne VM (komponente) & 35--36\\
+ & Mapiranje memorijskog prostora (3 slučaja), softverska translacija stranica & 36--39\\
+ & Samoreferencirajući i samomodifikujući kod & 39--41\\
+ & Obrada prekida (precizni prekidi), side table & 41--43\\
+ & Simuliranje OS poziva (wrapperi) & 44\\
+ & Upravljanje kodnim kešom (LRU, FIFO, flush) & 44--46\\
+ & Primjeri: SUN Wabi, WoW64 & 46--48\\
+ & \textbf{Zadatak 1} (fork/getpid) & 48\\
+\midrule
+\textbf{4. HLL VM} & Motivacija, dizajn virtualnog ISA, opšta arhitektura & 49--50\\
+ & UCSD Pascal (P-kod) & 50--51\\
+ & JVM: sandbox, registri, stekovi, heap, tipovi & 51--53\\
+ & JVM kategorije instrukcija; \textbf{tabela svih instrukcija} & 54--63\\
+ & invokevirtual; primjer Rectangle.perimeter & 63--64\\
+ & Struktura JVM (loader, class format, method area, \dots, execution engine) & 64--65\\
+ & Sigurnost (SecurityManager), skupljanje smeća & 65--68\\
+ & Microsoft CLI / CIL & 68--69\\
+ & Dalvik, Zygote, ART & 69--70\\
+ & Python VM (CPython bytecode) & 70\\
+ & \textbf{Zadatak 1} (prevod Java petlje u bytecode) & 70--71\\
+\midrule
+\textbf{5. Sistemske VM} & Primjene, 3 načina realizacije (hipervizor tip 1 / dualni / tip 2) & 72--73\\
+ & Prirodni VM sistem, kopije u sjeni, raspoređivanje VM & 73--75\\
+ & Instrukcije koje moraju biti privilegovane & 75\\
+ & Komponente VMM: dispečer, alokator, interpreteri & 75--76\\
+ & Ugošćeni (korisnički / dualni), hibridna virtualizacija & 77--78\\
+ & x86 osjetljive instrukcije (POPF, SGDT, \dots) & 78\\
+ & Virtualizacija memorije, tablice stranica u sjeni & 78--80\\
+ & Virtualizacija U/I: 3 mjesta presretanja, 5 vrsta uređaja & 80--82\\
+ & VMware & 82--83\\
+ & HW podrška: v86, VT-x, root/non-root, VMCS, EPT, VT-d & 83--88\\
+ & \textbf{Zadaci 1--2} (zamjena osjetljivih instr., tablice u sjeni) & 88--89\\
+\midrule
+\textbf{6. Virtualizacija perifernih uređaja} & Motivacija & 90\\
+ & Tastatura & 90--91\\
+ & Ekran (3 načina) i virtualni desktop & 91--92\\
+ & Diskovi: image datoteke, loop uređaj & 92--93\\
+ & DAS/NAS/SAN, nivo datotečnog sistema vs.\ blokova, SCSI (LUN, LV, LBA) & 93--95\\
+ & Diskovi kroz mrežu: Fibre Channel, iSCSI; host/mreža/disk bazirano; in-band/out-of-band & 95--98\\
+ & Virtualizacija mreža: putevi podataka, tuneli (GRE, OpenVPN, IPSec, PPTP) & 98--100\\
+ & Virtualizacija mrežnih uređaja: upravljačka/prosljeđivačka ravan, VLAN, VRF & 100--101\\
+ & \emph{(nema zadataka)} & \\
+\bottomrule
+\end{longtable}
+\normalsize
+
+\subsection*{Brzi lookup: „pitaju me X -- gledam Y“}
+\small
+\par\noindent\begin{tabularx}{\linewidth}{@{}Xr@{}}
+\toprule
+Pitanje tipa & Original\\
+\midrule
+„Koju tehniku virtualizacije koristiti ako je ISA isti/različit, OS isti/različit?“ & tabela str.~12\\
+„Uporedi metode emulacije (memorija, brzina, portabilnost)“ & tabela str.~30\\
+„Napiši emulator u C / kodiraj instrukcije / prevedi DBT-om“ & zadaci str.~31--33\\
+„Koje pozive treba zamijeniti / preusmjeriti u procesnoj VM?“ & str.~44, zadatak str.~48\\
+„Kako se emulira memorija kad je gost veći od domaćina?“ & str.~37--38\\
+„Kako tretirati samomodifikujući kod?“ & str.~29, 39--41\\
+„Precizni prekidi u BT, side table“ & str.~41--43\\
+„Algoritmi kodnog keša“ & str.~44--46\\
+„Prevedi Java kod u bytecode“ / značenje instrukcije & str.~54--64, 70--71\\
+„JVM vs. CIL vs. Dalvik vs. Python VM“ & str.~68--70\\
+„Garbage collection vrste“ & str.~67--68\\
+„Koje instrukcije moraju biti privilegovane / koje x86 nisu, a trebaju“ & str.~75, 78\\
+„Popravi kod gosta (zamjena osjetljivih instrukcija sa INT)“ & zadatak str.~88\\
+„Napravi tablice stranica u sjeni“ & str.~79--80, zadatak str.~89\\
+„VT-x, VMCS, EPT, VT-d, v86“ & str.~84--88\\
+„Kategorije U/I uređaja za virtualizaciju“ & str.~81--82\\
+„Virtualizacija ekrana / diska / SAN / LUN / iSCSI“ & str.~91--98\\
+„Tuneli, VLAN, VRF“ & str.~99--101\\
+\bottomrule
+\end{tabularx}
+\normalsize
+\clearpage

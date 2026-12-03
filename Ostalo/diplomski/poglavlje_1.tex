@@ -1,0 +1,33 @@
+\chapter{Uvod}
+
+U sedamnaestom stoljeću, kada je Isaac Newton razložio sunčevu svjetlost kroz prizmu, ugledao je njene individualne boje - nešto što danas nazivamo spektrom svjetlosti. U fizici, koncept spektra svjetlosti dozvoljava astronomima da posmatraju svjetlost koja dolazi od udaljenih zvijezda i galaksija, i na osnovu njega zaključe od kojih hemijskih elemenata se ta tijela sastoje. Svaki atom apsorbira ili emituje svjetlost na karakterističnium talasnim dužinama, pa se u spektru pojavljuju linije koje djeluju kao otisak prsta tog elementa. Ovom idejom možemo posmatrati spektar nekog objekta kako bismo saznali njegovu internu strukturu.
+
+Slična intuicija pojavljuje se i u matematici. U ovom radu, objekat od interesa je graf, a njegov spektar su svojstvene vrijednosti i vektori njegove matrice susjedstva ili Laplasijana.
+
+Grafovi su jedan od najjednostavnijih i najopštijih načina da se opišu objekti i odnosi među njima. Čvorovi grafa mogu predstavljati korisnike u društvenoj mreži, stranice na internetu, raskrsnice u saobraćajnoj mreži, piksele slike ili podatkovne tačke u skupu podataka. Grane zatim opisuju veze, sličnosti, tokove ili međusobne uticaje između tih objekata. Međutim, čim graf postane velik, njegovo direktno posmatranje više nije dovoljno. Iz samog crteža ili liste grana teško je zaključiti koliko je graf povezan, da li se prirodno dijeli na zajednice ili koji su dijelovi međusobno slabo povezani. Upravo zato se grafovima pridružuju matrice, čime se diskretna struktura grafa može proučavati metodama linearne algebre.
+
+Iz spektra grafa se mogu dobiti informacije o njegovoj povezanosti, broju komponenti, mogućim rezovima, bipartitivnosti, širenju procesa po mreži i prirodnim grupama čvorova. Zbog analogije sa fizičkim spektrom, oblast koja proučava grafove preko njegovog spektra naziva se spektralna teorija grafova.
+
+Ova teorija prirodno vodi do spektralne klasterizacije. Skup podataka se može predstaviti grafom sličnosti: podatkovne tačke postaju čvorovi, a težine grana mjere njihovu međusobnu bliskost. Zatim se pomoću svojstvenih vektora Laplasijana podaci preslikavaju u novi, nižedimenzionalni prostor u kojem je struktura klastera često jasnija.
+
+\section{Obrazloženje teme}
+
+Motivacija za spektralnu teoriju grafova dolazi iz ideje da se složena struktura može razumjeti posmatranjem njenog spektra. 
+
+Historijski gledano, jedan od razloga za proučavanje svojstvenih vrijednosti grafovskih matrica bio je taj što mnoge osobine grafa nisu lokalne. Stepen jednog čvora je lokalna informacija, ali povezanost grafa, broj komponenti ili postojanje dobrog reza zavise od cijele strukture. Spektar matrice predstavlja sažet, globalan opis grafa. Zbog toga su se svojstvene vrijednosti pokazale korisnim u pitanjima povezanosti, širenja po mrežama, particionisanja i mjerenja stabilnosti strukture grafa.
+
+Laplasijan je u tom kontekstu posebno prirodan izbor. Njegova kvadratna forma može se zapisati kao zbir kvadrata razlika vrijednosti funkcije na susjednim čvorovima. To znači da Laplasijan direktno mjeri koliko je neka funkcija ``glatka'' na grafu. Ako funkcija ima slične vrijednosti na povezanim čvorovima, pripadna vrijednost je mala; ako se naglo mijenja preko mnogo grana, vrijednost je velika. Upravo zbog toga svojstveni vektori koji odgovaraju malim svojstvenim vrijednostima otkrivaju spore, globalne promjene na grafu, odnosno prirodne podjele i strukture.
+
+Druga važna motivacija dolazi iz potrebe za redukcijom dimenzionalnosti i klasterizacijom podataka. Savremeni podaci često žive u visokodimenzionalnim prostorima, ali njihova bitna struktura može biti mnogo nižedimenzionalna. Spektralne metode koriste graf sličnosti da sačuvaju lokalne odnose među podacima, a zatim pomoću svojstvenih vektora Laplasijana grade novu reprezentaciju podataka u manjem broju dimenzija. U tom prostoru klasteri često postaju jasniji i lakši za razdvajanje.
+
+Spektralna klasterizacija je zato korisna u problemima gdje klasične metode, poput metode \(k\)-sredina, ne mogu dobro opisati stvarnu geometriju podataka. Primjeri su nekonveksni skupovi podataka, segmentacija slika i analiza mreža u kojima se traže funkcionalne cjeline. Cilj ovog rada je da se ta veza između teorije i primjene prikaže postupno: od osnovnih pojmova linearne algebre i teorije grafova, preko Laplasijana i njegovog spektra, do algoritama za klasterizaciju i eksperimentalnih primjera.
+
+\section{Struktura rada}
+
+Rad je organizovan u tri glavna dijela.
+
+Drugo poglavlje sadrži teorijske osnove. U njemu se uvode pojmovi iz linearne algebre i teorije grafova, definišu matrica susjedstva, matrica stepena i Laplasijan grafa, te se analiziraju osnovna svojstva spektra Laplasijana. Posebno se obrađuju povezanost grafa, Fiedlerova vrijednost, Fiedlerov vektor, spektralno preslikavanje i konstrukcija grafa sličnosti za potrebe klasterizacije.
+
+Treće poglavlje opisuje implementaciju i eksperimentalnu analizu. Prikazan je tok algoritma spektralne klasterizacije: konstrukcija matrice sličnosti, izbor Laplasijana, računanje svojstvenih vektora i primjena metode \(k\)-sredina u spektralnom prostoru. Rezultati se razmatraju na sintetičkim skupovima podataka, primjerima segmentacije slika i skupu podataka taksi vožnji u New Yorku.
+
+Na kraju rada sumiraju se najvažniji zaključci, prednosti i ograničenja spektralne klasterizacije, kao i mogući pravci daljeg istraživanja.

@@ -1,0 +1,25 @@
+# Lab 8, Task 2: backward-chaining weather expert system.
+
+kabanica
+    use ponijeti(kabanicu)
+    when
+        weather.pada_kisa(True)
+        weather.puse_vjetar(True)
+
+kisobran
+    use ponijeti(kisobran)
+    when
+        weather.pada_kisa(True)
+        weather.puse_vjetar(False)
+
+nista
+    use ponijeti(nista)
+    when
+        weather.pada_kisa(False)
+        weather.puse_vjetar(False)
+
+samo_vjetar
+    use ponijeti(nista)
+    when
+        weather.pada_kisa(False)
+        weather.puse_vjetar(True)

@@ -1,0 +1,118 @@
+\chapter{Pitanja za pripremu iz upute -- s linkovima na odgovore}\label{sec:pitanja}
+
+{\small Sva pitanja iz upute za pripremu (oznake \preskoci/\nesigurno\ prema bilješkama s predavanja, Poglavlje~\ref{ch:fokus}). Uz svako je ključna rečenica odgovora i link (broj sekcije) na mjesto u skripti gdje je odgovor.
+Ako možeš odgovoriti na sve, spreman si za teorijski dio.}
+
+\newcommand{\pq}[3]{\item #1 \hfill {\small$\to$ \ref{#2}}\\{\footnotesize\color{black!65} #3}}
+
+\section*{Predavanje 1 -- Uvod}
+\preskoci\ Po bilješkama s predavanja ne uči se (vidi Poglavlje~\ref{ch:fokus}).
+
+\section*{Predavanje 2 -- EDA}
+\begin{enumerate}[itemsep=2pt]
+\pq{Zadatak deskriptivne statistike.}{sec:tipovipod}{Istraživanje i prikazivanje karakteristika podataka.}
+\pq{Zadatak istraživačke analize podataka.}{sec:tipovipod}{Upoznati podatke mjerama i vizualizacijom; outlieri, odnosi, kvalitet.}
+\pq{Namjena inženjeringa karakteristika.}{sec:tipovipod}{Transformisati sirove podatke u oblik pogodan za algoritme; utiče na tačnost i generalizaciju.}
+\pq{Statističke mjere za procjenu lokacije.}{sec:lokacija}{Mean, trimmed mean, weighted mean, median, weighted median.}
+\pq{Šta su outlieri?}{sec:lokacija}{Ekstremne vrijednosti koje se znatno razlikuju od većine (često greške).}
+\pq{Mjere lokacije u otkrivanju outliera.}{sec:lokacija}{Mean osjetljiv, median robustan; velika razlika mean--median signalizira outliere.}
+\pq{Mjere varijabilnosti.}{sec:varijabilnost}{Mean abs.\ deviation, varijansa, std, median abs.\ deviation, range, IQR.}
+\pq{Mjere zasnovane na percentilima.}{sec:varijabilnost}{Percentil, kvantil, kvartili, decili, IQR $=Q_3-Q_1$.}
+\pq{Vizuelni alati za distribuciju.}{sec:boxplot}{Boxplot, tabela frekvencija, histogram, density plot.}
+\pq{Vizuelni alati za binarne i kategoričke podatke.}{sec:katviz}{Bar chart (i pie chart), mod.}
+\pq{Korelacija numeričkih atributa.}{sec:korelacija}{Pearsonov $r\in[-1,1]$; korelacijska matrica, scatterplot.}
+\pq{Korelacija kategoričkih atributa.}{sec:korelacija}{$\chi^2$ test: opažene vs.\ očekivane frekvencije, $(n-1)(m-1)$ st.\ slobode.}
+\pq{Hexagonal binning, contour plot, heat map.}{sec:vizual2}{Prikazi gustoće velikog broja tačaka dvije numeričke varijable.}
+\pq{Kontingencijska tabela, violin plot.}{sec:vizual2}{Dvije kategoričke varijable; numerička po kategorijama (boxplot + gustoća).}
+\pq{Definicija kvaliteta podataka (Juran).}{sec:ciscenje}{,,Odgovaraju namjeravanoj upotrebi u poslovanju, odlučivanju i planiranju``.}
+\pq{(skraćeno) Tehnike čišćenja podataka.}{sec:ciscenje}{Nedostajuće vrijednosti (11 metoda), outlieri (8 metoda), duplikati.}
+\pq{Metode transformacije.}{sec:transformacija}{Normalizacija, filtriranje, agregacija, generalizacija, konstrukcija, konverzija, lista vrijednosti.}
+\pq{Metode redukcije.}{sec:redukcija}{Dimenzionalnost (PCA), feature selection, sampling, agregacija, diskretizacija.}
+\end{enumerate}
+
+\section*{Predavanje 3 -- Klasifikacija i stablo}
+\begin{enumerate}[itemsep=2pt]
+\pq{Zadatak klasifikacije.}{sec:klasifikacija}{Svrstati instancu u predefinisanu klasu na osnovu atributa.}
+\pq{Definicije klasifikacije.}{sec:klasifikacija}{Model za ciljni atribut kao funkcija ostalih; nadgledano učenje.}
+\pq{Primjene klasifikacije.}{sec:klasifikacija}{Medicina, krediti, osiguranje, marketing, meteorologija.}
+\pq{Principi i koraci procesa klasifikacije.}{sec:klasifikacija}{Treniranje, testiranje, validacija, primjena; predprocesiranje.}
+\pq{Klasifikacija stablom odlučivanja.}{sec:stablo}{Greedy top-down, mjera selekcije, rekurzija, kriteriji zaustavljanja.}
+\pq{Mjere selekcije atributa.}{sec:mjere}{Informacijska dobit, omjer dobitka, Gini indeks (+$\chi^2$, DKM, twoing).}
+\pq{\preskoci\ Zadatak pruninga.}{sec:pruning}{Smanjiti složenost i overfitting, bolja generalizacija; pre- i post-pruning.}
+\pq{Prednosti i nedostaci stabla.}{sec:prosCons}{Interpretabilnost vs.\ nestabilnost i overfitting.}
+\pq{Prikaz klasifikatora zasnovanog na pravilima.}{sec:pravila}{IF uslov (AND testova) THEN klasa.}
+\pq{Ekstrakcija pravila iz stabla.}{sec:pravila}{Jedno pravilo po putu korijen--list.}
+\pq{Mjere performansi pravila.}{sec:pravila}{Accuracy $=n_\text{correct}/n_\text{covers}$, coverage $=n_\text{covers}/|D|$.}
+\pq{Karakteristike algoritama za stablo.}{sec:algoritmi}{ID3, C4.5, CART, CHAID -- tabela.}
+\pq{\preskoci\ Proširenja klasične paradigme.}{sec:algoritmi}{Oblivious, fuzzy, za velike podatke (SLIQ, SPRINT, BOAT).}
+\end{enumerate}
+
+\section*{Predavanje 4 -- Evaluacija}
+\begin{enumerate}[itemsep=2pt]
+\pq{Zadatak procjene performansi.}{ch:eval}{Pouzdano procijeniti tačnost na budućim podacima i porediti klasifikatore.}
+\pq{Terminologija.}{sec:konfuzija}{Stvarna/predviđena klasa, pozitivna/negativna, TP, TN, FP, FN, P, N.}
+\pq{Namjena i struktura konfuzijske matrice.}{sec:konfuzija}{Stvarne vs.\ predviđene klase; dijagonala = tačne.}
+\pq{Mjere iz konfuzijske matrice.}{sec:metrike}{Tačnost, greška, recall, specifičnost, preciznost, F, kappa.}
+\pq{Tačnost.}{sec:metrike}{$(TP+TN)/(P+N)$.}
+\pq{Stopa greške.}{sec:metrike}{$(FP+FN)/(P+N)=1-$tačnost.}
+\pq{Osjetljivost i specifičnost.}{sec:metrike}{$TP/P$ i $TN/N$.}
+\pq{Preciznost.}{sec:metrike}{$TP/(TP+FP)$.}
+\pq{F-mjera.}{sec:metrike}{Harmonijska sredina preciznosti i odziva; $F_\beta$.}
+\pq{(samo čemu služi) Kappa statistika.}{sec:kappa}{Slaganje korigovano za slučajnost.}
+\pq{(samo namjena i interpretacija) ROC kriva -- namjena, crtanje.}{sec:roc}{TPR vs.\ FPR; sortiraj po vjerovatnoći, gore za P, desno za N.}
+\pq{AUC i CAP.}{sec:roc}{Površina ispod ROC; kumulativni profil tačnosti.}
+\pq{Class imbalance i tačnost.}{sec:metrike}{Paradoks tačnosti.}
+\pq{Overfitting i uzroci.}{sec:overfit}{Previše karakteristika, premalo instanci, prekompleksan model.}
+\pq{Underfitting i uzroci.}{sec:overfit}{Neinformativne karakteristike, prejednostavan model.}
+\pq{Holdout, LOO, k-fold.}{sec:cv}{Opis i poređenje.}
+\pq{Bootstrap.}{sec:cv}{Uzorkovanje s ponavljanjem, 63.2\%, 0.632 bootstrap.}
+\pq{Dodatni aspekti poređenja.}{sec:cv}{Brzina, robusnost, skalabilnost, interpretabilnost.}
+\end{enumerate}
+
+\section*{Predavanje 5 -- Ansambli i nebalans}
+\begin{enumerate}[itemsep=2pt]
+\pq{Opšti princip ansambla.}{sec:ansambl}{Više baznih modela, agregacija predikcija.}
+\pq{Načini izgradnje ansambla.}{sec:ansambl}{Manipulacija trening skupom, karakteristikama, algoritmom.}
+\pq{Osnovne ansambl metode.}{sec:ansambl}{Bagging, boosting, Random Forest, stacking.}
+\pq{Bagging.}{sec:bagging}{Bootstrap + paralelni modeli + većinsko glasanje.}
+\pq{Boosting.}{sec:boosting}{Sekvencijalno, težine pogrešnih rastu, ponderisano glasanje.}
+\pq{Random Forest.}{sec:rf}{Bagging stabala + slučajni podskup atributa po čvoru.}
+\pq{Stacking.}{sec:stacking}{Meta-model uči iz predikcija baznih modela.}
+\pq{Tačnost ansambla vs.\ pojedinačni.}{sec:ansambl}{Bolja ako su modeli raznoliki i bolji od slučajnih.}
+\pq{Dodatne metrike za ansamble.}{sec:ansmetrike}{Diverzifikacija, Q-statistika, OOB, margina, Brier.}
+\pq{Metode za nebalansirane podatke.}{sec:nebalans}{Uzorkovanje, cost-sensitive, ansambli.}
+\pq{Oversampling i pristupi.}{sec:nebalans}{Random oversampling, sintetički (SMOTE, RWO).}
+\pq{Undersampling i pristupi.}{sec:nebalans}{Nasumični, noisy instance, Tomek, CNN, instance hardness.}
+\pq{Princip stvaranja sintetičkih podataka.}{sec:nebalans}{Nove, slične ali ne identične instance manjinske klase.}
+\pq{Namjena matrice troškova.}{sec:cost}{Različiti troškovi grešaka; minimizirati ukupni trošak.}
+\pq{Troškovno osjetljive metode.}{sec:cost}{Resampling, algoritmi (težine klasa), ansambli (MetaCost, AdaCost).}
+\pq{Over/undersampling s ansamblima.}{sec:ansnebalans}{Balansirani bagging, Balanced RF, boosting + resampling.}
+\end{enumerate}
+
+\section*{Predavanje 6 -- Hiperparametri}
+\begin{enumerate}[itemsep=2pt]
+\pq{Šta su hiperparametri?}{sec:hiperparam}{Postavljaju se prije treniranja, ne uče se iz podataka.}
+\pq{Hiperparametri stabla.}{sec:hiperparam}{criterion, max\_depth, min\_samples\_split, min\_samples\_leaf, max\_features.}
+\pq{Parametri vs.\ hiperparametri.}{sec:hiperparam}{Parametri se uče (pragovi podjele, težine).}
+\pq{Namjena optimizacije.}{sec:hiperparam}{Minimizirati generalizacijsku grešku.}
+\pq{Metode optimizacije.}{sec:strategije}{Manual, Grid, Random, Bayesova.}
+\pq{Manual Search.}{sec:strategije}{Istraživač bira po iskustvu.}
+\pq{Grid Search.}{sec:strategije}{Sve kombinacije + CV.}
+\pq{Random Search.}{sec:strategije}{Fiksni broj nasumičnih kombinacija.}
+\pq{Ugniježđena CV.}{sec:nested}{Unutrašnja petlja tuning, vanjska nepristrasna procjena.}
+\pq{Kada koju metodu?}{sec:strategije}{Mali prostor -- Grid; mnogo dimenzija -- Random; coarse-to-fine.}
+\end{enumerate}
+
+\section*{Predavanje 7 -- k-NN i SMOTE}
+\begin{enumerate}[itemsep=2pt]
+\pq{Namjena i osobine k-NN.}{sec:knn}{Neparametarski, lijeni, učenje po analogiji, većinsko glasanje.}
+\pq{Pseudokod k-NN.}{sec:knn}{Distanca do svih, $k$ najbližih, većinska klasa.}
+\pq{Euklid vs.\ Manhattan vs.\ Hamming.}{sec:distance}{Kvadrati / apsolutne razlike / broj različitih kategorija.}
+\pq{\preskoci\ Dodatne mjere udaljenosti.}{sec:distance}{Minkowski, Mahalanobis, kosinusna, Jaccard, Tanimoto, korelacijske.}
+\pq{Određivanje $k$.}{sec:izbork}{$\sqrt n$, neparan, CV.}
+\pq{Brzina k-NN.}{sec:izbork}{$O(nd)$ po upitu; k-d stabla, ANN.}
+\pq{\preskoci\ Ostali algoritmi zasnovani na susjedima.}{sec:izbork}{Težinski k-NN, regresor, radius, nearest centroid, LOF.}
+\pq{\nesigurno\ SMOTE.}{sec:smote}{Interpolacija između manjinske instance i manjinskog susjeda.}
+\pq{\preskoci\ SMOTE-NC.}{sec:smote}{Mješoviti atributi; kategorički većinskim glasanjem.}
+\pq{\preskoci\ ADASYN.}{sec:smote}{Više sintetičkih oko težih instanci; susjedi iz svih klasa.}
+\end{enumerate}

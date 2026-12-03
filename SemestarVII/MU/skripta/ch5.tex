@@ -1,0 +1,228 @@
+\chapter{Ansambl metode i nebalansirani podaci}\label{ch:ansambl}
+
+\section{Opšti princip ansambla}\label{sec:ansambl}
+\textbf{Ansambl} je kompozitni model sastavljen od više (baznih) klasifikatora koji zajedno odlučuju; predikcije se agregiraju (glasanje / prosjek).
+Pojedinačni modeli se nadopunjuju $\Rightarrow$ manja greška, bolja tačnost i generalizacija.
+
+\textbf{Načini izgradnje ansambla:}
+\begin{enumerate}[itemsep=0pt]
+\item \textbf{manipulacija trening skupom} (sampling) -- bagging, boosting;
+\item \textbf{manipulacija ulaznim karakteristikama} -- podskupovi atributa (Random Forest); dobro za mnogo karakteristika;
+\item \textbf{manipulacija algoritmom učenja} -- slučajnost u učenju (različite inicijalne težine NN, slučajan izbor jednog od $k$ najboljih atributa u stablu).
+\end{enumerate}
+Prva dva su generička (rade sa svakim klasifikatorom), treći zavisi od tipa klasifikatora.
+
+\begin{defbox}[Uslovi uspješnosti ansambla]
+\begin{enumerate}[itemsep=0pt]
+\item \textbf{Raznolikost} baznih klasifikatora -- ne smiju praviti iste greške.
+\item \textbf{Pouzdanost} -- svaki bazni klasifikator mora biti bolji od slučajnog pogađanja (greška $<0.5$).
+\end{enumerate}
+Ansambl s većinskim glasanjem griješi samo ako \emph{više od polovine} baznih klasifikatora pogriješi.
+Npr.\ 25 nezavisnih klasifikatora sa greškom $\varepsilon=0.35$: greška ansambla $=\sum_{i=13}^{25}\binom{25}{i}\varepsilon^i(1-\varepsilon)^{25-i}\approx0.06$.
+Ansambli najbolje rade s \textbf{nestabilnim} klasifikatorima (stabla, pravila, neuronske mreže).
+\end{defbox}
+
+\begin{center}
+\small
+\begin{tabularx}{\textwidth}{lXXX}
+\toprule
+ & \textbf{Bagging} & \textbf{Boosting} & \textbf{Random Forest}\\ \midrule
+Treniranje & \textbf{paralelno}, nezavisno & \textbf{sekvencijalno}, svaki popravlja prethodne & paralelno\\
+Uzorci & bootstrap (s ponavljanjem) & težine instanci (pogrešne $\uparrow$) & bootstrap + slučajni podskup atributa po čvoru\\
+Glasanje & jednako (većina / prosjek) & \textbf{ponderisano} tačnošću modela & jednako (većina)\\
+Smanjuje & \textbf{varijansu} & \textbf{bias} (i varijansu) & varijansu, korelaciju stabala\\
+Outlieri/šum & \textbf{robustan} & \textbf{osjetljiv} (fokusira se na teške instance) & relativno robustan\\
+Overfitting & manje podložan & moguć uz previše iteracija & manje od jednog stabla\\ \bottomrule
+\end{tabularx}
+\end{center}
+
+\section{Bagging}\label{sec:bagging}
+
+\begin{center}
+\begin{tikzpicture}[node distance=5mm,font=\small]
+\node[blok,fill=sivo] (D) {Trening skup $D$\\($d$ instanci)};
+\node[blok,right=12mm of D,yshift=12mm] (d1) {$D_1$ (bootstrap)};
+\node[blok,right=12mm of D] (d2) {$D_2$ (bootstrap)};
+\node[right=12mm of D,yshift=-10mm] (d3) {$\vdots$};
+\node[blok,right=12mm of D,yshift=-17mm] (dk) {$D_k$ (bootstrap)};
+\foreach \n in {d1,d2,dk} \draw[strel] (D.east) -- (\n.west);
+\node[blok,right=6mm of d1] (m1) {$M_1$};
+\node[blok,right=6mm of d2] (m2) {$M_2$};
+\node[blok,right=6mm of dk] (mk) {$M_k$};
+\foreach \a/\b in {d1/m1,d2/m2,dk/mk} \draw[strel] (\a) -- (\b);
+\node[blok,fill=vjezba!20,right=14mm of m2] (V) {Većinsko\\glasanje\\(prosjek kod\\regresije)};
+\foreach \n in {m1,m2,mk} \draw[strel] (\n.east) -- (V.west);
+\end{tikzpicture}
+\end{center}
+
+\textbf{Algoritam:} za $i=1..k$: napravi bootstrap uzorak $D_i$ (uzorkovanje $D$ \emph{sa zamjenom}, veličine $d$) i nauči model $M_i$. Predikcija: svaki model glasa, ansambl vraća većinski glas (kod regresije prosjek ili medijan).
+
+\begin{defbox}[Imaju li svi modeli u ansamblu isti dataset? \faIspit\ FOKUS]
+\textbf{Ne.} Kod bagginga (i Random Foresta) svaki model $M_i$ dobija \textbf{svoj bootstrap uzorak} $D_i$ -- uzorkovanje \emph{s ponavljanjem} iz istog originalnog skupa, iste veličine $d$. Zato se uzorci razlikuju: neke instance se ponavljaju, a $\approx36.8\%$ instanci ne uđe u $D_i$ (to su \emph{out-of-bag} instance, OOB). Upravo ta razlika daje raznolikost modela.
+Kod boostinga skup instanci je isti, ali se mijenjaju \textbf{težine} instanci (ili se uzorkuje prema težinama).
+\end{defbox}
+
+Poboljšanje dolazi prvenstveno od \textbf{smanjenja varijanse}. Pošto svaka instanca ima jednaku vjerovatnoću izbora, bagging se ne fokusira na pojedinačne instance $\Rightarrow$ \textbf{manje podložan overfittingu} i robustan na šum/outliere. Rezultati se obično poboljšavaju povećanjem broja modela.
+Primjer s predavanja: 10 tačaka koje jedan ,,decision stump`` ($x\le k$) klasificira s najviše 70\% tačnosti -- bagging sa 10 stumpova klasificira svih 10 tačno (glasanje = predznak sume $\pm1$).
+
+\section{Boosting i AdaBoost}\label{sec:boosting}
+Modeli \emph{nisu nezavisni}: ansambl se gradi sekvencijalno, svaki novi model ispravlja slabosti prethodnih. Teške instance dobijaju veće težine, lakše manje.
+
+\begin{defbox}[AdaBoost -- princip]
+Na početku sve instance imaju jednake težine. Nakon svakog modela: \textbf{pogrešno klasificirane instance dobijaju veću težinu}, tačno klasificirane manju (pa normalizacija), tako da se sljedeći model fokusira na teške instance. Model s greškom $>0.5$ se odbacuje. Svaki model glasa s \textbf{težinom srazmjernom svojoj tačnosti} (manja greška $\Rightarrow$ jači glas).
+\end{defbox}
+
+\begin{defbox}[Ko bolje ,,popravlja`` greške: bagging ili boosting? \faIspit\ FOKUS]
+\textbf{Boosting} -- svaki novi model se gradi \emph{namjerno da ispravi greške prethodnih} (sekvencijalno, veće težine za pogrešne). Zato smanjuje \textbf{bias} i obično daje veću tačnost od bagginga, ali je osjetljiviji na outliere/šum i može overfitovati uz previše iteracija.
+\textbf{Bagging} ne popravlja greške ciljano: modeli su nezavisni (paralelni), a greške se ,,poništavaju`` glasanjem $\Rightarrow$ smanjuje \textbf{varijansu}, robusniji je na outliere.
+\end{defbox}
+
+\begin{itemize}
+\item Boosting obično daje veću tačnost od pojedinačnih modela i bagginga, ali \textbf{postoji rizik od overfittinga} (pretjeran broj iteracija, složeni bazni klasifikatori), i \textbf{osjetljiv je na outliere/šum} (stalno ih ,,napumpava``).
+\item \textbf{Gradient Boosting} -- optimizacija greške zasnovana na gradijentima (svaki novi model uči rezidual).
+\item Boosting \emph{ne} koristi glasanje paralelno treniranih modela -- to je bagging.
+\end{itemize}
+
+\section{Random Forest}\label{sec:rf}
+Bagging + \textbf{slučajni izbor atributa}: za svako stablo $i$ formira se bootstrap uzorak $D_i$; pri izgradnji stabla (obično CART do maksimalne dubine, bez rezanja) na \textbf{svakom čvoru} se nasumično bira $F$ atributa ($F\ll$ ukupnog broja, npr.\ $\sqrt{\#\text{atributa}}$) i od njih traži najbolja podjela. Klasifikacija: većinsko glasanje stabala.
+
+\begin{defbox}[Je li atribut selekcije isti kod svih stabala? \faIspit\ FOKUS]
+\textbf{Ne.} Svako stablo uči na svom bootstrap uzorku, a na \textbf{svakom čvoru} bira najbolju podjelu samo iz \textbf{nasumičnog podskupa od $F$ atributa}. Zato različita stabla (pa i različiti čvorovi istog stabla) koriste različite atribute podjele -- npr.\ korijen jednog stabla može biti \emph{Područje}, a drugog \emph{Cijena}. Kod jednog stabla odlučivanja, nasuprot tome, bira se najbolji atribut od \emph{svih} atributa.
+\end{defbox}
+
+\textbf{Ključni parametri:} broj stabala (\texttt{n\_estimators}), veličina bootstrap uzorka, broj atributa po čvoru (\texttt{max\_features}).
+Tačnost zavisi od \emph{snage pojedinačnih stabala} i njihove \emph{međusobne korelacije} (što manja korelacija, to bolje).
+
+\begin{defbox}[Zašto RF manje overfituje od jednog stabla (2 principa)]
+\begin{enumerate}[itemsep=1pt]
+\item \textbf{Bagging (bootstrap + glasanje)}: svako stablo uči na drugačijem uzorku; usrednjavanjem/glasanjem mnogo ,,bučnih`` stabala greške pojedinačnih stabala se poništavaju $\Rightarrow$ smanjuje se varijansa.
+\item \textbf{Slučajni podskup atributa na svakom čvoru}: stabla ne koriste uvijek iste dominantne atribute $\Rightarrow$ \emph{dekorelacija} stabala; nekorelirane greške se bolje poništavaju u glasanju.
+\end{enumerate}
+\end{defbox}
+
+\textbf{Prednosti:} relativno neosjetljiv na broj atributa po čvoru; visoka tačnost na velikim skupovima; brži od bagginga/boostinga; interna procjena važnosti varijabli; OOB greška.
+\textbf{Nedostaci:} može overfitovati na podacima s puno outliera; složeniji i računski zahtjevniji od jednog stabla; \textbf{nije interpretabilan} (pravila jednog stabla su razumljivija).
+
+\section{Stacking}\label{sec:stacking}
+\begin{center}
+\begin{tikzpicture}[node distance=4mm,font=\small]
+\node[blok,fill=sivo] (X) {Podaci};
+\node[blok,right=12mm of X,yshift=10mm] (a) {Stablo};
+\node[blok,right=12mm of X] (b) {SVM};
+\node[blok,right=12mm of X,yshift=-10mm] (c) {Naive Bayes};
+\foreach \n in {a,b,c} \draw[strel] (X.east) -- (\n.west);
+\node[blok,fill=zamka!25,right=16mm of b] (M) {Meta-model\\(nivo 1)};
+\foreach \n in {a,b,c} \draw[strel] (\n.east) -- (M.west);
+\node[blok,fill=vjezba!20,right=8mm of M] (y) {Konačna\\predikcija};
+\draw[strel] (M) -- (y);
+\node[font=\scriptsize,below=1mm of c] {bazni modeli (nivo 0), različitih tipova};
+\end{tikzpicture}
+\end{center}
+Kombinuje \emph{različite tipove} baznih modela pomoću \textbf{meta-modela} koji uči iz njihovih predikcija.
+Postupak: (1) podjela na trening, validacijski (meta) i testni skup; (2) bazni modeli se treniraju na treningu; (3) njihove predikcije na meta skupu postaju ulazni atributi meta-modela, a stvarne klase cilj; (4) meta-model uči kome vjerovati u kojoj situaciji; (5) na testu bazni modeli predviđaju, a meta-model donosi konačnu odluku.
+Prednosti: kombinuje različite modele, često bolji od pojedinačnih, bagginga i boostinga. Nedostaci: duže treniranje, rizik od overfittinga ako je meta-model previše složen.
+
+\section{Posebne metrike za ansamble}\label{sec:ansmetrike}
+\fokus\ ,,Osobne`` (specifične) metrike za ansamble -- uz standardne metrike treba znati i ove:
+Standardne metrike (tačnost, preciznost, odziv, F, ROC/AUC, kappa) + specifične:
+\begin{itemize}[itemsep=0pt]
+\item \textbf{Diverzifikacija}: mjera neslaganja (\% instanci gdje se dva modela razlikuju), double-fault (koliko puta oba griješe -- manje je bolje), \textbf{Q-statistika} ($-1$: griješe na različitim mjestima = dobra raznolikost; $1$: iste greške; $0$: nezavisni), korelacijski koeficijent.
+\item \textbf{OOB greška} -- prosječna greška na $\approx1/3$ instanci koje nisu ušle u bootstrap uzorak; evaluacija bez posebnog testnog skupa.
+\item \textbf{Margina} -- glasovi za tačnu klasu minus najveći broj glasova za pogrešnu; veća = sigurnije, negativna = ansambl griješi.
+\item \textbf{Brier score} (MSE vjerovatnoća; niži = bolja kalibracija), stabilnost ansambla, pokrivenost (udio instanci s predikcijom iznad praga pouzdanosti).
+\end{itemize}
+
+\section{Nebalansirani podaci}\label{sec:nebalans}
+Mnogo više instanci većinske nego manjinske klase; obično je baš manjinska klasa od interesa (prevare, medicinska dijagnoza, kvarovi opreme, upadi u mrežu, naftne mrlje).
+\textbf{Omjer balansiranosti} = manjinska : većinska (npr.\ 1:100); $\ge$1:10 se obično smatra nebalansiranim.
+\textbf{Zašto je teško}: mali broj instanci manjinske klase, preklapanje klasa (linearno odvojive klase nisu osjetljive na nebalans), pod-klasteri unutar klase.
+
+\textbf{Pristupi:} (1) metode uzorkovanja, (2) troškovno osjetljivo učenje, (3) ansambl pristupi.
+
+\begin{center}
+\begin{tikzpicture}[font=\scriptsize]
+\begin{scope}
+\node at (1.25,2.9) {\small Original (10 : 3)};
+\foreach \x/\y in {0.2/0.3,0.6/1.1,1.0/0.5,1.4/1.5,0.4/2.0,1.8/0.8,2.2/1.9,0.9/2.4,2.3/0.3,1.6/2.4} \fill[teorija] (\x,\y) circle (2.2pt);
+\foreach \x/\y in {1.2/1.0,1.9/1.3,1.5/0.4} \fill[ispit] (\x,\y) circle (2.2pt);
+\draw (0,0) rectangle (2.5,2.6);
+\end{scope}
+\begin{scope}[xshift=3.3cm]
+\node at (1.25,2.9) {\small Undersampling};
+\foreach \x/\y in {0.6/1.1,1.4/1.5,2.2/1.9} \fill[teorija] (\x,\y) circle (2.2pt);
+\foreach \x/\y in {0.2/0.3,1.0/0.5,0.4/2.0,1.8/0.8,0.9/2.4,2.3/0.3,1.6/2.4} \draw[teorija!40] (\x,\y) circle (2.2pt);
+\foreach \x/\y in {1.2/1.0,1.9/1.3,1.5/0.4} \fill[ispit] (\x,\y) circle (2.2pt);
+\draw (0,0) rectangle (2.5,2.6);
+\node[align=center] at (1.25,-0.45) {uklonjene instance većinske\\(gubitak informacija)};
+\end{scope}
+\begin{scope}[xshift=6.6cm]
+\node at (1.25,2.9) {\small Random oversampling};
+\foreach \x/\y in {0.2/0.3,0.6/1.1,1.0/0.5,1.4/1.5,0.4/2.0,1.8/0.8,2.2/1.9,0.9/2.4,2.3/0.3,1.6/2.4} \fill[teorija] (\x,\y) circle (2.2pt);
+\foreach \x/\y in {1.2/1.0,1.9/1.3,1.5/0.4} {\fill[ispit] (\x,\y) circle (2.2pt); \draw[ispit] (\x+0.07,\y+0.07) circle (3.2pt);}
+\draw (0,0) rectangle (2.5,2.6);
+\node[align=center] at (1.25,-0.45) {duplikati manjinske\\(rizik overfittinga)};
+\end{scope}
+\begin{scope}[xshift=9.9cm]
+\node at (1.25,2.9) {\small SMOTE};
+\foreach \x/\y in {0.2/0.3,0.6/1.1,1.0/0.5,1.4/1.5,0.4/2.0,1.8/0.8,2.2/1.9,0.9/2.4,2.3/0.3,1.6/2.4} \fill[teorija] (\x,\y) circle (2.2pt);
+\foreach \x/\y in {1.2/1.0,1.9/1.3,1.5/0.4} \fill[ispit] (\x,\y) circle (2.2pt);
+\draw[ispit,dashed] (1.2,1.0) -- (1.9,1.3); \draw[ispit,dashed] (1.2,1.0) -- (1.5,0.4); \draw[ispit,dashed] (1.9,1.3) -- (1.5,0.4);
+\foreach \x/\y in {1.45/1.11,1.29/0.82,1.75/0.98,1.62/1.17} \draw[ispit,fill=white] (\x,\y) circle (2.2pt);
+\draw (0,0) rectangle (2.5,2.6);
+\node[align=center] at (1.25,-0.45) {nove (sintetičke) tačke\\na dužima između susjeda};
+\end{scope}
+\end{tikzpicture}
+\end{center}
+
+\textbf{Undersampling} (smanjenje većinske klase):
+\begin{itemize}[itemsep=0pt]
+\item \emph{Fiksni/nasumični} -- uklanjaj nasumično dok se ne postigne omjer (1 $\Rightarrow$ 1:1; 0.5 $\Rightarrow$ 1:2). Bez pretpostavki o strukturi. \textbf{Može uzrokovati gubitak informacija.}
+\item Uklanjanje \emph{noisy} instanci (na granici klasa), zadržavanje bližih (graničnih) instanci -- algoritmi zasnovani na najbližim susjedima: \textbf{Tomek Links}, \textbf{CNN} (Condensed Nearest Neighbor).
+\item \textbf{Filtering s pomičnim pragom (instance hardness)}: hardness $=1-P(\text{tačna klasa})$; uklanjaju se instance čija je težina iznad praga (npr.\ vjerovatnoća tačne klase 0.2 $\Rightarrow$ hardness 0.8) $\Rightarrow$ manje preklapanje klasa.
+\end{itemize}
+\textbf{Oversampling} (povećanje manjinske klase):
+\begin{itemize}[itemsep=0pt]
+\item \emph{Random oversampling} -- duplicira nasumične instance manjinske klase; mnogo identičnih instanci $\Rightarrow$ \textbf{rizik overfittinga}.
+\item \emph{Sintetički podaci} -- nove instance \emph{slične, ali ne identične} postojećim (SMOTE i varijante, RWO -- Random Walk Oversampling koji čuva mean i $\sigma$). Smanjuje rizik overfittinga u odnosu na dupliciranje. Vidi \ref{sec:smote}.
+\end{itemize}
+Oversampling može poboljšati preciznost i/ili osjetljivost za manjinsku klasu. Uzorkovanje se radi \textbf{samo na trening skupu} (test ostaje originalan).
+
+\section{Troškovno osjetljivo učenje}\label{sec:cost}
+U praksi greške nemaju istu cijenu (bolesnog proglasiti zdravim je skuplje od obrnutog). CSL minimizira \textbf{ukupni trošak}, a ne broj grešaka.
+
+\begin{formula}[Matrica troškova]
+Svakoj ćeliji konfuzijske matrice pridružuje se trošak; tačne klasifikacije obično 0.
+\[ \text{Ukupni trošak}=C(0,1)\cdot FN+C(1,0)\cdot FP \]
+Primjer s predavanja: FP košta 5, FN košta 65 $\Rightarrow$ trošak $=65\cdot FN+5\cdot FP$.
+Bez eksperata: heuristika iz omjera klasa (1:100 $\Rightarrow$ FN $=100$, FP $=1$).
+\end{formula}
+
+\textbf{Troškovno osjetljive metode} (međusobno komplementarne):
+\begin{enumerate}[itemsep=0pt]
+\item \textbf{Cost-sensitive resampling} -- over/undersampling ili težine instanci u skladu s matricom troškova.
+\item \textbf{Cost-sensitive algoritmi} -- trošak u funkciji gubitka / težine klasa (\texttt{class\_weight} kod stabla i SVM; weighted loss kod logističke regresije i NN).
+\item \textbf{Cost-sensitive ansambli} -- bez izmjene algoritma: predprocesiranje (oversampling, relabeling) ili postprocesiranje (threshold moving, cost-weighted voting). \textbf{MetaCost} (bagging procjenjuje očekivani trošak, instance se re-labeliraju), \textbf{AdaCost} (AdaBoost s troškovno osjetljivim ažuriranjem težina).
+\end{enumerate}
+
+\section{Tri pristupa zasnovana na ansamblu za nebalans}\label{sec:ansnebalans}
+\fokus\ Ansambl tehnike se kombinuju s over/undersamplingom. Tri osnovna pristupa s predavanja:
+\begin{itemize}
+\item[1.] \textbf{Bagging + oversampling / undersampling (balansirani bagging)}: bagging sam ne rješava nebalans, pa se tokom bootstrapa radi oversampling manjinske ili undersampling većinske klase. Varijanta: random oversampling manjinske + standardni bootstrap većinske do 1:1.
+\item[2.] \textbf{Balanced Random Forest}: svaki bootstrap uzorak sadrži \emph{sve} instance manjinske i isto toliko nasumičnih instanci većinske klase (1:1) $\Rightarrow$ undersampling + bagging, stabla glasaju.
+\item[3.] \textbf{Boosting + resampling}: u svakoj iteraciji se podskup uzorkuje prema trenutnim težinama (teške, često manjinske, instance se biraju češće).
+\item[] Naprednije (samo da znaš da postoje): SMOTEBoost, RUSBoost, EasyEnsemble, BalanceCascade.
+\end{itemize}
+
+\begin{vjezbabox}[U vježbama (Vježba 5)]
+Random Forest, AdaBoost, Bagging i Gradient Boosting na skupu iz Vježbe 4; bagging procijenjen ponovljenom stratificiranom CV (3 $\times$ 10 foldova). Analiza balansiranosti klasa, zatim random oversampling i random undersampling.
+\end{vjezbabox}
+
+\begin{ispitbox}
+\begin{itemize}[leftmargin=*]
+\item \lnk{isp:P10}{Ispit P10} -- princip bagginga/boostinga, koji za outliere a koji za nebalans; 2 principa RF.
+\item \lnk{isp:P5}{Ispit P5.1} -- tvrdnje o under/oversamplingu i SMOTE-u.
+\item \lnk{up:P9}{Uputa P9} -- tvrdnje o boostingu. \lnk{up:P16}{Uputa P16} -- RF vs.\ stablo.
+\item \lnk{up:P1}{Uputa P1} -- trošak FP/FN (matrica troškova).
+\item Vježbanje: \lnk{vj:ada}{V9 (bagging vs.\ boosting)}, \lnk{vj:cost}{V10 (trošak)}.
+\end{itemize}
+\end{ispitbox}

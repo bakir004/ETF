@@ -1,0 +1,19 @@
+# Lab 8, Task 4 question base.
+
+pada_kisa($ans)
+    Da li pada kisa?
+    ---
+    $ans = yn
+
+puse_vjetar($ans)
+    Da li je vjetrovito?
+    ---
+    $ans = yn
+
+vanredna_situacija($ans)
+    Sta se trenutno vani desava?
+    ---
+    $ans = select_1
+        1: poplava
+        2: pandemija
+        3: ni jedno ni drugo

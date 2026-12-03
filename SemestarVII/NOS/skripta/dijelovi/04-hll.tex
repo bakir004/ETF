@@ -1,0 +1,221 @@
+% ============================================================
+\section{Virtualne mašine za jezike visokog nivoa (HLL VM)}
+% ============================================================
+\begin{brief}{Brief: HLL VM}{49--71}
+\textbf{O čemu je:} kompajler ne prevodi u mašinski jezik stvarnog procesora, nego \emph{zamišljene} mašine (bytecode);
+VM ga interpretira ili prevodi (JIT). Podkategorija procesnih VM. Najveći dio je \textbf{JVM}
+(arhitektura, instrukcije -- tabela od 9 stranica, sigurnost, GC), zatim kratko CLI/.NET, Dalvik/ART i Python.
+\begin{itemize}
+  \item Motivacija, dizajn ISA, opšta arhitektura \str{49--50}; UCSD Pascal \str{50--51}
+  \item JVM stanje (registri, stek, heap) \str{51--53}; kategorije instrukcija \str{54}; \textbf{tabela instrukcija} \str{55--63}
+  \item invokevirtual + primjer Rectangle \str{63--64}; struktura JVM \str{64--65}; sigurnost \str{65--67}; GC \str{67--68}
+  \item CLI \str{68--69}; Dalvik/ART \str{69--70}; Python \str{70}; \textbf{Zadatak} \str{70--71} (Dio II, \S\ref{sec:z-hll})
+\end{itemize}
+\end{brief}
+
+\subsection{Zašto i kako \secstr{49--50}}
+Tri razloga: (1) lakši razvoj kompajlera (ne treba znati ciljni mašinski jezik) -- udžbenici;
+(2) prenosivost kompajlera -- UCSD Pascal; (3) \textbf{prenosivost prevedenih programa} -- Java, Python, .NET.
+Umjesto ISA+OS interfejsa: \textbf{virtualni skup instrukcija + biblioteke}. ISA je dizajniran za:
+\begin{itemize}
+  \item \textbf{lako prevođenje iz jezika} -- najčešće \emph{stek mašina} (izrazi, parametri) ili troadresna sa ravnopravnim registrima;
+  \item \textbf{laku BT} -- instrukcije jednake veličine, kod i podaci odvojeni, mjesta skokova označena.
+\end{itemize}
+Ulaz: binarni, mašinski nezavisan fajl (\code{.class}, \code{.dex}, \code{.py}/\code{.pyc}) = kod + statički podaci + \textbf{metapodaci}
+(veze na druge fajlove, imena/pozicije potprograma i varijabli\dots). Loader $\to$ interne strukture $\to$ interpretiranje ili BT.
+
+\subsection{UCSD Pascal \secstr{50--51}}
+Prva implementacija Pascala i VM na mikroračunarima. \textbf{Stek mašina} (nula-adresna): \code{adr} sabira dva realna sa vrha steka,
+\code{not} negira vrh. Jezik = \pojam{P-kod}. Uspostavio standarde: stek ISA (minimum registara domaćina, mali binarni fajlovi -- 64\,KB memorije),
+memorija u ćelijama (veličina skrivena), stek + heap bez fiksnih opsega i bez apsolutnih adresa, OS kroz standardne biblioteke
+(problem „najmanjeg zajedničkog nazivnika“ $\Rightarrow$ slab I/O). Razlika prema modernim HLL VM: moderne podržavaju \textbf{mrežno okruženje i OOP};
+cilj nije prenos kompajlera, već distribucija aplikacija nezavisna od platforme.
+
+\subsection{Java virtualna mašina \secstr{51--68}}
+Implementacija: hardverom, interpreterom ili JIT-om. Tipično procesna VM bez perzistentnosti.
+\textbf{Sigurnost}: \pojam{sandbox} (zaštitni pješčanik) štiti udaljene resurse, lokalne datoteke i runtime.
+
+\subsubsection{Gdje je stanje \str{52--53}}
+\begin{itemize}
+  \item \textbf{5 registara} (upravljaju stekom, ne čuvaju podatke): PC, trenutni frame pointer, pokazivač na lokalne varijable,
+        stack pointer operanada, početak skupa konstanti.
+  \item \textbf{Java stek}: parametri, lokalne varijable, operandi; ulančana lista \emph{frejmova}. \textbf{Native stek}: za pozive mašinskih rutina domaćina.
+  \item \textbf{Heap}: objekti i nizovi (\code{new}); jedan po aplikaciji (stek po niti). Nema instrukcije za oslobađanje -- \textbf{garbage collector}.
+  \item \textbf{Skup konstanti} (constant pool) u .class datoteci.
+  \item Tipovi definisani \emph{opsegom}, ne veličinom (byte $\in[-128,127]$). Nema samomodifikujućeg ni samoreferencirajućeg koda.
+\end{itemize}
+
+\subsubsection{Instrukcije \str{54--63}}
+Kategorije \str{54}: guranje konstanti; lokalne varijable $\leftrightarrow$ stek; nizovi; opšte stek (\code{dup, swap, pop, nop});
+aritmetika/logika; konverzije; promjena toka i povratak; polja objekata; pozivi metoda; ostalo; monitori.
+Jednobajtni opkod + 0 ili više operanada. \textbf{Prvo slovo = tip} (\code{i}nt, \code{l}ong, \code{f}loat, \code{d}ouble, \code{a}=referenca).
+\code{load}: lokalna varijabla $\to$ stek; \code{store}: stek $\to$ lokalna varijabla.
+
+\begin{recept}[: najčešće JVM instrukcije (za prevođenje koda)]
+\small
+\par\noindent\begin{tabularx}{\linewidth}{@{}llXr@{}}
+\toprule
+Mnem. & Op & Stek / značenje & Str.\\
+\midrule
+\code{aload\_n} & 2a--2d & $\to$ ref; referenca iz lok.\ var.\ $n$ (\code{aload\_0} = \code{this}) & 55\\
+\code{astore\_n} & 4b--4e & ref $\to$; u lok.\ var.\ $n$ & 55\\
+\code{bipush b} & 10 & $\to$ value; bajt kao int & 55\\
+\code{sipush s} & 11 & $\to$ value; short (2 B) kao int (npr.\ 1000) & 62\\
+\code{iconst\_m1..5} & 02--08 & $\to$ $-1\dots5$ & 58\\
+\code{iload\_n}, \code{iload i} & 1a--1d, 15 & $\to$ value; int iz lok.\ var. & 59\\
+\code{istore\_n}, \code{istore i} & 3b--3e, 36 & value $\to$; u lok.\ var. & 60\\
+\code{iinc i,c} & 84 & lok.\ var.\ $i$ += $c$ (stek se ne mijenja) & 59\\
+\code{iadd/isub/imul/idiv/irem} & 60/64/68/6c/70 & a, b $\to$ rezultat & 58--60\\
+\code{iaload} / \code{iastore} & 2e / 4f & arrayref, index $\to$ value / arrayref, index, value $\to$ & 58\\
+\code{if\_icmpge off} & a2 & a, b $\to$; skok ako $a \ge b$ (slično \code{eq,ne,lt,gt,le}: 9f,a0,a1,a3,a4) & 58\\
+\code{ifeq/ifne off} & 99/9a & value $\to$; skok ako $=0$ / $\ne 0$ & 58--59\\
+\code{goto off} & a7 & bezuslovni skok (relativno) & 57\\
+\code{getfield \#i} / \code{getstatic \#i} & b4 / b2 & objref $\to$ value / $\to$ value & 57\\
+\code{invokevirtual \#i} & b6 & objref, args $\to$ [rezultat] & 60, 63\\
+\code{ireturn} / \code{return} & ac / b1 & vrati int / void & 60, 62\\
+\code{new}, \code{newarray} & bb, bc & novi objekat / niz & 62\\
+\code{ldc \#i} & 12 & konstanta iz skupa konstanti & 61\\
+\bottomrule
+\end{tabularx}
+\end{recept}
+
+\pojam{invokevirtual} \str{63} (najsloženija): na steku očekuje objectref + argumente; spoji 2 bajta indeksa;
+nađi element u skupu konstanti; razriješi indeks u tabeli metoda i \code{nargs}; provjeri argumente;
+kreiraj stack frame; stavi objectref i parametre u lokalne varijable; PC na prvu instrukciju metode.
+
+\textbf{Primjer} \str{63--64}:
+\begin{javacode}
+class Rectangle {
+    protected int sides[];
+    public Rectangle(int length, int width) {
+        sides = new int[2];
+        sides[0] = length;
+        sides[1] = width;
+    }
+    public int perimeter() { return 2*(sides[0] + sides[1]); }
+}
+\end{javacode}
+\begin{jvmcode}
+ 0: iconst_2        // 2 na stek
+ 1: aload_0         // this (nevidljivi parametar)
+ 2: getfield #2     // polje sides (konstanta #2) -> ref na niz
+ 5: iconst_0        // indeks 0
+ 6: iaload          // sides[0]
+ 7: aload_0
+ 8: getfield #2
+11: iconst_1
+12: iaload          // sides[1]
+13: iadd            // sides[0] + sides[1]
+14: imul            // 2 * (...)
+15: ireturn
+\end{jvmcode}
+
+\subsubsection{Struktura JVM \str{64--65}}
+\begin{itemize}
+  \item \textbf{Loader klasa}: učitava .class, verificira tip, alocira/inicijalizuje varijable klase, razrješava simboličke reference u direktne,
+        poziva inicijalizacijski kod. \textbf{.class format}: magični broj i zaglavlje, glavna područja s veličinom, skup konstanti, interfejsi,
+        polja, metode, atributi (.class je uvijek \emph{big endian}; .jar = paket).
+  \item \textbf{Područje metoda}: informacije o tipovima (ime, interfejsi, skup konstanti, polja, metode s bytecodeom, statičke varijable, ref.\ na ClassLoader i Class).
+  \item \textbf{Heap}; \textbf{PC i registri} po niti; \textbf{Java stek} po niti (okviri: lokalne var., parametri, povratna vrijednost, operand stack).
+  \item \textbf{JNI} (Java Native Interface): pristup nativnim rutinama preko \emph{native stacka}; nativni kod može zvati Java metode.
+  \item \textbf{Execution engine}: interpretiranje (brz start, sporo izvršavanje) $\to$ \textbf{JIT} (kompajlira metod pri pozivu) $\to$
+        \textbf{HotSpot} (agresivna optimizacija često izvršavanih metoda) $\to$ \textbf{dinamička kompilacija} (profilisanje tokom interpretiranja, npr.\ koje grane su česte).
+\end{itemize}
+
+\subsubsection{Sigurnost \str{65--67}}
+Unutarprocesna zaštita:
+\begin{enumerate}
+  \item program se ne smije granati izvan svog koda -- svi skokovi su \textbf{PC-relativni} (statički provjerljivi), indirektni samo iz tablice; izlaz samo kroz pouzdane biblioteke;
+  \item pristup samo vlastitoj memoriji -- referenca na stek dolazi samo iz skupa konstanti (statički provjeren) ili lokalne memorije (inicijalizovana na null);
+        loader provjerava da su reference samo na referentnim lokacijama.
+\end{enumerate}
+Bibliotečni pozivi: klasa \pojam{SecurityManager} (\code{java.lang}) -- pouzdane biblioteke (\code{java.io}) prije OS poziva pitaju SecurityManager;
+ako nije dopušteno $\to$ sigurnosni izuzetak. Postavlja se pri pokretanju i ne može se mijenjati.
+
+\subsubsection{Skupljanje smeća \str{67--68}}
+\pojam{Smeće} = objekti nedostupni iz \textbf{korijenskog skupa} (reference na steku, statički objekti, skup konstanti).
+\par\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Markiraj i počisti} & označi dosegljive, ostalo u listu slobodnih. Brzo (bez pomjeranja), ali \textbf{fragmentacija}.\\
+\textbf{Sabijajući} & slobodan prostor kontinualan; više prolaza, puno pomjeranja i ažuriranja pokazivača.\\
+\textbf{Kopirajući} & heap na 2 polovine; kad se jedna napuni, živi se kopiraju u drugu. Manje prolaza, ali \textbf{pola heapa neiskorišteno}.\\
+\textbf{Generacijski} & „zadržani“ + „obdanište“; obdanište se čisti češće; dugoživući se prebacuju u zadržane.\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Microsoft CLI / CIL \secstr{68--69}}
+CLI kompajlira u \textbf{CIL} (ranije MSIL). Slično JVM: OOP dizajn, stek, jednobajtni opkodi.
+\textbf{Razlike}: (1) više jezika (VB.NET, C\#, Managed C++, F\#, Prism); (2) \textbf{zajednička instrukcija za sve tipove}
+(\code{add} umjesto \code{iadd/fadd/dadd}) $\Rightarrow$ interpretiranje bi bilo sporo $\Rightarrow$ skoro isključivo \textbf{JIT};
+(3) modul može biti \emph{važeći (neprovjerljiv)}, \emph{provjerljiv} ili \emph{nevažeći} (JVM: samo provjerljiv/neprovjerljiv).
+Tip se navodi kod prenosa (\code{ldc.i4.1}), a ne kod aritmetike:
+\begin{center}
+\begin{minipage}{0.42\linewidth}
+\begin{jvmcode}
+ 0: iconst_2
+ 1: aload_0
+ 2: getfield #2
+ 5: iconst_0
+ 6: iaload
+ 7: aload_0
+ 8: getfield #2
+11: iconst_1
+12: iaload
+13: iadd
+14: imul
+15: ireturn        // Java
+\end{jvmcode}
+\end{minipage}\hfill
+\begin{minipage}{0.48\linewidth}
+\begin{jvmcode}
+ 0: ldc.i4.2
+ 1: ldarg.0
+ 2: ldobj <token>
+ 5: ldc.i4.0
+ 6: ldelem.i4
+ 7: ldarg.0
+ 8: ldobj <token>
+11: ldc.i4.1
+12: ldelem.i4
+13: add
+14: mul
+15: ret            // MSIL
+\end{jvmcode}
+\end{minipage}
+\end{center}
+
+\subsection{Dalvik i ART \secstr{69--70}}
+Dalvik (Android). Zašto ne JVM: JVM pod GPL (Android pod Apache), JVM pretežak za ugrađene uređaje, DVM troši manje memorije i brže se učitava.
+Java $\to$ .class $\to$ alat \code{dx} $\to$ \textbf{.dex}. Zajednički skup konstanti po tipu (konstante do 60\% .class fajla).
+\textbf{Nije stek mašina nego troadresna} (registarska) -- efikasnije na RISC-u; 16, 256 ili 65536 registara.
+\begin{dalvikcode}
+0110       move v0, v1              // v0 = v1
+0F00       return v0                // vrati v0
+28F0       goto label               // skok na trenutnu poziciju - 16 rijeci
+3802 1900  if-eqz v2, label         // ako v2 == 0 skoci +19h rijeci
+B610       or-int/2addr v0, v1      // v0 = v0 OR v1
+C810       mul-float/2addr v0, v1   // v0 = v0 * v1
+\end{dalvikcode}
+\pojam{Zygote}: VM proces pokrenut pri bootu, učita osnovne biblioteke i čeka zahtjeve preko socketa; nova VM nastaje forkom od Zygote (brz start).
+\pojam{ART} (od Android 5.0): \textbf{nije VM nego statički binarni translator} (AOT) .dex fajlova; od 7.0 ponovo i JIT kao dodatak.
+
+\subsection{Python VM \secstr{70}}
+CPython: \textbf{stek} VM, $>$115 instrukcija, uglavnom 2 bajta; \textbf{nema kompatibilnosti između verzija} (zato efikasnija).
+\begin{plaincode}
+def f(x):
+    y = x ** 12
+    return x + y
+\end{plaincode}
+Bajtovi \code{124,0, 100,1, 19,0, 125,1, 124,0, 124,1, 23,0, 83,0} = parovi (opkod, argument):
+\begin{jvmcode}
+LOAD_FAST 0      // 124  x
+LOAD_CONST 1     // 100  12
+BINARY_POWER     // 19   x**12
+STORE_FAST 1     // 125  y
+LOAD_FAST 0      // 124  x
+LOAD_FAST 1      // 124  y
+BINARY_ADD       // 23
+RETURN_VALUE     // 83
+\end{jvmcode}
+\textbf{Magični broj} (CPython 3.6: 90): opkod $<$ 90 $\Rightarrow$ instrukcija nema argument (\code{BINARY\_POWER}=19 ga ignoriše).
+\clearpage

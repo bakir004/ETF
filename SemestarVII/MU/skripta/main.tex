@@ -1,0 +1,97 @@
+\documentclass[11pt,oneside]{report}
+\input{preamble}
+
+\begin{document}
+
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\Huge\bfseries\color{teorija} Mašinsko učenje\par}
+\vspace{0.6cm}
+{\LARGE Skripta za učenje -- 1. parcijalni ispit\par}
+\vspace{0.4cm}
+{\large Predavanja 2--7 (P1 se ne uči) \,+\, vježbe 1--5 \,+\, riješeni primjer ispita\par}
+\vspace{2cm}
+\begin{tikzpicture}
+\foreach \i/\t in {0/EDA,1/Stablo,2/Evaluacija,3/Ansambli,4/Hiperparam.,5/k-NN \& SMOTE}{
+  \node[blok,minimum width=2.1cm] (n\i) at (\i*2.45,0) {\t};
+}
+\foreach \i [evaluate=\i as \j using int(\i+1)] in {0,...,4}{\draw[strel] (n\i) -- (n\j);}
+\end{tikzpicture}
+\vfill
+{\large Ispit: 20 bodova, 60--90 min, bez digitrona\par}
+\vspace{0.5cm}
+{\small Zimski semestar 2026/27.\par}
+\end{titlepage}
+
+\tableofcontents
+
+\chapter*{Kako koristiti ovu skriptu}
+\addcontentsline{toc}{chapter}{Kako koristiti ovu skriptu}
+\markboth{Kako koristiti skriptu}{}
+
+Skripta prati predavanja 2--7 redom (\textbf{Predavanje 1 se preskače}). \textbf{Prije učenja pročitaj Poglavlje~\ref{ch:fokus}} -- spisak onoga što je profesorica naglasila za ispit, i šta je zbog toga izbačeno. Na kraju svake veće cjeline nalaze se dvije vrste kutija:
+
+\begin{ispitbox}[Na ispitu]
+Crvene kutije kažu šta se iz te cjeline pitalo na primjeru ispita (24.11.2025.) ili u primjerima iz upute za pripremu.
+Svaki link vodi direktno na riješen zadatak, a kod svakog zadatka postoji link nazad na teoriju.
+\end{ispitbox}
+
+\begin{vjezbabox}[U vježbama]
+Zelene kutije povezuju teoriju sa vježbama (Python/scikit-learn, skup \texttt{attrition.csv} i \texttt{AdultIncome}).
+Vježbe ti daju intuiciju \emph{šta se praktično radi}, a ispit često pita upravo to: npr.\ \texttt{min\_samples\_split}, \texttt{GridSearchCV},
+stratificirana unakrsna validacija, \texttt{RandomOverSampler}, popunjavanje nedostajućih vrijednosti s \texttt{mode}/\texttt{mean}.
+\end{vjezbabox}
+
+\begin{zamkabox}[Zamka]
+Narandžaste kutije: stvari na kojima se najčešće gube bodovi (pogrešna formula, zamijenjen FP/FN, \dots).
+\end{zamkabox}
+
+\section*{Format ispita (iz upute i primjera)}
+\begin{itemize}
+  \item 20 bodova, 60--90 minuta (primjer: 75 min), \textbf{nije potreban digitron}: računice su jednostavne (SMOTE interpolacija, Manhattan distanca, recall/FPR iz matrice, IQR iz boxplota, broj foldova).
+  \item \textbf{Pitanja sa višestrukim izborom boduju se proporcionalno broju tačnih odgovora, ali ako zaokružiš makar jedan netačan, dobiješ 0.} Zaokružuj samo ono u šta si siguran.
+  \item Tipovi zadataka: (1) zaokruži tačne tvrdnje, (2) kratko obrazloženje u 1--3 rečenice, (3) mala računica, (4) interpretacija grafika (ROC, boxplot, krive učenja).
+\end{itemize}
+
+\section*{Mapa: tema $\rightarrow$ teorija $\rightarrow$ ispitni zadaci}
+\addcontentsline{toc}{section}{Mapa: tema → teorija → ispitni zadaci}
+
+{\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{>{\raggedright}p{3.6cm} >{\raggedright}p{4.2cm} X}
+\toprule
+\textbf{Tema} & \textbf{Teorija} & \textbf{Zadaci (ispit / uputa / vježbanje)}\\
+\midrule
+Mjere lokacije, outlieri, boxplot & \ref{sec:lokacija}, \ref{sec:varijabilnost}, \ref{sec:boxplot} & \lnk{isp:P8}{Ispit P8}, \lnk{vj:stat}{Vježb.\ V1}\tabularnewline
+Korelacija, $\chi^2$, kontingencijska tabela & \ref{sec:korelacija}, \ref{sec:vizual2} & \lnk{isp:P9}{Ispit P9}, \lnk{vj:chi}{Vježb.\ V2}\tabularnewline
+Čišćenje i transformacija (min-max, z-score) & \ref{sec:ciscenje}, \ref{sec:transformacija} & \lnk{up:P4}{Uputa P4}, \lnk{up:P14}{P14}, \lnk{up:P15}{P15}, \lnk{vj:norm}{Vježb.\ V3}\tabularnewline
+Stablo, IG vs.\ Gain ratio, Gini & \ref{sec:mjere}, \ref{sec:pruning} & \lnk{isp:P1}{Ispit P1}, \lnk{up:P2}{Uputa P2}, \lnk{up:P3}{P3}, \lnk{vj:ig}{Vježb.\ V4}\tabularnewline
+Pravila (accuracy, coverage) & \ref{sec:pravila} & \lnk{isp:P2}{Ispit P2}, \lnk{vj:pravila}{Vježb.\ V5}\tabularnewline
+Konfuzijska matrica i metrike & \ref{sec:konfuzija}, \ref{sec:metrike} & \lnk{isp:P3}{Ispit P3}, \lnk{up:P1}{Uputa P1}, \lnk{vj:cm}{Vježb.\ V6}\tabularnewline
+ROC, AUC, CAP & \ref{sec:roc} & \lnk{isp:P6}{Ispit P6c}, \lnk{up:P5}{Uputa P5}, \lnk{vj:roc}{Vježb.\ V7}\tabularnewline
+Overfitting / underfitting & \ref{sec:overfit} & \lnk{up:P7}{Uputa P7}, \lnk{up:P8}{P8}, \lnk{isp:P1}{Ispit P1.1}\tabularnewline
+Holdout, k-fold, LOO, bootstrap & \ref{sec:cv} & \lnk{isp:P6}{Ispit P6}, \lnk{up:P6}{Uputa P6}, \lnk{up:P12}{P12}, \lnk{vj:cv}{Vježb.\ V8}\tabularnewline
+Bagging, boosting, RF, stacking & \ref{sec:bagging}--\ref{sec:stacking} & \lnk{isp:P10}{Ispit P10}, \lnk{up:P9}{Uputa P9}, \lnk{up:P16}{P16}, \lnk{vj:ada}{Vježb.\ V9}\tabularnewline
+Nebalansirani podaci, cost matrica & \ref{sec:nebalans}, \ref{sec:cost} & \lnk{isp:P5}{Ispit P5.1}, \lnk{up:P1}{Uputa P1}, \lnk{vj:cost}{Vježb.\ V10}\tabularnewline
+Hiperparametri, Grid/Random, nested CV & Poglavlje \ref{ch:hiper} & \lnk{isp:P7}{Ispit P7}, \lnk{up:P13}{Uputa P13}, \lnk{vj:grid}{Vježb.\ V11}\tabularnewline
+k-NN, distance, normalizacija & \ref{sec:knn}--\ref{sec:izbork} & \lnk{isp:P4}{Ispit P4}, \lnk{up:P10}{Uputa P10}, \lnk{up:P14}{P14}, \lnk{vj:knn}{Vježb.\ V12}\tabularnewline
+SMOTE, SMOTE-NC, ADASYN & \ref{sec:smote} & \lnk{isp:P5}{Ispit P5.2}, \lnk{up:P11}{Uputa P11}, \lnk{vj:smote}{Vježb.\ V13}\tabularnewline
+\bottomrule
+\end{tabularx}
+}
+
+\input{fokus}
+\input{ch2}
+\input{ch3}
+\input{ch4}
+\input{ch5}
+\input{ch6}
+\input{ch7}
+\input{ispit}
+\input{uputa}
+\input{vjezbanje}
+\input{pitanja}
+\input{salabahter}
+
+\end{document}

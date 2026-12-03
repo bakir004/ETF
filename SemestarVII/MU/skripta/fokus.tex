@@ -1,0 +1,54 @@
+\chapter{Šta je profesorica naglasila za ispit}\label{ch:fokus}
+
+{\small Bilješke studenata o tome šta je profesorica rekla da je bitno za ispit. Lijevo je bilješka \textbf{doslovno kako je zapisana}, u sredini kako je tumačim i kako je skripta prilagođena, desno link na sekciju.
+\textbf{Bilješke nisu provjerene} -- ako je neko zapisao drugačije, javite pa se ispravi. Oznake: \fokus\ = uči detaljno, \preskoci\ = izbačeno/skraćeno, \nesigurno\ = bilješka je dvosmislena ili se kosi s primjerom ispita.}
+
+\renewcommand{\arraystretch}{1.3}
+{\small
+\begin{longtable}{>{\raggedright\arraybackslash\itshape}p{4.6cm} >{\raggedright\arraybackslash}p{8.2cm} >{\raggedright\arraybackslash}p{1.9cm}}
+\toprule
+\normalfont\textbf{Bilješka (doslovno)} & \textbf{Tumačenje / šta je urađeno u skripti} & \textbf{Gdje}\\ \midrule
+\endhead
+\multicolumn{3}{l}{\normalfont\textbf{\color{teorija}Predavanje 1}}\\
+Prvo predavanje preskocit & \preskoci\ Poglavlje o uvodu (definicije Samuela i Mitchella, tipovi ML, primjene) je \textbf{izbačeno} iz skripte. & --\\[2mm]
+\multicolumn{3}{l}{\normalfont\textbf{\color{teorija}Predavanja 2--3 -- priprema podataka i stablo}}\\
+Za stablo odlucivanje koji bi mi preporucili koji bi krenuli na pocetku & \fokus\ Koji atribut ide u korijen / prvi za podjelu $\Rightarrow$ mjere selekcije (informacijska dobit, gain ratio, Gini) i kada koju. & \ref{sec:mjere}\\
+Njegovo rezanje i ciscenje to preskocit kompletno & \preskoci\ Rezanje (pruning) i tehnike rezanja su svedeni na jednu rečenicu. \nesigurno\ ,,Čišćenje`` je vjerovatno čišćenje podataka (P2, lista od 11 metoda za nedostajuće vrijednosti) -- skraćeno na osnovno. & \ref{sec:pruning}, \ref{sec:ciscenje}\\
+najvaznije mjere sa atributima povezati & \fokus\ Povezati mjeru selekcije s tipom atributa (mnogo kategorija $\Rightarrow$ gain ratio; binarne podjele $\Rightarrow$ Gini/CART). & \ref{sec:mjere}\\
+Uklanjanje varijable koje su nebitne pa onda radit & \fokus\ Prije izgradnje stabla izbaciti nebitne varijable (ID, konstante, duplikati/visoko korelirane), pa tek onda graditi model. & \ref{sec:nebitne}\\
+Odrediti one svije mjere coverage i tacnost & \fokus\ Računanje tačnosti (accuracy) i obuhvata (coverage) pravila -- bilo na ispitu (P2). & \ref{sec:pravila}\\
+Mjere koje sad kad koriste kod stabla & \fokus\ Koji algoritam koristi koju mjeru (ID3 -- IG, C4.5 -- gain ratio, CART -- Gini, CHAID -- $\chi^2$). Proširenja (oblivious, fuzzy, SLIQ\dots) izbačena. & \ref{sec:algoritmi}\\
+Da izvucemo pravila (zadnje iz predavanja 3) & \fokus\ Izvođenje IF-THEN pravila iz stabla. & \ref{sec:pravila}\\[2mm]
+\multicolumn{3}{l}{\normalfont\textbf{\color{teorija}Predavanje 4 -- evaluacija}}\\
+P4 konfuzijska matrica sve mjere znati sve formule, kape samo cemu sluzi & \fokus\ Sve formule iz konfuzijske matrice. Kappa: \textbf{samo čemu služi} -- računanje kappe je izbačeno. & \ref{sec:metrike}, \ref{sec:kappa}\\
+Koje su mjere volje kad su nebalansirani podaci & \fokus\ Kod nebalansa: recall, preciznost, F1, ROC/AUC (a ne tačnost). & \ref{sec:metrike}\\
+Roc auc itd sta je, interpretaciju toga koji je bolji & \fokus\ Šta su ROC, AUC (i CAP) i kako se s grafika vidi koji je model bolji. & \ref{sec:roc}\\
+Roc ne treba ucit crtat samo da je znamo intepretirati & \preskoci\ Postupak crtanja ROC krive (tabela s pragovima) je izbačen; ostala je samo interpretacija. & \ref{sec:roc}\\
+Koji ima veci rate, stopu greske, tacnost & \fokus\ Poređenje modela po TPR/FPR, stopi greške i tačnosti (tip zadatka iz upute, P1). & \ref{sec:metrike}, \lnk{up:P1}{U-P1}\\
+Kros validacija ima pitanje u pripremi pogledati lani sto je bilo & \fokus\ Pogledati pitanja o unakrsnoj validaciji iz upute i sa prošlogodišnjeg ispita. & \lnk{up:P6}{U-P6}, \lnk{isp:P6}{Isp.\ P6}\\
+Sto radimo k fold & \fokus\ Postupak k-fold CV i računanje (koliko treniranja, veličine foldova). & \ref{sec:cv}\\[2mm]
+\multicolumn{3}{l}{\normalfont\textbf{\color{teorija}Općenito}}\\
+Kodovi nista & \preskoci\ Svi Python isječci su izbačeni iz skripte. Kutije ,,U vježbama`` su zadržane samo kao kratak opis šta se radilo. & --\\[2mm]
+\multicolumn{3}{l}{\normalfont\textbf{\color{teorija}Predavanje 5 -- ansambli i nebalans}}\\
+Boostinga i bagginga, ko bolje popravlja to je valjda p5 & \fokus\ Razlika bagging/boosting i koji ,,popravlja`` greške (boosting -- sekvencijalno ispravlja prethodne modele). Formule AdaBoosta su skraćene na princip. & \ref{sec:bagging}, \ref{sec:boosting}\\
+Random forest sor je bolji od nekog drveta, sta je bolji, da li je atribut selekcije isti kod svih necega & \fokus\ Zašto je RF bolji od jednog stabla; \textbf{atribut podjele NIJE isti u svim stablima} -- svako stablo na svakom čvoru bira iz slučajnog podskupa atributa. & \ref{sec:rf}\\
+Osobne metrike za ansambl & \fokus\ ,,Posebne`` (specifične) metrike za ansamble: diverzifikacija, Q-statistika, OOB greška, margina, Brier. & \ref{sec:ansmetrike}\\
+Oversampling undersampling, tri metode zasnovane na ansamblu & \fokus\ Over/undersampling + tri kombinacije s ansamblima: balansirani bagging, Balanced Random Forest, boosting + resampling. & \ref{sec:nebalans}, \ref{sec:ansnebalans}\\
+Bootstrap, jel svi u ansamblu imaju isti dataset & \fokus\ \textbf{Ne} -- svaki model u baggingu/RF dobija svoj bootstrap uzorak (uzorkovanje s ponavljanjem), pa su skupovi različiti. & \ref{sec:bagging}, \ref{sec:cv}\\[2mm]
+\multicolumn{3}{l}{\normalfont\textbf{\color{teorija}Predavanje 6 -- hiperparametri}}\\
+Sta je parametar a sta hiperparametar & \fokus\ Definicije i razlika. & \ref{sec:hiperparam}\\
+Kod stabla odlucivanja zeli znat sta je hiperparametar & \fokus\ Hiperparametri stabla (\texttt{max\_depth}, \texttt{min\_samples\_split}, kriterij\dots) vs.\ parametri (pragovi podjele). & \ref{sec:hiperparam}\\[2mm]
+\multicolumn{3}{l}{\normalfont\textbf{\color{teorija}Predavanje 7 -- k-NN i SMOTE}}\\
+Smote knn nece bit na ispitu & \nesigurno\ Može značiti ,,SMOTE neće biti`` ili ,,SMOTE i k-NN neće biti``. Pošto ostale bilješke govore o k-NN-u, tumačim da \textbf{SMOTE neće biti}. Ali na prošlogodišnjem ispitu (P5.2) i u uputi (P11) je bila SMOTE računica -- ostavljena je samo formula i jedan primjer. & \ref{sec:smote}\\
+Hamingov cini mi se da rece & \fokus\ (nesigurno) Hammingova distanca -- čini se da hoće. & \ref{sec:distance}\\
+Nece bit euklid, min max se trazi & \fokus\ Min-max normalizacija prije k-NN-a se traži. \preskoci\ Euklidova distanca neće biti (ostala je samo formula, jer je bila u P4 prošle godine). & \ref{sec:distance}, \ref{sec:transformacija}\\
+Izvedenice nece bit & \preskoci\ Varijante/izvedenice (težinski k-NN, radius, nearest centroid, LOF; SMOTE-NC, ADASYN) izbačene ili svedene na jednu rečenicu. & \ref{sec:izbork}\\
+Ne moramo pamtit po cemu se razlikuju samo direkt oko knna & \preskoci\ Ne treba pamtiti razlike između mjera udaljenosti (Mahalanobis, kosinusna\dots); samo ono što je direktno vezano za k-NN. & \ref{sec:distance}\\
+Da li se knn moze koristit za regresijske probleme & \fokus\ \textbf{Da} -- k-NN regresor: prosjek (ili težinski prosjek) ciljne vrijednosti $k$ najbližih susjeda. & \ref{sec:izbork}\\
+\bottomrule
+\end{longtable}
+}
+
+\begin{zamkabox}[Predavanje 2 nije spomenuto u bilješkama]
+U bilješkama nema ništa izričito o Predavanju 2 (EDA), osim min-max normalizacije i uklanjanja nebitnih varijabli. Na prošlogodišnjem ispitu su bili boxplot (P8) i korelacija/$\chi^2$ (P9) -- \textbf{zato je P2 ostao u skripti}, samo je skraćeno čišćenje podataka.
+\end{zamkabox}

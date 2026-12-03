@@ -1,0 +1,244 @@
+\chapter{Evaluacija performansi klasifikatora}\label{ch:eval}
+
+\textbf{Zadatak procjene performansi}: utvrditi s kojom će tačnošću klasifikator raditi na \emph{budućim, neviđenim} podacima, uporediti više klasifikatora i dobiti pouzdanu procjenu.
+Sirova tačnost nije uvijek dobra mjera (npr.\ dijagnoza bolesti gdje model tačno klasificira samo zdrave) -- zato treba više mjera.
+
+\section{Terminologija i konfuzijska matrica}\label{sec:konfuzija}
+
+\begin{itemize}
+\item \textbf{Stvarna klasa} (actual, labela) i \textbf{klasa predikcije} (predicted). Jedna vrijednost je \emph{pozitivna} (klasa od interesa, npr.\ bolestan, prevara), druga \emph{negativna}.
+\item \textbf{TP} -- stvarno pozitivna, predviđena pozitivna. \textbf{TN} -- stvarno negativna, predviđena negativna.
+\item \textbf{FP} -- stvarno \emph{negativna}, predviđena pozitivna = \textbf{greška tipa I} (lažni alarm).
+\item \textbf{FN} -- stvarno \emph{pozitivna}, predviđena negativna = \textbf{greška tipa II} (promašaj).
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}[cell/.style={draw,minimum width=2.4cm,minimum height=1.1cm,align=center,font=\small}]
+\node[cell,fill=vjezba!20] (tp) at (0,0) {\textbf{TP}\\{\footnotesize tačno pozitivne}};
+\node[cell,fill=ispit!15] (fn) at (2.4,0) {\textbf{FN}\\{\footnotesize greška tipa II}};
+\node[cell,fill=ispit!15] (fp) at (0,-1.1) {\textbf{FP}\\{\footnotesize greška tipa I}};
+\node[cell,fill=vjezba!20] (tn) at (2.4,-1.1) {\textbf{TN}\\{\footnotesize tačno negativne}};
+\node[cell,draw=none] at (5.2,0) {$P=\mathrm{TP}+\mathrm{FN}$};
+\node[cell,draw=none] at (5.2,-1.1) {$N=\mathrm{FP}+\mathrm{TN}$};
+\node[cell,draw=none] at (0,-2.1) {$P'=\mathrm{TP}+\mathrm{FP}$};
+\node[cell,draw=none] at (2.4,-2.1) {$N'=\mathrm{FN}+\mathrm{TN}$};
+\node[font=\small] at (0,0.85) {Yes};
+\node[font=\small] at (2.4,0.85) {No};
+\node[font=\small\bfseries] at (1.2,1.35) {Klasa predikcije};
+\node[font=\small,left] at (-1.25,0) {Yes};
+\node[font=\small,left] at (-1.25,-1.1) {No};
+\node[font=\small\bfseries,rotate=90] at (-2.3,-0.55) {Stvarna klasa};
+\end{tikzpicture}
+
+{\small Konvencija s predavanja: \textbf{redovi = stvarna klasa, kolone = predikcija}. Korektne predikcije su na dijagonali.}
+\end{center}
+
+\begin{zamkabox}[Orijentacija matrice!]
+Na ispitu (\lnk{up:P1}{primjer iz upute}) matrica može biti \emph{transponovana}: zaglavlje ,,Predviđena / Stvarna`` znači redovi = predikcija, kolone = stvarna klasa.
+\textbf{Uvijek prvo pročitaj zaglavlje.} Pravilo koje uvijek radi: FN je \emph{stvarno pozitivan} a predviđen negativan; FP je \emph{stvarno negativan} a predviđen pozitivan.
+\end{zamkabox}
+
+\section{Metrike iz konfuzijske matrice}\label{sec:metrike}
+\fokus\ Sve formule ispod treba znati napamet. Tipično pitanje: ,,koji model ima veći recall / veći FPR / manju stopu greške / veću tačnost`` (vidi \lnk{up:P1}{U-P1}).
+
+
+\begin{formula}[Osnovne metrike]
+\renewcommand{\arraystretch}{2.3}
+\begin{tabularx}{\linewidth}{@{}>{\raggedright\arraybackslash}p{4.6cm}>{\centering\arraybackslash}p{4.1cm}>{\raggedright\arraybackslash\small}X@{}}
+Tačnost (accuracy) & $\dfrac{TP+TN}{P+N}$ & udio tačno klasificiranih\\
+Stopa greške (error rate) & $\dfrac{FP+FN}{P+N}=1-\text{acc}$ & udio pogrešno klasificiranih\\
+Osjetljivost = odziv = recall = TPR & $\dfrac{TP}{TP+FN}=\dfrac{TP}{P}$ & koliko stvarno pozitivnih ,,uhvatimo``\\
+Specifičnost = TNR & $\dfrac{TN}{TN+FP}=\dfrac{TN}{N}$ & koliko stvarno negativnih prepoznamo\\
+FPR (lažno pozitivna stopa) & $\dfrac{FP}{FP+TN}=1-\text{spec.}$ & stopa greške tipa I\\
+Preciznost = PPV & $\dfrac{TP}{TP+FP}=\dfrac{TP}{P'}$ & od predviđenih pozitivnih, koliko je stvarno pozitivno\\
+NPV & $\dfrac{TN}{TN+FN}$ & od predviđenih negativnih, koliko je stvarno negativno\\
+FNR (stopa greške tipa II) & $\dfrac{FN}{TP+FN}=1-\text{recall}$ & \\
+FDR & $\dfrac{FP}{TP+FP}=1-\text{prec.}$ & \\
+F1 & $\dfrac{2\cdot \text{prec}\cdot\text{rec}}{\text{prec}+\text{rec}}$ & harmonijska sredina preciznosti i odziva\\
+$F_\beta$ & $\dfrac{(1+\beta^2)\,\text{prec}\cdot\text{rec}}{\beta^2\,\text{prec}+\text{rec}}$ & $\beta>1$ više važi recall, $\beta<1$ preciznost
+\end{tabularx}
+\end{formula}
+
+\textbf{Kada koju metriku?}
+\begin{itemize}
+\item \textbf{Recall/osjetljivost} -- kada je cilj \emph{prepoznati sve pozitivne} (manjinska klasa, bolest, prevara), tj.\ kada je skup FN. Visoka osjetljivost $\Rightarrow$ niska stopa greške tipa II.
+\item \textbf{Preciznost} -- kada je ključno \emph{smanjiti FP} (spam filter ne smije baciti važan mail). Visoka specifičnost $\Rightarrow$ niska stopa greške tipa I.
+\item \textbf{Specifičnost} -- udio negativnih koje su tačno prepoznate; važna kada želimo malo FP (\textbf{ne} FN!).
+\item \textbf{F1} -- jedan broj koji balansira preciznost i odziv; harmonijska sredina kažnjava ako je jedna od njih mala.
+\end{itemize}
+
+\textbf{Primjer s predavanja} (redovi = stvarna, kolone = predikcija):
+\begin{center}\small
+\begin{tabular}{lccc}\toprule
+ & Pred.\ Yes & Pred.\ No & \\ \midrule
+Stvarno Yes & 41 & 21 & $P=62$\\
+Stvarno No & 16 & 13 & $N=29$\\ \midrule
+ & $P'=57$ & $N'=34$ & 91\\ \bottomrule
+\end{tabular}
+\end{center}
+Tačnost $=\frac{54}{91}\approx59\%$, osjetljivost $=\frac{41}{62}\approx66\%$, specifičnost $=\frac{13}{29}\approx44.8\%$, preciznost $=\frac{41}{57}\approx72\%$.
+
+\begin{defbox}[Koje mjere kod nebalansiranih podataka? \faIspit\ FOKUS]
+\textbf{Ne tačnost}, nego: \textbf{osjetljivost/recall} manjinske klase, \textbf{preciznost}, \textbf{F1} (i $F_\beta$), \textbf{ROC/AUC}, kappa; po potrebi specifičnost. Razlog je paradoks tačnosti (ispod).
+\end{defbox}
+
+\begin{defbox}[Paradoks tačnosti i nebalansirane klase]
+Kod \textbf{neravnoteže klasa} (npr.\ 3\% cancer) model koji \emph{uvijek} kaže ,,nije cancer`` ima 97\% tačnosti, a ne prepoznaje nijedan pozitivan slučaj.
+Primjer s predavanja: model ima 98\%, a ,,model koji ništa ne radi`` 98.5\% tačnosti. \textbf{Procjena se nikad ne smije temeljiti samo na sirovoj tačnosti} -- koristi recall, preciznost, F1, ROC/AUC, kappa.
+\end{defbox}
+
+\section{Kappa statistika -- samo čemu služi}\label{sec:kappa}
+\preskoci\ (računanje) -- po bilješkama treba znati \textbf{samo čemu služi}.
+
+\textbf{Kappa statistika} mjeri \textbf{stepen slaganja} između predikcija modela i stvarnih klasa, \textbf{korigovan za slaganje koje bi se desilo slučajno}. Poredi stvarnu tačnost s očekivanom (slučajnom) tačnošću.
+$\kappa=1$ savršeno slaganje, $\approx0$ ne bolje od slučajnog; $<0.2$ loše, $0.2$--$0.4$ slabo, $0.4$--$0.6$ umjereno, $0.6$--$0.8$ dobro, $0.8$--$1$ veoma dobro.
+Korisna kod nebalansiranih klasa, jer tačnost tamo može biti visoka i slučajno.
+
+\section{ROC kriva, AUC i CAP -- interpretacija}\label{sec:roc}
+\fokus\ Po bilješkama ROC \textbf{ne treba znati crtati}, samo \textbf{interpretirati} i reći koji je model bolji.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=6.4cm,height=6.4cm,xmin=0,xmax=1,ymin=0,ymax=1,xlabel={FPR $=1-$specifičnost},ylabel={TPR = osjetljivost},grid=major,grid style={gray!20},legend pos=south east,legend style={font=\tiny}]
+\addplot[thick,vjezba] coordinates {(0,0)(0,1)(1,1)}; \addlegendentry{perfektni (AUC=1)}
+\addplot[thick,teorija,smooth,name path=roc] coordinates {(0,0)(0.1,0.45)(0.25,0.72)(0.5,0.88)(1,1)}; \addlegendentry{dobar model (AUC$\approx$0.8)}
+\addplot[thick,dashed,ispit] coordinates {(0,0)(1,1)}; \addlegendentry{slučajni (AUC=0.5)}
+\path[name path=xos] (axis cs:0,0) -- (axis cs:1,0);
+\addplot[teorija!12] fill between[of=roc and xos];
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\begin{defbox}[ROC (Receiver Operating Characteristic) -- kako je čitati]
+Prikazuje odnos \textbf{TPR} (y-osa, osjetljivost) i \textbf{FPR} (x-osa, $1-$specifičnost) za sve pragove odlučivanja.
+\begin{itemize}[itemsep=0pt]
+\item \textbf{dijagonala} = klasifikator bez prediktivne vrijednosti (slučajno pogađanje); krive blizu dijagonale = beskorisni modeli;
+\item \textbf{gornji lijevi ugao} $(0,1)$ = perfektni klasifikator (TPR $=1$, FPR $=0$);
+\item \textbf{što je kriva bliža gornjem lijevom uglu, model je bolji}; ako je jedna kriva svuda iznad druge, taj model je bolji na svim pragovima;
+\item ako se krive \textbf{sijeku}, ,,bolji`` zavisi od područja: za dozvoljeni mali FPR gleda se koja je kriva viša \emph{u tom dijelu} (vidi sliku ispod).
+\end{itemize}
+\end{defbox}
+
+\begin{defbox}[AUC i CAP]
+\textbf{AUC} (Area Under the ROC Curve) -- površina ispod ROC krive, $[0,1]$: mjera \emph{razdvojivosti} klasa. 1 = savršen, 0.5 = slučajan.
+Kod \textbf{nebalansiranih podataka} ROC/AUC su bolje od tačnosti jer posmatraju TPR i FPR \emph{odvojeno po klasama} (svaka stopa je normalizovana veličinom svoje klase) i preko svih pragova, pa ih većinska klasa ne može ,,napumpati``.
+
+\textbf{CAP} (Cumulative Accuracy Profile) -- x-osa: procenat populacije (sortirane po vjerovatnoći), y-osa: kumulativni procenat uhvaćenih pozitivnih. Poredi se s perfektnim i slučajnim modelom.
+Accuracy Ratio $AR=a_R/a_P$ ($a_R$ = površina između modela i slučajnog, $a_P$ = između perfektnog i slučajnog).
+Brza procjena: vrijednost $X$ na 50\% populacije: $<60\%$ loše, 60--70 prosječno, 70--80 dobro, 80--90 veoma dobro, $>90\%$ sumnjivo dobro (overfitting).
+\end{defbox}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=7cm,height=5.4cm,xmin=0,xmax=1,ymin=0,ymax=1,xlabel={FPR},ylabel={TPR},grid=major,grid style={gray!20},legend pos=south east,legend style={font=\scriptsize},title={\small Ukrštene ROC krive (tip zadatka \lnk{up:P5}{Uputa P5})}]
+\addplot[thick,teorija,smooth] coordinates {(0,0)(0.05,0.02)(0.1,0.45)(0.15,0.85)(0.2,0.98)(0.3,1)(1,1)}; \addlegendentry{ALG-1}
+\addplot[thick,ispit,smooth] coordinates {(0,0)(0.1,0.3)(0.2,0.6)(0.3,0.78)(0.5,0.92)(0.8,0.99)(1,1)}; \addlegendentry{ALG-2}
+\addplot[thick,black!60,smooth] coordinates {(0,0)(0.05,0.55)(0.1,0.68)(0.3,0.77)(0.6,0.87)(1,1)}; \addlegendentry{ALG-3}
+\draw[dashed] (axis cs:0.1,0) -- (axis cs:0.1,1);
+\end{axis}
+\end{tikzpicture}
+
+{\small Na cijelom rasponu najveći AUC ima ALG-1, ali za FPR $\le0.1$ najviša kriva je ALG-3. ,,Najbolji`` zavisi od radnog područja.}
+\end{center}
+
+\section{Overfitting i underfitting}\label{sec:overfit}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=5.6cm,height=4.4cm,xlabel={iteracije},ylabel={tačnost},ymin=0,ymax=1,xmin=0,xmax=10,title={\small Underfitting},legend style={font=\tiny},legend pos=north west]
+\addplot[thick,black,smooth] coordinates {(0,0.08)(1,0.2)(2,0.27)(3,0.3)(5,0.33)(10,0.34)}; \addlegendentry{trening}
+\addplot[thick,teorija,dashed,smooth] coordinates {(0,0.05)(1,0.17)(2,0.23)(3,0.26)(5,0.28)(10,0.28)}; \addlegendentry{validacija}
+\end{axis}
+\end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[width=5.6cm,height=4.4cm,xlabel={iteracije},ymin=0,ymax=1,xmin=0,xmax=10,title={\small Overfitting},legend style={font=\tiny},legend pos=south east]
+\addplot[thick,black] coordinates {(0,0.1)(1,0.38)(2,0.62)(2.5,0.78)(3,0.92)(10,0.94)}; \addlegendentry{trening}
+\addplot[thick,teorija,dashed] coordinates {(0,0.08)(1,0.28)(2,0.45)(3,0.65)(10,0.43)}; \addlegendentry{validacija}
+\draw[ispit,thick,->] (axis cs:5,0.25) -- (axis cs:3.1,0.6);
+\node[ispit,font=\tiny,align=center] at (axis cs:6,0.18) {validacija počinje\\ padati};
+\end{axis}
+\end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[width=5.6cm,height=4.4cm,xlabel={kompleksnost (npr.\ dubina)},ylabel={greška},ymin=0,ymax=1,xmin=0,xmax=10,title={\small U-kriva (bias--variance)},legend style={font=\tiny},legend pos=north east,ytick=\empty,xtick=\empty,domain=0:10,samples=50]
+\addplot[thick,orange] {0.85*exp(-0.35*x)+0.03}; \addlegendentry{trening}
+\addplot[thick,teorija] {0.85*exp(-0.35*x)+0.012*x^1.6+0.08}; \addlegendentry{validacija}
+\draw[dashed] (axis cs:4.3,0) -- (axis cs:4.3,0.9);
+\node[font=\tiny] at (axis cs:1.6,0.93) {visok bias};
+\node[font=\tiny] at (axis cs:8,0.93) {visoka varijansa};
+\node[font=\tiny] at (axis cs:4.3,0.05) {optimum};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\begin{defbox}[Overfitting vs.\ underfitting]
+\textbf{Overfitting (preprilagođavanje)} -- model uči previše detalja i \emph{šuma} iz trening skupa i gubi moć generalizacije. \textbf{Znak:} visoka tačnost na treningu, a validacijska tačnost niža i počinje \emph{padati} (greška raste). \textbf{Uzroci:} previše karakteristika, premalo trening instanci, prekompleksan model (preduboko stablo, previše boosting iteracija, $k=1$ kod k-NN).
+
+\textbf{Underfitting} -- model je previše jednostavan da uhvati strukturu podataka. \textbf{Znak:} \emph{niska tačnost i na treningu i na validaciji}. \textbf{Uzroci:} neinformativne karakteristike (treba dodatni feature engineering), preplitko stablo, prevelik $k$.
+
+Unakrsna validacija se može koristiti za \textbf{detekciju overfittinga} (poređenje trening i validacijske greške).
+\end{defbox}
+
+\section{Metode procjene: holdout, k-fold, LOO, bootstrap}\label{sec:cv}
+\fokus\ Šta radimo u k-foldu (postupak ispod) i pitanja o CV iz upute i prošlogodišnjeg ispita: \lnk{up:P6}{U-P6}, \lnk{up:P12}{U-P12}, \lnk{isp:P6}{Ispit P6}.
+
+
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=0.55cm,font=\scriptsize]
+\foreach \r in {1,...,5}{
+  \node[left] at (0,-\r) {iteracija \r};
+  \foreach \c in {1,...,5}{
+    \ifnum\c=\r
+      \fill[ispit!50] (\c-1,-\r-0.4) rectangle (\c-0.05,-\r+0.4);
+    \else
+      \fill[teorija!25] (\c-1,-\r-0.4) rectangle (\c-0.05,-\r+0.4);
+    \fi
+  }
+  \node[right] at (5.1,-\r) {$\Rightarrow$ greška $e_\r$};
+}
+\foreach \c in {1,...,5} \node at (\c-0.52,0) {$D_\c$};
+\fill[teorija!25] (8.3,-1.4) rectangle (8.8,-0.6); \node[right] at (8.9,-1) {trening};
+\fill[ispit!50] (8.3,-2.4) rectangle (8.8,-1.6); \node[right] at (8.9,-2) {test};
+\node[right,align=left] at (8.3,-4) {konačno: $\bar e=\frac{1}{k}\sum e_i$};
+\end{tikzpicture}
+
+{\small 5-fold unakrsna validacija: svaki fold je tačno jednom testni.}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Holdout} -- nasumična podjela na trening/test (tipično 2/3 : 1/3 ili 80:20), ili trening/validacija/test (70/15/15, 50/25/25; za big data i 95/2.5/2.5). Prednost: treniranje samo jednom, jednostavno. Nedostatak: gubi se puno podataka za učenje, procjena zavisi od jedne slučajne podjele $\Rightarrow$ \emph{nepouzdana}. Validacijski skup služi za podešavanje hiperparametara, test se koristi samo jednom na kraju.
+\item \textbf{k-fold unakrsna validacija} -- podaci se dijele na $k$ disjunktnih foldova približno jednake veličine; $k$ puta se trenira na $k-1$ foldova i testira na preostalom. Tipično $k=5$ ili $10$.
+  Prednosti: \textbf{stabilnija i pouzdanija procjena} (svaka instanca je tačno jednom u testu, većina podataka se koristi za trening $\Rightarrow$ manja pristranost). Nedostatak: $k$ puta treniranje. Ne koristi se kod vremenskih serija (čuva se hronologija).
+  Što je $k$ veće, procjena je bliža stvarnoj, ali raste računski trošak.
+\item \textbf{Leave-one-out (LOO)} -- $k=n$; svaki put se izostavi jedna instanca. Trenira na gotovo svim podacima; pogodno za \textbf{male} skupove, vrlo skupo za velike.
+\item \textbf{Stratificirana} CV -- distribucija klasa u svakom foldu ista kao u cijelom skupu; \textbf{važno za nebalansirane podatke}.
+\item \textbf{Ponavljajuća} (repeated) CV -- $k$-fold ponovljen $n$ puta s miješanjem; smanjuje varijansu procjene.
+\item \textbf{Ugniježđena} (nested) CV -- unutrašnja CV za hiperparametre unutar svakog vanjskog folda; sprječava data leakage (detaljno u \ref{sec:nested}).
+\item \textbf{Bootstrap} -- uzorkovanje \textbf{sa ponavljanjem}: iz $n$ instanci izvuče se $n$ (neke više puta) za trening; neizvučene čine test. Vjerovatnoća da instanca nije izabrana: $(1-\frac1n)^n\approx e^{-1}=0.368$, pa trening sadrži $\approx63.2\%$ različitih instanci.
+\end{itemize}
+
+\begin{formula}[0.632 bootstrap]
+\[ \text{err}=0.632\cdot\text{err}_\text{test}+0.368\cdot\text{err}_\text{train} \]
+($\text{err}_\text{train}$ pretjerano optimistična, $\text{err}_\text{test}$ pretjerano pesimistična.) Bootstrap radi bolje od CV kod \textbf{vrlo malih} skupova i osnova je bagginga.
+\end{formula}
+
+\begin{zamkabox}[Broj foldova i veličina skupa]
+\textbf{Što je manji skup podataka, to je bolje povećavati broj foldova} (više podataka ostaje za trening u svakoj iteraciji; krajnost je LOO). Za veliki skup dovoljno je $k=5$/$10$ (ili holdout), jer svaki trening skup je ionako velik, a veći $k$ samo košta.
+Holdout \emph{nije} pouzdaniji od CV.
+\end{zamkabox}
+
+\textbf{Dodatni aspekti poređenja klasifikatora:} brzina (trošak izgradnje i korištenja), robusnost (šum, nedostajuće vrijednosti), skalabilnost (veliki podaci), interpretabilnost.
+
+\begin{vjezbabox}[U vježbama (Vježbe 4 i 5)]
+Konfuzijska matrica i izvještaj (precision, recall, F1 po klasi); stratificirana unakrsna validacija, i ponovljena (3 ponavljanja $\times$ 10 foldova) sa srednjom vrijednošću i std tačnosti.
+\end{vjezbabox}
+
+\begin{ispitbox}
+\begin{itemize}[leftmargin=*]
+\item \lnk{isp:P3}{Ispit P3} -- tačne tvrdnje o tačnosti, recall-u, F1, preciznosti, specifičnosti.
+\item \lnk{isp:P6}{Ispit P6} -- k-fold brojanje (koliko treniranja, veličina foldova) + zašto ROC/AUC kod nebalansa.
+\item \lnk{up:P1}{Uputa P1} -- recall, FPR i trošak iz 4 konfuzijske matrice.
+\item \lnk{up:P5}{Uputa P5} -- čitanje ukrštenih ROC krivih. \lnk{up:P6}{Uputa P6}, \lnk{up:P12}{P12} -- CV tvrdnje.
+\item \lnk{up:P7}{Uputa P7}, \lnk{up:P8}{P8} -- under/overfitting s krivih učenja.
+\item Vježbanje: \lnk{vj:cm}{V6}, \lnk{vj:roc}{V7}, \lnk{vj:cv}{V8}.
+\end{itemize}
+\end{ispitbox}

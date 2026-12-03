@@ -1,0 +1,300 @@
+\chapter{Istraživačka analiza podataka (EDA)}\label{ch:eda}
+
+\section{Osnovni pojmovi i tipovi podataka}\label{sec:tipovipod}
+
+\begin{itemize}
+\item \textbf{Deskriptivna statistika} -- dio statistike koji se bavi \emph{istraživanjem i prikazivanjem karakteristika podataka} (mjere lokacije, varijabilnosti, distribucije).
+\item \textbf{Istraživačka analiza podataka (EDA)} -- J.\,W.~Tukey (1962., knjiga 1977.). Zadatak: upoznati podatke, sumirati ih mjerama i \emph{vizuelno} ih prikazati, otkriti outliere, odnose među varijablama i probleme u kvalitetu prije modeliranja.
+\item \textbf{Inženjering karakteristika (feature engineering)} -- proces pripreme i transformacije sirovih podataka u oblik koji algoritmi ML mogu efikasno koristiti; direktno utiče na tačnost i sposobnost generalizacije.
+\end{itemize}
+
+Tipični format: pravougaona matrica (data frame) -- redovi su instance (record, sample, observation), kolone su karakteristike (features, atributi, varijable). Ciljna varijabla = \emph{outcome/target}.
+
+\begin{center}
+\begin{tikzpicture}[level distance=11mm,level 1/.style={sibling distance=55mm},level 2/.style={sibling distance=27mm},every node/.style={blok}]
+\node {Tip podataka}
+ child {node {Numerički}
+   child {node {Kontinualni\\ {\footnotesize brzina vjetra}}}
+   child {node {Diskretni\\ {\footnotesize broj događaja}}}}
+ child {node {Kategorički}
+   child {node {Binarni\\ {\footnotesize da/ne, 0/1}}}
+   child {node {Ordinalni\\ {\footnotesize ocjena 1--5}}}};
+\end{tikzpicture}
+\end{center}
+Ostale strukture: vremenske serije, prostorni podaci, grafovi, tekst.
+
+\section{Procjena lokacije}\label{sec:lokacija}
+Cilj: naći ,,tipičnu vrijednost`` -- gdje se nalazi većina podataka.
+
+\begin{formula}[Mjere lokacije]
+\begin{align*}
+\text{Mean: }\ \bar x &= \frac{1}{n}\sum_{i=1}^{n} x_i &
+\text{Trimmed mean: }\ \bar x_p &= \frac{\sum_{i=p+1}^{n-p} x_{(i)}}{n-2p}\\
+\text{Weighted mean: }\ \bar x_w &= \frac{\sum_i w_i x_i}{\sum_i w_i} &
+\text{Median: }&\ \text{srednji član sortirane liste}
+\end{align*}
+Kod parnog $n$ medijan je prosjek dva srednja člana. \textbf{Weighted median}: vrijednost za koju je suma težina donje i gornje polovine sortirane liste približno jednaka.
+\end{formula}
+
+\begin{itemize}
+\item \textbf{Mean} -- brza informacija o centralnoj tendenciji, poređenje grupa, osnova za normalizaciju/standardizaciju; \emph{osjetljiv na outliere}.
+\item \textbf{Trimmed mean} -- odbaci se $p$ najmanjih i $p$ najvećih (sortiranih) vrijednosti $\Rightarrow$ eliminiše uticaj ekstremnih vrijednosti.
+\item \textbf{Weighted mean} -- kad je neki senzor manje precizan (manja težina) ili kad grupe nisu jednako zastupljene u uzorku.
+\item \textbf{Median} -- zavisi samo od vrijednosti u centru; \emph{robustan} na outliere (primjer: prihod sela u kojem živi jedan milijarder). Pogodan za ordinalne podatke i nesimetrične distribucije.
+\end{itemize}
+
+\begin{defbox}[Outlieri i mjere lokacije]
+\textbf{Outlieri} su ekstremne vrijednosti, podaci koji se znatno razlikuju od većine podataka (često greške: miješanje mjernih jedinica, pogrešno očitan senzor).
+Ako u podacima postoje outlieri, \emph{mean daje lošu procjenu lokacije, dok median (i weighted median) ostaju validni}.
+\textbf{Ako se mean i median jako razlikuju, to signalizira outliere/asimetriju.} Kod desne (pozitivne) asimetrije: mean $>$ median; kod lijeve: mean $<$ median.
+\end{defbox}
+
+\section{Procjena varijabilnosti}\label{sec:varijabilnost}
+Varijabilnost (disperzija) -- jesu li podaci čvrsto grupisani ili raširene.
+
+\begin{formula}[Mjere varijabilnosti]
+\begin{align*}
+\text{Mean absolute deviation} &= \frac{1}{n}\sum |x_i-\bar x|\\
+\text{Varijansa } s^2 &= \frac{\sum (x_i-\bar x)^2}{n-1}, \qquad \text{std. devijacija } s=\sqrt{s^2}\\
+\text{Median absolute deviation (MAD)} &= \operatorname{median}(|x_1-m|,\dots,|x_n-m|),\quad m=\text{median}\\
+\text{Range} &= \max-\min, \qquad \text{IQR}=Q_3-Q_1
+\end{align*}
+\end{formula}
+
+\begin{itemize}
+\item Devijacije od mean-a se ne mogu samo sabrati (pozitivne poništavaju negativne) -- zato apsolutne vrijednosti ili kvadrati.
+\item \textbf{Varijansa i standardna devijacija} -- posebno osjetljive na outliere (kvadriranje). Nijedna od ove tri (MAD-mean, $s^2$, $s$) nije robusna.
+\item \textbf{Median absolute deviation} -- robusna alternativa standardnoj devijaciji.
+\item \textbf{Percentil} $P$: procent podataka ispod posmatrane vrijednosti; kvantil 0.8 = 80.\ percentil. \textbf{Kvartili}: $Q_1$ (25.), median (50.), $Q_3$ (75.); \textbf{decili}: 10., 20., \dots
+\item \textbf{Range} je osjetljiv na outliere; \textbf{IQR} = $Q_3-Q_1$ je robusna mjera.
+\end{itemize}
+
+\section{Vizuelizacija distribucije: boxplot, histogram, gustoća}\label{sec:boxplot}
+
+\begin{center}
+\begin{tikzpicture}[yscale=0.32,xscale=1]
+\draw[->] (-0.3,0) -- (-0.3,21.5) node[above,font=\small]{broj sati};
+\foreach \y in {0,2.5,5,7.5,10,12.5,15,17.5,20} \draw (-0.4,\y) -- (-0.2,\y) node[left=3pt,font=\scriptsize]{\y};
+\draw[fill=teorija!35] (0.6,3) rectangle (2.0,7);
+\draw[very thick,orange] (0.6,4) -- (2.0,4);
+\draw (1.3,7) -- (1.3,12); \draw (1.0,12) -- (1.6,12);
+\draw (1.3,3) -- (1.3,1); \draw (1.0,1) -- (1.6,1);
+\draw (1.3,15) circle (0.13 and 0.4); \draw (1.3,20) circle (0.13 and 0.4);
+\draw[dashed,ispit] (0.2,13) -- (2.4,13);
+\node[right,font=\footnotesize] at (2.4,13) {gornja granica $Q_3+1.5\,\mathrm{IQR}=13$};
+\node[right,font=\footnotesize] at (2.4,20) {outlier (20)};
+\node[right,font=\footnotesize] at (2.4,15) {outlier (15)};
+\node[right,font=\footnotesize] at (2.4,11.4) {kraj brka = najveća vrijednost $\le 13$ (12)};
+\node[right,font=\footnotesize] at (2.4,7) {$Q_3=7$ (75.\ percentil)};
+\node[right,font=\footnotesize] at (2.4,4.4) {median $=4$};
+\node[right,font=\footnotesize] at (2.4,2.8) {$Q_1=3$ (25.\ percentil)};
+\node[right,font=\footnotesize] at (2.4,0.8) {kraj donjeg brka (1)};
+\draw[decorate,decoration={brace,amplitude=4pt,mirror}] (0.45,7) -- (0.45,3) node[midway,left=5pt,font=\footnotesize]{IQR$=4$};
+\end{tikzpicture}
+
+{\small Boxplot iz primjera ispita (\lnk{isp:P8}{Pitanje 8}) sa označenim elementima.}
+\end{center}
+
+\begin{defbox}[Boxplot (Tukey, 1977)]
+Prikazuje 5 karakteristika: donja granica $Q_1-1.5\cdot$IQR, $Q_1$, median, $Q_3$, gornja granica $Q_3+1.5\cdot$IQR.
+Kutija ide od $Q_1$ do $Q_3$, linija u kutiji je median, brkovi idu do najekstremnije tačke \emph{unutar} granica, a pojedinačne tačke izvan su outlieri.
+
+\textbf{Čitanje asimetrije iz boxplota:} ako je median bliže $Q_1$ (donjem rubu kutije), gornji brk duži i outlieri iznad $\Rightarrow$ \textbf{desno (pozitivno) asimetrična} distribucija. Obrnuto $\Rightarrow$ lijevo asimetrična. Median na sredini kutije i simetrični brkovi $\Rightarrow$ simetrična.
+\end{defbox}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=5.2cm,height=3.6cm,axis lines=left,ytick=\empty,xtick=\empty,title={\small Lijevo asimetrična},domain=0:1,samples=60]
+\addplot[thick,teorija,fill=teorija!15] {x^4*(1-x)*30} \closedcycle;
+\end{axis}
+\end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[width=5.2cm,height=3.6cm,axis lines=left,ytick=\empty,xtick=\empty,title={\small Simetrična (normalna)},domain=-3:3,samples=60]
+\addplot[thick,teorija,fill=teorija!15] {exp(-x^2/2)} \closedcycle;
+\end{axis}
+\end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[width=5.2cm,height=3.6cm,axis lines=left,ytick=\empty,xtick=\empty,title={\small Desno asimetrična},domain=0:1,samples=60]
+\addplot[thick,teorija,fill=teorija!15] {(1-x)^4*x*30} \closedcycle;
+\end{axis}
+\end{tikzpicture}
+
+{\small Desna asimetrija: dugi rep udesno, mean $>$ median (npr.\ plate, sati učenja). Skewness $>0$.}
+\end{center}
+
+\begin{itemize}
+\item \textbf{Tabela frekvencija} -- raspon varijable podijeljen u jednake binove i broj vrijednosti u svakom; uključi i prazne binove. Preveliki binovi kriju detalje, premali daju previše granularnu sliku.
+\item \textbf{Histogram} -- vizualizacija tabele frekvencija: binovi jednake širine na x-osi, broj na y-osi, barovi se dodiruju, prazni binovi uključeni.
+\item \textbf{Density plot} -- izglađena kontinualna verzija histograma (procjena gustoće).
+\end{itemize}
+
+\section{Binarni i kategorički podaci}\label{sec:katviz}
+\textbf{Bar chart} -- frekvencija/proporcija svake kategorije. Razlika od histograma: na bar chartu x-osa su \emph{različite kategorije} i barovi su odvojeni; na histogramu x-osa je \emph{jedna numerička varijabla} i barovi se dodiruju.
+Za proporcije se koristi i pie chart. Mod (najčešća kategorija) je mjera lokacije za kategoričke podatke.
+
+\section{Korelacija}\label{sec:korelacija}
+
+\begin{formula}[Pearsonov koeficijent korelacije (numerički atributi)]
+\[ r_{A,B}=\frac{\sum_{i=1}^{n}(a_i-\bar A)(b_i-\bar B)}{n\,\sigma_A\,\sigma_B}, \qquad -1\le r_{A,B}\le 1 \]
+$r>0$: pozitivna veza (raste $A$, raste $B$); $r=0$: nema \emph{linearne} veze; $r<0$: negativna veza. Visoka $|r|$ između dva atributa $\Rightarrow$ jedan je možda \emph{redundantan}.
+\end{formula}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=4.6cm,height=4cm,title={\small $r\approx+0.9$},ticks=none,axis lines=box]
+\addplot[only marks,mark size=1.2pt,teorija] coordinates {(1,1.2)(2,1.8)(3,3.3)(4,3.9)(5,5.4)(6,5.8)(7,7.3)(8,7.7)(2.5,2.9)(5.5,5.1)(6.5,6.9)(3.5,3.2)(7.5,7.9)(1.5,1.1)};
+\end{axis}
+\end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[width=4.6cm,height=4cm,title={\small $r\approx 0$},ticks=none,axis lines=box]
+\addplot[only marks,mark size=1.2pt,teorija] coordinates {(1,5)(2,2)(3,7)(4,3)(5,6)(6,1)(7,4)(8,6.5)(2.5,4.4)(5.5,2.7)(6.5,7.2)(3.5,1.4)(7.5,3.3)(1.5,6.4)};
+\end{axis}
+\end{tikzpicture}
+\begin{tikzpicture}
+\begin{axis}[width=4.6cm,height=4cm,title={\small $r\approx-0.9$},ticks=none,axis lines=box]
+\addplot[only marks,mark size=1.2pt,teorija] coordinates {(1,7.7)(2,7.3)(3,5.8)(4,5.4)(5,3.9)(6,3.3)(7,1.8)(8,1.2)(2.5,6.1)(5.5,3.9)(6.5,2.1)(3.5,5.8)(7.5,1.1)(1.5,7.9)};
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+\textbf{Primjena Pearsona u inženjeringu karakteristika:} otkrivanje međusobne povezanosti; identifikacija karakteristika povezanih s ciljnom varijablom; eliminacija nebitnih varijabli (bez korelacije s ciljem) i eliminacija \emph{međusobno visoko koreliranih} (nose istu informaciju, mogu izazvati overfitting i usporiti model); feature selection rangiranjem; kreiranje novih karakteristika.
+
+\textbf{Spearmanov $\rho$ i Kendallov $\tau$} -- zasnovani na rangu, robusni na outliere, hvataju i neke nelinearnosti.
+
+\begin{formula}[$\chi^2$ (chi-square) test (kategorički atributi)]
+\[ \chi^2=\sum_{i=1}^{n}\sum_{j=1}^{m}\frac{(o_{ij}-e_{ij})^2}{e_{ij}}, \qquad
+   e_{ij}=\frac{\operatorname{count}(A=a_i)\cdot\operatorname{count}(B=b_j)}{N} \]
+$o_{ij}$ -- stvarna (opažena) frekvencija, $e_{ij}$ -- očekivana frekvencija \emph{ako su $A$ i $B$ nezavisni}. Broj stepeni slobode: $(n-1)(m-1)$.
+Ako je $\chi^2$ veći od kritične vrijednosti iz tablice $\Rightarrow$ odbacujemo nezavisnost, atributi su povezani.
+\end{formula}
+
+\textbf{Primjer s predavanja} (1500 ljudi, spol vs.\ omiljeno štivo):
+\begin{center}
+\small
+\begin{tabular}{lccc}
+\toprule
+ & Muški & Ženski & Ukupno\\ \midrule
+Fiction & 250 \;(90) & 200 \;(360) & 450\\
+Non-fiction & 50 \;(210) & 1000 \;(840) & 1050\\ \midrule
+Ukupno & 300 & 1200 & 1500\\ \bottomrule
+\end{tabular}
+\end{center}
+$e_{\text{muški,fiction}}=\frac{300\cdot450}{1500}=90$. Sume očekivanih po redovima i kolonama jednake su stvarnim sumama.
+$\chi^2=\frac{(250-90)^2}{90}+\frac{(50-210)^2}{210}+\frac{(200-360)^2}{360}+\frac{(1000-840)^2}{840}=507.93$.
+1 stepen slobode, kritična vrijednost za $\alpha=0.001$ je 10.828 $\Rightarrow$ spol i štivo su \textbf{jako povezani}.
+
+\textbf{Primjena $\chi^2$ u inženjeringu karakteristika:} otkrivanje značajnih veza kategoričkih varijabli, odabir/eliminacija/rangiranje kategoričkih karakteristika prema vezi s ciljnom varijablom, procjena podjele numeričkih varijabli u raspone -- \emph{može pomoći da se procijeni da li različite grupe imaju različitu distribuciju ciljne klase}.
+
+\section{Vizuelni prikazi odnosa dvije ili više varijabli}\label{sec:vizual2}
+
+\begin{itemize}
+\item \textbf{Korelacijska matrica} -- varijable u redovima i kolonama, ćelije su koeficijenti korelacije (simetrična, dijagonala = 1). Često se prikazuje kao heatmap.
+\item \textbf{Scatterplot} -- dvije numeričke varijable (x i y), svaka tačka je instanca. Otkriva odnose, korelaciju, outliere i klastere. Pogodan za manji broj tačaka.
+\item \textbf{Hexagonal binning} -- za \emph{veliki broj tačaka}: ravan se dijeli na heksagonalne ćelije, boja = broj instanci u ćeliji (tamnije = gušće).
+\item \textbf{Contour plot} -- ,,topografska karta`` gustoće dvije varijable; svaka konturna linija = određena gustoća, raste prema vrhu.
+\item \textbf{Heat mapa} -- pravougaone ćelije (grid), boja = gustoća (topla područja = puno podataka).
+\item \textbf{Kontingencijska tabela} -- \emph{dvije kategoričke} varijable: jedna u redovima, druga u kolonama, ćelije su brojevi (i/ili procenti) pojavljivanja. Za proučavanje asocijacije (i osnova za $\chi^2$).
+\item \textbf{Boxplot po grupama i violin plot} -- numerička vs.\ kategorička varijabla. Violin plot = boxplot + procjena gustoće (oblik ,,violine`` pokazuje gdje su podaci gusti).
+\end{itemize}
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=6cm,height=4.4cm,title={\small Violin plot = boxplot + gustoća},xtick={1,2},xticklabels={A,B},ytick=\empty,ymin=-3.5,ymax=5,xmin=0.3,xmax=2.7]
+\addplot[fill=teorija!25,draw=teorija,domain=-3:3,samples=50] ({1+0.35*exp(-x^2/2)},{x});
+\addplot[fill=teorija!25,draw=teorija,domain=-3:3,samples=50] ({1-0.35*exp(-x^2/2)},{x});
+\addplot[fill=vjezba!25,draw=vjezba,domain=-1.5:4.5,samples=50] ({2+0.35*(0.7*exp(-(x)^2/0.6)+0.5*exp(-(x-3)^2/0.8))},{x});
+\addplot[fill=vjezba!25,draw=vjezba,domain=-1.5:4.5,samples=50] ({2-0.35*(0.7*exp(-(x)^2/0.6)+0.5*exp(-(x-3)^2/0.8))},{x});
+\draw[fill=white] (axis cs:0.95,-0.7) rectangle (axis cs:1.05,0.7);
+\draw[fill=white] (axis cs:1.95,-0.3) rectangle (axis cs:2.05,2.8);
+\end{axis}
+\end{tikzpicture}
+\hspace{4mm}
+\begin{minipage}[b]{6.5cm}\small
+Grupa B je \emph{bimodalna} (dva vrha) -- to se na običnom boxplotu ne vidi, a na violin plotu da.\\[2mm]
+\textbf{Kontingencijska tabela} (primjer):\\[1mm]
+\begin{tabular}{lccc}\toprule
+ & Otplaćen & Kasni & Ukupno\\\midrule
+Kredit A & 80 & 20 & 100\\
+Kredit B & 30 & 70 & 100\\\bottomrule
+\end{tabular}
+\end{minipage}
+\end{center}
+
+\section{Kvalitet i čišćenje podataka}\label{sec:ciscenje}
+
+\begin{defbox}[Kvalitet podataka -- J.\,M.~Juran]
+Podaci su visoko kvalitetni \emph{,,ako odgovaraju njihovoj namjeravanoj upotrebi u poslovanju, donošenju odluka i planiranju``}.
+Moraju biti raspoloživi, kompletni, korektni, pravovremeni i trajni, te odgovarajući za analitičke metode koje se koriste. Kvalitetni podaci su bez \emph{šuma} (nasumične, pogrešne ili nebitne vrijednosti).
+\end{defbox}
+
+Čišćenje: popunjavanje nedostajućih vrijednosti, identifikacija i filtriranje outliera, uklanjanje nekonzistentnih podataka. Dva koraka: (1) detekcija odstupanja, (2) primjena metoda čišćenja/transformacije/redukcije.
+
+\nesigurno\ Bilješka ,,rezanje i čišćenje preskočit`` -- čišćenje je zato skraćeno na osnovno.
+
+\textbf{Nedostajuće vrijednosti} (greške pri unosu, prenosu, integraciji izvora) -- osnovne metode: brisanje zapisa (gubi informacije), globalna konstanta, popunjavanje \textbf{mean}/\textbf{median} vrijednošću (numerički), \textbf{mod} (kategorički), najvjerovatnija vrijednost / predikcija modelom (npr.\ stablom).
+
+\textbf{Outlieri} se otkrivaju statistički (pravilo $1.5\cdot$IQR iz boxplota, $|z|>3$), klasteringom (tačke izvan klastera) ili vizuelno (boxplot, scatterplot).
+
+\textbf{Nebitne varijable} (ID, konstante, duplikati, jako korelirane) se uklanjaju prije modeliranja -- vidi \ref{sec:nebitne}.
+
+\section{Transformacija podataka}\label{sec:transformacija}
+\fokus\ \textbf{Min-max normalizacija se traži} (posebno uz k-NN, vidi \ref{sec:distance}).
+Metode: \textbf{normalizacija}, filtriranje (uklanjanje šuma: bin, klastering, regresija -- smoothing), agregacija (dnevna $\to$ mjesečna prodaja), generalizacija atributa (ulica $\to$ opština; grad $\to$ država -- koncept hijerarhija), konstrukcija atributa (npr.\ \texttt{BirthDate} $\to$ \texttt{Age}), konverzija (tipovi, jedinice, EBCDIC$\to$ASCII), kreiranje liste vrijednosti (standardizacija kategorija).
+
+\begin{formula}[Normalizacija]
+\begin{align*}
+\text{min-max: } v' &= \frac{v-\min_A}{\max_A-\min_A}(\text{new\_max}-\text{new\_min})+\text{new\_min}\\
+\text{z-score: } v' &= \frac{v-\bar A}{\sigma_A}\\
+\text{decimalno skaliranje: } v' &= \frac{v}{10^j},\ \ j \text{ najmanji cijeli broj t.d. } \max|v'|<1
+\end{align*}
+Primjeri s predavanja: income $\in[12000,98000]$, $v=73600$: min-max $\to \frac{61600}{86000}=0.716$; z-score sa $\bar A=54000$, $\sigma=16000$: $\frac{19600}{16000}=1.225$; $A\in[-986,917]$: dijeli se sa $1000$ ($j=3$), $-986\to-0.986$.
+\end{formula}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{lXX}
+\toprule
+\textbf{Metoda} & \textbf{Kada} & \textbf{Osjetljivost na outliere}\\ \midrule
+min-max & poznat raspon, treba fiksni interval $[0,1]$ & \textbf{najosjetljivija} -- jedan ekstrem ,,zgnječi`` sve ostale vrijednosti u uski interval; out-of-bounds za nove vrijednosti\\
+z-score & min/max nepoznati ili \textbf{postoje outlieri} koji bi dominirali min-max & manja (ali mean i $\sigma$ i dalje utiču)\\
+decimalno sk. & jednostavno pomjeranje decimalne tačke & zavisi od $\max|v|$\\
+log transformacija & jako desno asimetrični podaci & \emph{smanjuje} uticaj outliera\\ \bottomrule
+\end{tabularx}
+\end{center}
+Normalizacijske parametre (npr.\ $\bar A$, $\sigma_A$) treba sačuvati da se budući podaci normaliziraju na isti način.
+
+\section{Redukcija podataka}\label{sec:redukcija}
+Cilj: pojednostaviti podatke, a zadržati što više informacija.
+\begin{center}\small
+\begin{tabularx}{\textwidth}{lX}
+\toprule
+Redukcija dimenzionalnosti & mnogo varijabli $\to$ malo komponenti (PCA, t-SNE, UMAP, LDA)\\
+Odabir varijabli (feature selection) & zadržati najvažnije (korelacija, ANOVA, Lasso, RFE)\\
+Redukcija broja zapisa (sampling) & nasumično ili stratificirano uzorkovanje\\
+Grupisanje i agregacija & k-means, hijerarhijsko; prosjeci, sume\\
+Diskretizacija / binning & kontinuirano $\to$ intervali (starost $\to$ [0--18], [19--35], \dots)\\ \bottomrule
+\end{tabularx}
+\end{center}
+Izbor metode ne smije biti samo tehnički -- uključuje i poslovnu/domensku ekspertizu.
+
+\begin{vjezbabox}[U vježbama (Vježbe 2 i 3, \texttt{attrition.csv})]
+\begin{itemize}[leftmargin=*]
+\item Tipovi varijabli, mjere lokacije i varijabilnosti, broj jedinstvenih vrijednosti svake varijable.
+\item Histogrami i boxplotovi za outliere (npr.\ \texttt{HourlyRate} s apsurdnim vrijednostima); \texttt{EmployeeCount} i \texttt{StandardHours} su konstante, a ID kolone jedinstvene $\Rightarrow$ ne utiču na model.
+\item Korelacijska matrica + heatmap (jaka korelacija npr.\ \texttt{YearsAtCompany}--\texttt{YearsInCurrentRole}).
+\item Nedostajuće vrijednosti: kategoričke $\to$ \textbf{mod}, numeričke $\to$ \textbf{mean}.
+\item Skewness: $|s|<0.5$ simetrično; $0.5$--$1$ umjereno; $>1$ jako asimetrično $\Rightarrow$ transformacija/skaliranje.
+\item Ujednačavanje nekonzistentnih kategorija (\texttt{Education}: ,,1, 4, 5, Bachelor, College``), kodiranje kategoričkih, \texttt{BirthDate} $\to$ \texttt{Age}.
+\end{itemize}
+\end{vjezbabox}
+
+\begin{ispitbox}
+\begin{itemize}[leftmargin=*]
+\item \lnk{isp:P8}{Ispit P8} -- čitanje boxplota: outlieri, asimetrija, median, IQR.
+\item \lnk{isp:P9}{Ispit P9} -- Pearson vs.\ $\chi^2$, korelacijska matrica vs.\ kontingencijska tabela.
+\item \lnk{up:P4}{Uputa P4} -- koja transformacija je najosjetljivija na outliere (min-max).
+\item \lnk{up:P14}{Uputa P14}, \lnk{up:P15}{P15} -- šta normalizirati/popuniti prije treniranja.
+\item \lnk{isp:P4}{Ispit P4a} -- koji atribut dominira Euklidovom distancom (veza s normalizacijom).
+\end{itemize}
+\end{ispitbox}

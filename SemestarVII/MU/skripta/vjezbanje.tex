@@ -1,0 +1,202 @@
+\chapter{Zadaci za vježbanje (u stilu ispita)}\label{ch:vjezbanje}
+
+\newcommand{\vjsec}[2]{\phantomsection\section*{#1}\label{#2}\addcontentsline{toc}{section}{#1}}
+
+{\small Zadaci V7 (crtanje ROC) i V9 (AdaBoost računica) iz prve verzije su zamijenjeni pitanjima koja odgovaraju bilješkama (ROC samo interpretacija; bagging/boosting/RF konceptualno). Brojevi su birani tako da se sve može izračunati bez digitrona, kao na ispitu. Prvo pokušaj sam, pa pogledaj rješenje.}
+
+%------------------------------------------------------------
+\vjsec{V1 -- mjere lokacije, varijabilnosti i outlieri}{vj:stat}
+\begin{zadatak}{Podaci (sati učenja sedmično): \; 2, 3, 3, 4, 5, 6, 40}
+Izračunaj mean, median, mod, trimmed mean ($p=1$), range, median absolute deviation, $Q_1$, $Q_3$, IQR. Ima li outliera po pravilu $1.5\cdot$IQR? Kakva je distribucija?
+\end{zadatak}
+\begin{rjesenje}
+Mean $=63/7=\mathbf{9}$; median $=\mathbf{4}$ (4.\ član); mod $=3$; trimmed ($p=1$, odbaci 2 i 40): $\frac{3+3+4+5+6}{5}=\mathbf{4.2}$; range $=40-2=38$.\\
+MAD: $|x_i-4|=2,1,1,0,1,2,36$ $\to$ sortirano $0,1,1,\underline{1},2,2,36$ $\Rightarrow$ $\mathbf{1}$.\\
+Kvartili (medijani donje i gornje polovine, bez mediana): $\{2,3,3\}\to Q_1=3$, $\{5,6,40\}\to Q_3=6$; IQR $=3$.\\
+Granice: $3-4.5=-1.5$ i $6+4.5=10.5$ $\Rightarrow$ \textbf{40 je outlier}.
+Mean (9) $\gg$ median (4) $\Rightarrow$ \textbf{desno asimetrična}; mean je ,,povučen`` outlierom, median i trimmed mean su robusni.
+{\footnotesize (Softveri koriste različite metode računanja kvartila, pa se $Q_1$/$Q_3$ mogu malo razlikovati -- na ispitu se očitavaju s boxplota.)}
+\nazad{sec:lokacija}{Teorija}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\vjsec{V2 -- $\chi^2$ test}{vj:chi}
+\begin{zadatak}{100 ispitanika: \quad Pušač: bolest Da 30, Ne 20 \quad|\quad Nepušač: bolest Da 10, Ne 40. Jesu li pušenje i bolest povezani? (kritična vrijednost za 1 stepen slobode, $\alpha=0.05$: 3.841)}
+\end{zadatak}
+\begin{rjesenje}
+Marginalne sume: Pušač 50, Nepušač 50; Da 40, Ne 60.
+Očekivane: $e=\frac{50\cdot40}{100}=20$ (Da), $\frac{50\cdot60}{100}=30$ (Ne) za oba reda.
+\[\chi^2=\frac{(30-20)^2}{20}+\frac{(20-30)^2}{30}+\frac{(10-20)^2}{20}+\frac{(40-30)^2}{30}=5+3.33+5+3.33=16.67\]
+Stepeni slobode $(2-1)(2-1)=1$; $16.67>3.841$ $\Rightarrow$ \textbf{atributi su povezani} (odbacujemo nezavisnost).
+\nazad{sec:korelacija}{Teorija: $\chi^2$}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\vjsec{V3 -- normalizacija}{vj:norm}
+\begin{zadatak}{Vrijednosti atributa: 2, 4, 4, 4, 5, 5, 7, 9 \;($\bar A=5$, $\sigma_A=2$). Normalizuj 4 i 9 sa min-max $[0,1]$, z-score i decimalnim skaliranjem. Šta se desi s min-max ako dodamo vrijednost 100?}
+\end{zadatak}
+\begin{rjesenje}
+Min-max: $\frac{4-2}{9-2}=\frac27\approx0.29$; $\frac{9-2}{7}=1$.\quad
+Z-score: $\frac{4-5}{2}=-0.5$; $\frac{9-5}{2}=2$.\quad
+Decimalno: $\max|v|=9\Rightarrow j=1$: $0.4$; $0.9$.\\
+S outlierom 100: min-max za 4 postaje $\frac{4-2}{98}\approx0.02$ -- \textbf{svi ,,normalni`` podaci se zgnječe blizu 0} (min-max je najosjetljiviji na outliere).
+\nazad{sec:transformacija}{Teorija}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\vjsec{V4 -- entropija, informacijska dobit, gain ratio, Gini}{vj:ig}
+\begin{zadatak}{8 instanci: 4 pozitivne, 4 negativne. Atributi i podjele:
+\begin{itemize}[itemsep=0pt]
+\item $A$: $a_1=(4+,0-)$, $a_2=(0+,4-)$ \qquad $B$: $b_1=(2+,2-)$, $b_2=(2+,2-)$
+\item $C$: $c_1=(3+,1-)$, $c_2=(1+,3-)$ \qquad ID: 8 različitih vrijednosti, svaka po 1 instanca
+\end{itemize}
+Dato: $I(3,1)=0.811$, $\log_2 8=3$. Izračunaj Gain, SplitInfo, GainRatio i Gini za svaki atribut.}
+\end{zadatak}
+\begin{rjesenje}
+$\operatorname{Info}(D)=I(4,4)=1$; \quad $\operatorname{Gini}(D)=1-0.5^2-0.5^2=0.5$.
+\begin{center}\small
+\begin{tabular}{lccccc}\toprule
+ & $\operatorname{Info}_X(D)$ & Gain & SplitInfo & GainRatio & $\operatorname{Gini}_X$ (binarna)\\ \midrule
+$A$ & 0 & \textbf{1} & 1 & \textbf{1} & 0\\
+$B$ & 1 & 0 & 1 & 0 & 0.5\\
+$C$ & $0.811$ & 0.189 & 1 & 0.189 & $1-0.75^2-0.25^2=0.375$\\
+ID & 0 & \textbf{1} & 3 & 0.333 & --\\ \bottomrule
+\end{tabular}
+\end{center}
+\textbf{Zaključak:} informacijska dobit ne razlikuje $A$ i ID (obje 1), iako je ID beskoristan. Gain ratio jasno bira $A$ (1 vs.\ 0.333). Gini također bira $A$ (najmanji, 0).
+Gini za atribut s $v=3$ vrijednosti ima $2^3-2=6$ podskupova, tj.\ 3 različite binarne podjele.
+\nazad{sec:mjere}{Teorija}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\vjsec{V5 -- tačnost i obuhvat pravila}{vj:pravila}
+\begin{zadatak}{Trening skup kupiti\_Kuću s predavanja (13 instanci):}
+\scriptsize
+\begin{tabular}{rlllll}\toprule
+\# & Područje & tipKuće & Cijena & brojVlasnika & kupiti\_Kuću\\ \midrule
+1 & Prigradsko & Zasebna & Visoka & Više & Ne\\
+2 & Prigradsko & Zasebna & Visoka & Jedan & Ne\\
+3 & Ruralno & Zasebna & Visoka & Više & Da\\
+4 & Urbano & Dvojna & Visoka & Više & Da\\
+5 & Urbano & Dvojna & Niska & Više & Da\\
+6 & Urbano & Dvojna & Niska & Jedan & Ne\\
+7 & Ruralno & Dvojna & Niska & Jedan & Da\\
+8 & Prigradsko & Potkrovlje & Visoka & Više & Ne\\
+9 & Prigradsko & Dvojna & Niska & Više & Da\\
+10 & Urbano & Potkrovlje & Niska & Više & Da\\
+11 & Prigradsko & Potkrovlje & Niska & Jedan & Da\\
+12 & Ruralno & Potkrovlje & Visoka & Jedan & Da\\
+13 & Ruralno & Zasebna & Niska & Više & Da\\ \bottomrule
+\end{tabular}
+
+\small
+R1: IF Područje = Prigradsko AND Cijena = Niska THEN Da \qquad R2: IF Cijena = Visoka THEN Ne.\\
+Izračunaj tačnost i obuhvat. Provjeri i Gain(Cijena) $=0.11$ (dato $I(6,1)=0.592$, Info$(D)=0.89$).
+\end{zadatak}
+\begin{rjesenje}
+R1 pokriva \#9 i \#11, obje Da: accuracy $=2/2=100\%$, coverage $=2/13\approx15\%$.\\
+R2 pokriva \#1, 2, 3, 4, 8, 12 (6 instanci), Ne su \#1, 2, 8: accuracy $=3/6=50\%$, coverage $=6/13\approx46\%$.\\
+\emph{Visok obuhvat ne znači dobro pravilo -- R2 pokriva puno, ali griješi u pola slučajeva.}\\
+Cijena: Visoka 6 (3 Da, 3 Ne) $\to I=1$; Niska 7 (6 Da, 1 Ne) $\to I=0.592$.
+$\operatorname{Info}_\text{Cijena}=\frac{6}{13}\cdot1+\frac{7}{13}\cdot0.592=0.78$; Gain $=0.89-0.78=0.11$ \tacno.
+\nazad{sec:pravila}{Teorija: pravila} \quad \nazad{sec:primjerkuca}{primjer stabla}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\vjsec{V6 -- sve metrike iz jedne konfuzijske matrice}{vj:cm}
+\begin{zadatak}{Redovi = stvarna, kolone = predikcija: \quad Stvarno Yes: TP $=40$, FN $=10$ \quad|\quad Stvarno No: FP $=20$, TN $=130$.
+Izračunaj accuracy, error rate, recall, specifičnost, FPR, preciznost, F1 i kappa. Kolika bi bila tačnost modela koji uvijek kaže ,,No``?}
+\end{zadatak}
+\begin{rjesenje}
+$P=50$, $N=150$, ukupno 200; $P'=60$, $N'=140$.
+\begin{center}\small
+\renewcommand{\arraystretch}{1.6}
+\begin{tabular}{lll}
+Accuracy $=\frac{170}{200}=0.85$ & Error $=0.15$ & Recall $=\frac{40}{50}=0.8$\\
+Specifičnost $=\frac{130}{150}\approx0.867$ & FPR $=\frac{20}{150}\approx0.133$ & Preciznost $=\frac{40}{60}\approx0.667$\\
+\multicolumn{3}{c}{F1 $=\dfrac{2\cdot\frac23\cdot\frac45}{\frac23+\frac45}=\frac{16}{22}\approx0.727$}
+\end{tabular}
+\end{center}
+Kappa: $\Pr(a)=0.85$; $\Pr(e)=\frac{50}{200}\cdot\frac{60}{200}+\frac{150}{200}\cdot\frac{140}{200}=0.075+0.525=0.6$;
+$\kappa=\frac{0.85-0.6}{1-0.6}=\mathbf{0.625}$ (dobro slaganje).\\
+Model ,,uvijek No``: tačnost $=150/200=75\%$, a recall $=0$ $\Rightarrow$ paradoks tačnosti.
+\nazad{sec:metrike}{Teorija} \quad \nazad{sec:kappa}{kappa}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\vjsec{V7 -- interpretacija ROC/AUC}{vj:roc}
+\begin{zadatak}{Tri modela na nebalansiranom skupu (5\% pozitivnih): \; M1: tačnost 95\%, AUC 0.50 \;|\; M2: tačnost 91\%, AUC 0.88 \;|\; M3: tačnost 89\%, AUC 0.93. ROC kriva M3 je svuda iznad krive M2. Koji je model najbolji i šta je M1?}
+\end{zadatak}
+\begin{rjesenje}
+\textbf{M1} vjerovatno uvijek predviđa negativnu klasu: tačnost 95\% je samo udio negativnih, a AUC 0.5 znači da \textbf{ne razdvaja klase bolje od slučajnog} (ROC = dijagonala) -- paradoks tačnosti.
+\textbf{M3 je najbolji}: najveći AUC i kriva mu je \emph{svuda iznad} krive M2 $\Rightarrow$ za svaki FPR ima veći TPR. Manja tačnost od M1 i M2 ovdje nije bitna jer je skup nebalansiran.
+Da su se krive M2 i M3 sjekle, odgovor bi zavisio od dozvoljenog FPR-a (vidi \lnk{up:P5}{U-P5}).
+\nazad{sec:roc}{Teorija: interpretacija ROC}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\vjsec{V8 -- unakrsna validacija i bootstrap}{vj:cv}
+\begin{zadatak}{a) $n=100$, 5-fold: broj treniranja, veličina testnog i trening dijela? b) LOO na 12 instanci? c) Stratificirani 5-fold, 20\% pozitivnih, $n=100$: koliko pozitivnih u svakom foldu? d) Repeated stratified 10-fold, 3 ponavljanja: broj treniranja? e) Bootstrap na $n=1000$: koliko približno različitih instanci u treningu? f) 0.632 bootstrap: err$_\text{test}=0.20$, err$_\text{train}=0.05$.}
+\end{zadatak}
+\begin{rjesenje}
+a) 5 treniranja; test 20, trening 80. \; b) 12 treniranja (svaki put 11 trening, 1 test). \; c) 20 pozitivnih / 5 $=$ 4 po foldu (+16 negativnih). \; d) $3\cdot10=30$. \;
+e) $\approx632$ (63.2\%), ostalih $\approx368$ su testni (out-of-bag). \;
+f) $0.632\cdot0.20+0.368\cdot0.05=0.1264+0.0184\approx\mathbf{0.145}$.
+\nazad{sec:cv}{Teorija}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\vjsec{V9 -- bagging, boosting, Random Forest (kratka pitanja)}{vj:ada}
+\begin{zadatak}{a) Imaju li svi modeli u bagging ansamblu isti trening skup? b) Koja metoda ciljano popravlja greške prethodnih modela? c) Koristi li svako stablo u Random Forestu isti atribut za podjelu u korijenu? d) Zašto je RF obično bolji od jednog stabla? e) Šta je OOB greška?}
+\end{zadatak}
+\begin{rjesenje}
+a) \textbf{Ne} -- svaki model dobija svoj bootstrap uzorak (s ponavljanjem), pa su skupovi različiti.\\
+b) \textbf{Boosting} -- sekvencijalno, povećava težine pogrešno klasificiranih instanci.\\
+c) \textbf{Ne} -- na svakom čvoru bira se samo iz nasumičnog podskupa atributa, a i uzorci se razlikuju.\\
+d) Bootstrap + glasanje smanjuje varijansu; slučajni atributi dekoreliraju stabla $\Rightarrow$ manje overfittinga, veća tačnost (ali manja interpretabilnost).\\
+e) Greška na instancama koje nisu ušle u bootstrap uzorak ($\approx1/3$); procjena bez posebnog testnog skupa.
+\nazad{sec:bagging}{Teorija: bagging} \quad \nazad{sec:rf}{RF} \quad \nazad{sec:ansmetrike}{metrike ansambla}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\vjsec{V10 -- matrica troškova}{vj:cost}
+\begin{zadatak}{FN košta 10, FP košta 1. Model 1: TP 40, FN 10, FP 20, TN 130. Model 2: TP 45, FN 5, FP 40, TN 110. Koji je tačniji, a koji jeftiniji?}
+\end{zadatak}
+\begin{rjesenje}
+Tačnost: M1 $=170/200=85\%$, M2 $=155/200=77.5\%$.
+Trošak: M1 $=10\cdot10+1\cdot20=120$; M2 $=10\cdot5+1\cdot40=\mathbf{90}$.
+$\Rightarrow$ \textbf{M2 je manje tačan, ali jeftiniji} -- kod troškovno osjetljivog učenja cilj je minimalni trošak, ne maksimalna tačnost.
+\nazad{sec:cost}{Teorija}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\vjsec{V11 -- koliko modela trenira Grid/Random/Nested}{vj:grid}
+\begin{zadatak}{\texttt{param\_grid = \{criterion: [gini, entropy], max\_depth: [3,5,7,None], min\_samples\_split: [2,10,20]\}}, \texttt{cv=5}. a) Grid? b) Random s \texttt{n\_iter=10}? c) Nested: vanjski 5-fold, unutrašnji 3-fold, ista mreža?}
+\end{zadatak}
+\begin{rjesenje}
+a) $2\cdot4\cdot3=24$ kombinacije $\times5=\mathbf{120}$ treniranja (+1 konačno na cijelom treningu s najboljim parametrima).
+b) $10\cdot5=\mathbf{50}$.
+c) $5\cdot3\cdot24=\mathbf{360}$ (+5 vanjskih refitova).
+\nazad{sec:strategije}{Teorija} \quad \nazad{sec:nested}{nested CV}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\vjsec{V12 -- k-NN s i bez normalizacije}{vj:knn}
+\begin{zadatak}{Podaci iz \lnk{up:P14}{U-P14}: A(170, 2000, J), B(160, 2200, J), C(180, 5000, S), D(175, 4800, S), E(165, 2500, J); F $=(172,\,3000)$, Euklid, $k=3$.}
+\end{zadatak}
+\begin{rjesenje}
+\textbf{Bez normalizacije} (dominira plata): $d(F,E)\approx500$, $d(F,B)\approx800$, $d(F,A)\approx1000$, $d(F,D)\approx1800$, $d(F,C)\approx2000$ $\Rightarrow$ E, B, A $\Rightarrow$ \textbf{Junior}. Visina praktično ne utiče.\\
+\textbf{Min-max} (visina $\frac{v-160}{20}$, plata $\frac{v-2000}{3000}$): F $=(0.6,\,0.33)$; A $(0.5,0)$, B $(0,0.07)$, C $(1,1)$, D $(0.75,0.93)$, E $(0.25,0.17)$.\\
+$d$: A $\approx0.35$, E $\approx0.39$, D $\approx0.62$, B $\approx0.66$, C $\approx0.78$ $\Rightarrow$ A (J), E (J), D (S) $\Rightarrow$ \textbf{Junior}.
+Klasa je ista, ali se \textbf{skup susjeda promijenio} (D umjesto B) -- sada obje karakteristike doprinose.
+\nazad{sec:distance}{Teorija}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\vjsec{V13 -- SMOTE (nesigurno da će biti)}{vj:smote}
+\begin{zadatak}{SMOTE: $x=(2,8)$, susjedi $(4,4)$ i $(6,10)$; izabran $(6,10)$, $\lambda=0.25$.}
+\end{zadatak}
+\begin{rjesenje}
+$(2,8)+0.25\cdot(4,2)=(3,\;8.5)$.
+\nazad{sec:smote}{Teorija}
+\end{rjesenje}

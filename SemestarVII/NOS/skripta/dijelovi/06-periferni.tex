@@ -1,0 +1,118 @@
+% ============================================================
+\section{Virtualizacija perifernih uređaja}
+% ============================================================
+\begin{brief}{Brief: Virtualizacija perifernih uređaja}{90--101}
+\textbf{O čemu je:} više opisno poglavlje, \textbf{bez zadataka}. Za svaki tip uređaja: kako se virtualizira u sistemskoj VM i šta
+„virtualizacija“ znači i bez VM (redirekcija, virtualni desktop, loop uređaji\dots). Najveći dio su \textbf{diskovi} (SAN, SCSI, LUN, iSCSI)
+i \textbf{mreže} (tuneli, VLAN, VRF).
+\begin{itemize}
+  \item Tastatura \str{90--91}; ekran (3 načina) \str{91--92}
+  \item Diskovi: image, loop \str{92--93}; DAS/NAS/SAN, nivoi, SCSI/LUN/LBA \str{93--95}; mrežni diskovi \str{95--98}
+  \item Mreže: putevi podataka i tuneli \str{98--100}; mrežni uređaji, VLAN, VRF \str{100--101}
+\end{itemize}
+\end{brief}
+
+Periferija se mijenja (jača, slabi, nestaje, seli na mrežu) $\Rightarrow$ virtualizacija periferije je „potrebnija i od virtualizacije procesora“;
+koristi se i na jednoprocesnim sistemima (MS-DOS, CP/M) \str{90}.
+
+\subsection{Tastatura \secstr{90--91}}
+„Ne može se virtualizirati“ u smislu da od jedne fizičke napravimo više istovremenih (kao disk prostorno ili mrežnu vremenski) -- vezana je za korisnika.
+Ali se svakodnevno virtualizuje:
+\begin{itemize}
+  \item \textbf{Sistemska VM emulacijom/BT}: pri U/I ili čitanju memorije provjeri je li to port tastature; uzmi taster iz bafera domaćina, tabelom konvertuj;
+        interapte za pritisak/otpuštanje proslijedi kao signale/poruke.
+  \item \textbf{Hardverska sistemska VM}: proslijedi interapte, a portove dopusti direktno ili kroz trap.
+  \item \textbf{Bez VM}: \pojam{redirekcija} -- standardni ulaz (\code{hello <ulaz.txt}); simulacija dodirnim ekranom / daljinskim.
+\end{itemize}
+
+\subsection{Ekran \secstr{91--92}}
+Ekran = video memorija koju kontroler stalno čita. Kad gost upiše u svoju video memoriju, treba osvježiti prozor domaćina. \textbf{Tri načina}:
+\begin{enumerate}
+  \item \textbf{Provjera svakog upisa} u emulatoru (je li adresa u video području) $\to$ zahtjev za iscrtavanje. Mana: provjera kod \emph{svih} upisa; treperenje.
+  \item \textbf{Zaštita video područja od upisa} $\to$ izuzetak $\to$ VMM ažurira sliku. Sam upis sporiji, ali ostali programi brži.
+  \item \textbf{Kopija video memorije} + periodično poređenje (do 50$\times$/s), iscrtaj razlike. Često \textbf{najbrži}.
+\end{enumerate}
+Bez VM: \pojam{virtualni desktop} -- više skupova prozora, vidljiv jedan (prečica ili terminalski pristup preko mreže).
+
+\subsection{Diskovi \secstr{92--98}}
+Pogodni za virtualizaciju: apstraktan interfejs (LBA) i spori su (overhead virtualizacije se ne primijeti).
+
+\subsubsection{Disk kao datoteka, loop uređaj \str{92--93}}
+Binarna datoteka sa slogovima veličine sektora (prvih 512\,B = sektor 0\dots). Može oponašati cijeli disk s particionom tabelom (QEMU) ili jednu particiju.
+Sigurno -- VM ne dira sektore, brine domaćinov datotečni sistem. Primjena: (1) sistemske VM -- emulirani port-pristup sektorima postaje sistemski poziv nad
+dijelom datoteke; (2) \pojam{loop uređaj} -- datoteka s datotečnim sistemom montirana kao disk (ISO slike, live CD s kompresijom):
+\begin{shcode}
+losetup /dev/loop0 example.img
+mount /dev/loop0 /home/you/dir
+\end{shcode}
+
+\subsubsection{Povezivanje i nivoi virtualizacije \str{93--94}}
+\begin{itemize}
+  \item \pojam{DAS} (Direct Attached Storage) -- direktno, bez mreže (IDE, SCSI, USB, SATA);
+  \item \pojam{NAS} (Network Attached Storage) -- podaci \emph{na nivou datoteke} preko mreže;
+  \item \pojam{SAN} (Storage Area Network) -- udaljeni uređaji izgledaju kao dio OS-a (nivo blokova).
+\end{itemize}
+\textbf{Nivo datotečnog sistema}: kompatibilan interfejs sistemskih poziva; konverzija \pojam{metapodataka} (Unix i-čvorovi, Windows atributi; Linux sve vidi kao i-čvorove iako FAT/NTFS nemaju).
+Datoteka može preći granice diskova (paralelni pristup). \textbf{Nivo blokova}: konverzija logičke adrese (CHS/LBA) u drugu fizičku -- elementarna virtualizacija.
+
+\subsubsection{SCSI, LUN, logički volumen \str{94--95}}
+SCSI je pogodan jer: razmjena blokova kroz protokol, \textbf{klijent/server} model, ne definiše gdje su blokovi na disku, više paralelnih sesija,
+\textbf{logičke jedinice} („disk“ manji od fizičkog) i \textbf{logički volumeni} („disk“ veći od fizičkog).
+\pojam{LUN} (Logical Unit Number) identifikuje logičku jedinicu (LUN mapiranje mijenja virtualni u stvarni).
+Logičke jedinice $\to$ logička grupa $\to$ logički volumeni. Blok = (LUN, \pojam{LBA}).
+
+\subsubsection{Diskovi kroz mrežu \str{95--98}}
+Klasično dijeljenje je na nivou datoteka (datoteka mora biti na jednom disku, disk na računaru s punim OS). Enkapsulacija SCSI-ja u mrežne protokole
+omogućava virtualizaciju na nivou blokova:
+\begin{itemize}
+  \item \pojam{Fibre Channel} -- visoke performanse; otkrivanje uređaja SNS (simple name server);
+  \item \pojam{iSCSI} -- prihvatljive performanse; SCSI komande u TCP/IP; otkrivanje iSNS. Može se integrisati u FC SAN preko IP rutera.
+\end{itemize}
+Umjesto 5 koordinata (računar, disk, cilindar, glava, sektor) $\to$ \textbf{3}: mrežna adresa, LUN (ili broj logičkog volumena, za RAID/JBOD), LBA --
+a i one mogu biti dalje virtualizovane (jedinstveni broj bloka; ruteri mijenjaju IP). Metapodaci se čuvaju u više kopija (konzistentnost, redundansa).
+
+\textbf{Gdje je softver za mapiranje} \str{96--98}:
+\par\noindent\begin{tabularx}{\linewidth}{@{}p{0.25\linewidth}XX@{}}
+\toprule
+& \textbf{Prednosti} & \textbf{Mane}\\
+\midrule
+\textbf{Host-bazirano} (LVM -- Linux, sloj između FS i drajvera; lako proširenje \code{/home} novim diskom, softverski RAID) &
+nema dodatnog hardvera; lako za dizajn & optimizacija prostora samo po domaćinu; zavisi od OS; troši CPU\\
+\textbf{Mrežno-bazirano} (najčešće u SAN; IBM SVC, EMC Invista) &
+heterogeno; bez izmjena domaćina/memorije; multi-path performanse & složene matrice interoperabilnosti; teške brze nadogradnje metapodataka na sviču; specifična oprema (FC)\\
+\textbf{Disk-bazirano} (kontroler: RAID, mirroring, LUN mapiranje/maskiranje; disk array) &
+većina prednosti virtualizacije; manje kašnjenje po IO & optimizacija samo preko povezanih kontrolera; replikacija samo uz uređaje istog proizvođača\\
+\bottomrule
+\end{tabularx}
+
+\textbf{In-band vs.\ out-of-band} \str{98}:
+\pojam{In-band} (simetrično) -- virtualizacijski uređaj je \emph{na putu podataka}; lako, ali loša skalabilnost i usko grlo.
+\pojam{Out-of-band} (asimetrično) -- \emph{serveri metapodataka} van puta podataka; domaćin treba dodatni softver koji zna stvarnu lokaciju;
+dobra skalabilnost i performanse, teško za implementaciju.
+
+\subsection{Virtualizacija mreža \secstr{98--101}}
+Dva područja: \textbf{virtualizacija puteva podataka} (veze između uređaja) i \textbf{virtualizacija mrežnih uređaja}.
+
+\subsubsection{Putevi podataka i tuneli \str{99--100}}
+Jedan skok: Ethernet + 802.1q VLAN oznake; Frame Relay/ATM -- virtualni krugovi. Više skokova (IP oblak) -- \textbf{tuneli}.
+\pojam{Tunelovanje}: originalni paket se enkapsulira dodatnim zaglavljem za rutiranje do odredišta (npr.\ Ethernet okvir (L2) u IP paket (L3) $\Rightarrow$ dvije udaljene
+LAN mreže kao jedna). Protokoli: OpenVPN, GRE, IPSec, PPTP, L2TP, L2F, DLSW, ATMP, Mobile IP.
+\par\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{GRE} & point-to-point tunel; bilo koji L3 protokol u IP; usputni ruteri ne analiziraju unutrašnji paket; \textbf{nema kontrole protoka ni sigurnosti}.\\
+\textbf{OpenVPN} & SSL/TLS; prenos TCP ili UDP; virtualni interfejsi \textbf{TUN/TAP} (kriptuje sav saobraćaj bez izmjene aplikacija); autentifikacija ključem, certifikatom ili user/pass; LZO kompresija prije enkripcije; radi kroz NAT.\\
+\textbf{IPSec} & sigurnost na \textbf{L3}; enkripcija + autentifikacija; \textbf{IKE} za razmjenu ključeva i sigurnosnih parametara.\\
+\textbf{PPTP} & PPP okviri u IP datagrame; TCP konekcija za upravljanje tunelom + modifikovani GRE za podatke; payload enkriptovan i/ili kompresovan.\\
+\bottomrule
+\end{tabularx}
+
+\subsubsection{Virtualizacija mrežnih uređaja \str{100--101}}
+Logički uređaji u fizičkom. Dvije ravni: \pojam{upravljačka ravan} (protokoli, baze, tabele za odluke o prosljeđivanju, topologija bez petlji) i
+\pojam{ravan prosljeđivanja} (stvarno prosljeđivanje, tabele građene iz upravljačke). Svaka virtualna mreža ima svoju sliku/tabelu i \textbf{zaseban adresni prostor}.
+Nivoi prate OSI slojeve (ormar za ožičenje: L2; virtualni firewall: L2--4, pa i „L7“).
+\begin{itemize}
+  \item \pojam{VLAN} (L2): logička grupa portova sviča = jedna domena emitovanja; okvir se označi VLAN brojem; MAC tablica dobija kolonu VLAN.
+  \item \pojam{VRF} (Virtual Routing and Forwarding, L3): ruter dobija \textbf{više tablica usmjeravanja} i instanci prosljeđivanja; interfejs pripada tačno jednom VRF-u
+        (primjer: CRVENI i ZELENI VRF).
+\end{itemize}
+\clearpage

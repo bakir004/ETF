@@ -1,0 +1,21 @@
+# Simple backward-chaining rule base.
+
+father_son
+    use child_parent($child, $father, father, son)
+    when
+        family.son_of($child, $father, $mother)
+
+mother_son
+    use child_parent($child, $mother, mother, son)
+    when
+        family.son_of($child, $father, $mother)
+
+father_daughter
+    use child_parent($child, $father, father, daughter)
+    when
+        family.daughter_of($child, $father, $mother)
+
+mother_daughter
+    use child_parent($child, $mother, mother, daughter)
+    when
+        family.daughter_of($child, $father, $mother)

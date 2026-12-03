@@ -1,0 +1,29 @@
+# Lab 7, Task 2: forward-chaining weather expert system.
+
+kabanica
+    foreach
+        weather.pada_kisa(True)
+        weather.puse_vjetar(True)
+    assert
+        weather.ponijeti(kabanicu)
+
+kisobran
+    foreach
+        weather.pada_kisa(True)
+        weather.puse_vjetar(False)
+    assert
+        weather.ponijeti(kisobran)
+
+nista
+    foreach
+        weather.pada_kisa(False)
+        weather.puse_vjetar(False)
+    assert
+        weather.ponijeti(nista)
+
+samo_vjetar
+    foreach
+        weather.pada_kisa(False)
+        weather.puse_vjetar(True)
+    assert
+        weather.ponijeti(nista)

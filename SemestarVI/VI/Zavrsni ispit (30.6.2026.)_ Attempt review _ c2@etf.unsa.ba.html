@@ -1,0 +1,803 @@
+<!DOCTYPE html>
+<html dir="ltr" lang="en" xml:lang="en" data-darkreader-mode="dynamic" data-darkreader-scheme="dark" class="yui3-js-enabled"><head><style class="darkreader darkreader--fallback" media="screen"></style><style class="darkreader darkreader--user-agent" media="screen">@layer {
+html {
+    background-color: var(--darkreader-background-ffffff, #181a1b) !important;
+}
+html {
+    color-scheme: dark !important;
+}
+iframe {
+    color-scheme: dark !important;
+}
+html, body {
+    background-color: var(--darkreader-background-ffffff, #181a1b);
+}
+html, body {
+    border-color: var(--darkreader-border-4c4c4c, #736b5e);
+    color: var(--darkreader-text-000000, #e8e6e3);
+}
+a {
+    color: var(--darkreader-text-0040ff, #3391ff);
+}
+table {
+    border-color: var(--darkreader-border-808080, #545b5e);
+}
+mark {
+    color: var(--darkreader-text-000000, #e8e6e3);
+}
+::placeholder {
+    color: var(--darkreader-text-a9a9a9, #b2aba1);
+}
+input:-webkit-autofill,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+    background-color: var(--darkreader-background-faffbd, #404400) !important;
+    color: var(--darkreader-text-000000, #e8e6e3) !important;
+}
+::selection {
+    background-color: var(--darkreader-background-0060d4, #004daa) !important;
+    color: var(--darkreader-text-ffffff, #e8e6e3) !important;
+}
+::-moz-selection {
+    background-color: var(--darkreader-background-0060d4, #004daa) !important;
+    color: var(--darkreader-text-ffffff, #e8e6e3) !important;
+}
+}</style><style class="darkreader darkreader--text" media="screen"></style><style class="darkreader darkreader--invert" media="screen">.jfk-bubble.gtx-bubble, .captcheck_answer_label > input + img, span#closed_text > img[src^="https://www.gstatic.com/images/branding/googlelogo"], span[data-href^="https://www.hcaptcha.com/"] > #icon, img.Wirisformula, a[data-testid="headerMediumLogo"]>svg, .d2l-navigation-link-image-container, .d2l-iframe-loading-container, div.mc-ip-hide[style*="background: rgb(255, 255, 255) !important"], [style*="color: rgb(0, 0, 1) !important;"] {
+    filter: invert(100%) hue-rotate(180deg) contrast(90%) !important;
+}</style><style class="darkreader darkreader--inline" media="screen">[data-darkreader-inline-bgcolor] {
+  background-color: var(--darkreader-inline-bgcolor) !important;
+}
+[data-darkreader-inline-bgimage] {
+  background-image: var(--darkreader-inline-bgimage) !important;
+}
+[data-darkreader-inline-border] {
+  border-color: var(--darkreader-inline-border) !important;
+}
+[data-darkreader-inline-border-bottom] {
+  border-bottom-color: var(--darkreader-inline-border-bottom) !important;
+}
+[data-darkreader-inline-border-left] {
+  border-left-color: var(--darkreader-inline-border-left) !important;
+}
+[data-darkreader-inline-border-right] {
+  border-right-color: var(--darkreader-inline-border-right) !important;
+}
+[data-darkreader-inline-border-top] {
+  border-top-color: var(--darkreader-inline-border-top) !important;
+}
+[data-darkreader-inline-boxshadow] {
+  box-shadow: var(--darkreader-inline-boxshadow) !important;
+}
+[data-darkreader-inline-color] {
+  color: var(--darkreader-inline-color) !important;
+}
+[data-darkreader-inline-fill] {
+  fill: var(--darkreader-inline-fill) !important;
+}
+[data-darkreader-inline-stroke] {
+  stroke: var(--darkreader-inline-stroke) !important;
+}
+[data-darkreader-inline-outline] {
+  outline-color: var(--darkreader-inline-outline) !important;
+}
+[data-darkreader-inline-stopcolor] {
+  stop-color: var(--darkreader-inline-stopcolor) !important;
+}
+[data-darkreader-inline-bg] {
+  background: var(--darkreader-inline-bg) !important;
+}
+[data-darkreader-inline-border-short] {
+  border: var(--darkreader-inline-border-short) !important;
+}
+[data-darkreader-inline-border-bottom-short] {
+  border-bottom: var(--darkreader-inline-border-bottom-short) !important;
+}
+[data-darkreader-inline-border-left-short] {
+  border-left: var(--darkreader-inline-border-left-short) !important;
+}
+[data-darkreader-inline-border-right-short] {
+  border-right: var(--darkreader-inline-border-right-short) !important;
+}
+[data-darkreader-inline-border-top-short] {
+  border-top: var(--darkreader-inline-border-top-short) !important;
+}
+[data-darkreader-inline-invert] {
+    filter: invert(100%) hue-rotate(180deg);
+}</style><style class="darkreader darkreader--variables" media="screen">:root {
+   --darkreader-neutral-background: var(--darkreader-background-ffffff, #181a1b);
+   --darkreader-neutral-text: var(--darkreader-text-000000, #e8e6e3);
+   --darkreader-selection-background: var(--darkreader-background-0060d4, #004daa);
+   --darkreader-selection-text: var(--darkreader-text-ffffff, #e8e6e3);
+}</style><style class="darkreader darkreader--root-vars" media="screen"></style>
+    <title>Zavrsni ispit (30.6.2026.): Attempt review | c2@etf.unsa.ba</title>
+    <link rel="shortcut icon" href="https://c2.etf.unsa.ba/theme/image.php/boost_union/theme/1766398817/favicon">
+    <style type="text/css">.admin_settingspage_tabs_with_tertiary .dropdown-toggle { font-size: 1.875rem !important; }
+h2:has(+ .admin_settingspage_tabs_with_tertiary) { display: none; }</style><style class="darkreader darkreader--sync" media="screen"></style><style>.tool_courserating-stars { color: #1426fa; }
+.tool_courserating-ratingcolor { color: #0800dc;}
+.tool_courserating-norating .tool_courserating-stars { color: #a0a0a0;}
+.tool_courserating-barcolor { background-color: #1426fa;}
+</style><style class="darkreader darkreader--sync" media="screen"></style><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="keywords" content="moodle, Zavrsni ispit (30.6.2026.): Attempt review | c2@etf.unsa.ba">
+<link rel="stylesheet" type="text/css" href="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/combo.css"><style class="darkreader darkreader--sync" media="screen"></style><script charset="utf-8" id="yui_3_18_1_1_1782834663416_8" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/javascript_005.php" async=""></script><script charset="utf-8" id="yui_3_18_1_1_1782834663416_9" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/javascript_007.php" async=""></script><script charset="utf-8" id="yui_3_18_1_1_1782834663416_10" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/combo" async=""></script><script charset="utf-8" id="yui_3_18_1_1_1782834663416_35433" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/javascript_008.php" async=""></script><script id="firstthemesheet" type="text/css">/** Required in order to fix style inclusion problems in IE with YUI **/</script><link rel="stylesheet" type="text/css" href="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/styles.css"><style class="darkreader darkreader--sync" media="screen"></style>
+<script>
+//<![CDATA[
+var M = {}; M.yui = {};
+M.pageloadstarttime = new Date();
+M.cfg = {"wwwroot":"https:\/\/c2.etf.unsa.ba","apibase":"https:\/\/c2.etf.unsa.ba\/r.php\/api","homeurl":{},"sesskey":"ibjLLlZGXb","sessiontimeout":"7200","sessiontimeoutwarning":1200,"themerev":"1766398817","slasharguments":1,"theme":"boost_union","iconsystemmodule":"core\/icon_system_fontawesome","jsrev":"1766398817","admin":"admin","svgicons":true,"usertimezone":"Europe\/Sarajevo","language":"en","courseId":118,"courseContextId":3788,"contextid":161305,"contextInstanceId":106607,"langrev":1766398817,"templaterev":"1766398817","siteId":1,"userId":5799};var yui1ConfigFn = function(me) {if(/-skin|reset|fonts|grids|base/.test(me.name)){me.type='css';me.path=me.path.replace(/\.js/,'.css');me.path=me.path.replace(/\/yui2-skin/,'/assets/skins/sam/yui2-skin')}};
+var yui2ConfigFn = function(me) {var parts=me.name.replace(/^moodle-/,'').split('-'),component=parts.shift(),module=parts[0],min='-min';if(/-(skin|core)$/.test(me.name)){parts.pop();me.type='css';min=''}
+if(module){var filename=parts.join('-');me.path=component+'/'+module+'/'+filename+min+'.'+me.type}else{me.path=component+'/'+component+'.'+me.type}};
+YUI_config = {"debug":false,"base":"https:\/\/c2.etf.unsa.ba\/lib\/yuilib\/3.18.1\/","comboBase":"https:\/\/c2.etf.unsa.ba\/theme\/yui_combo.php?","combine":true,"filter":null,"insertBefore":"firstthemesheet","groups":{"yui2":{"base":"https:\/\/c2.etf.unsa.ba\/lib\/yuilib\/2in3\/2.9.0\/build\/","comboBase":"https:\/\/c2.etf.unsa.ba\/theme\/yui_combo.php?","combine":true,"ext":false,"root":"2in3\/2.9.0\/build\/","patterns":{"yui2-":{"group":"yui2","configFn":yui1ConfigFn}}},"moodle":{"name":"moodle","base":"https:\/\/c2.etf.unsa.ba\/theme\/yui_combo.php?m\/1766398817\/","combine":true,"comboBase":"https:\/\/c2.etf.unsa.ba\/theme\/yui_combo.php?","ext":false,"root":"m\/1766398817\/","patterns":{"moodle-":{"group":"moodle","configFn":yui2ConfigFn}},"filter":null,"modules":{"moodle-core-actionmenu":{"requires":["base","event","node-event-simulate"]},"moodle-core-chooserdialogue":{"requires":["base","panel","moodle-core-notification"]},"moodle-core-maintenancemodetimer":{"requires":["base","node"]},"moodle-core-lockscroll":{"requires":["plugin","base-build"]},"moodle-core-notification":{"requires":["moodle-core-notification-dialogue","moodle-core-notification-alert","moodle-core-notification-confirm","moodle-core-notification-exception","moodle-core-notification-ajaxexception"]},"moodle-core-notification-dialogue":{"requires":["base","node","panel","escape","event-key","dd-plugin","moodle-core-widget-focusafterclose","moodle-core-lockscroll"]},"moodle-core-notification-alert":{"requires":["moodle-core-notification-dialogue"]},"moodle-core-notification-confirm":{"requires":["moodle-core-notification-dialogue"]},"moodle-core-notification-exception":{"requires":["moodle-core-notification-dialogue"]},"moodle-core-notification-ajaxexception":{"requires":["moodle-core-notification-dialogue"]},"moodle-core-dragdrop":{"requires":["base","node","io","dom","dd","event-key","event-focus","moodle-core-notification"]},"moodle-core-event":{"requires":["event-custom"]},"moodle-core-blocks":{"requires":["base","node","io","dom","dd","dd-scroll","moodle-core-dragdrop","moodle-core-notification"]},"moodle-core-handlebars":{"condition":{"trigger":"handlebars","when":"after"}},"moodle-core_availability-form":{"requires":["base","node","event","event-delegate","panel","moodle-core-notification-dialogue","json"]},"moodle-course-categoryexpander":{"requires":["node","event-key"]},"moodle-course-management":{"requires":["base","node","io-base","moodle-core-notification-exception","json-parse","dd-constrain","dd-proxy","dd-drop","dd-delegate","node-event-delegate"]},"moodle-course-dragdrop":{"requires":["base","node","io","dom","dd","dd-scroll","moodle-core-dragdrop","moodle-core-notification","moodle-course-coursebase","moodle-course-util"]},"moodle-course-util":{"requires":["node"],"use":["moodle-course-util-base"],"submodules":{"moodle-course-util-base":{},"moodle-course-util-section":{"requires":["node","moodle-course-util-base"]},"moodle-course-util-cm":{"requires":["node","moodle-course-util-base"]}}},"moodle-form-dateselector":{"requires":["base","node","overlay","calendar"]},"moodle-form-shortforms":{"requires":["node","base","selector-css3","moodle-core-event"]},"moodle-question-chooser":{"requires":["moodle-core-chooserdialogue"]},"moodle-question-searchform":{"requires":["base","node"]},"moodle-availability_completion-form":{"requires":["base","node","event","moodle-core_availability-form"]},"moodle-availability_date-form":{"requires":["base","node","event","io","moodle-core_availability-form"]},"moodle-availability_grade-form":{"requires":["base","node","event","moodle-core_availability-form"]},"moodle-availability_group-form":{"requires":["base","node","event","moodle-core_availability-form"]},"moodle-availability_grouping-form":{"requires":["base","node","event","moodle-core_availability-form"]},"moodle-availability_profile-form":{"requires":["base","node","event","moodle-core_availability-form"]},"moodle-mod_assign-history":{"requires":["node","transition"]},"moodle-mod_attendance-groupfilter":{"requires":["base","node"]},"moodle-mod_offlinequiz-autosave":{"requires":["base","node","event","event-valuechange","node-event-delegate","io-form"]},"moodle-mod_offlinequiz-dragdrop":{"requires":["base","node","io","dom","dd","dd-scroll","moodle-core-dragdrop","moodle-core-notification","moodle-mod_offlinequiz-offlinequizbase","moodle-mod_offlinequiz-util-base","moodle-mod_offlinequiz-util-page","moodle-mod_offlinequiz-util-slot","moodle-course-util"]},"moodle-mod_offlinequiz-modform":{"requires":["base","node","event"]},"moodle-mod_offlinequiz-offlinequizbase":{"requires":["base","node"]},"moodle-mod_offlinequiz-questionchooser":{"requires":["moodle-core-chooserdialogue","moodle-mod_offlinequiz-util","querystring-parse"]},"moodle-mod_offlinequiz-randomquestion":{"requires":["base","event","node","io","moodle-core-notification-dialogue"]},"moodle-mod_offlinequiz-repaginate":{"requires":["base","event","node","io","moodle-core-notification-dialogue"]},"moodle-mod_offlinequiz-toolboxes":{"requires":["base","node","event","event-key","io","moodle-mod_offlinequiz-offlinequizbase","moodle-mod_offlinequiz-util-slot","moodle-core-notification-ajaxexception"]},"moodle-mod_offlinequiz-util":{"requires":["node"],"use":["moodle-mod_offlinequiz-util-base"],"submodules":{"moodle-mod_offlinequiz-util-base":{},"moodle-mod_offlinequiz-util-slot":{"requires":["node","moodle-mod_offlinequiz-util-base"]},"moodle-mod_offlinequiz-util-page":{"requires":["node","moodle-mod_offlinequiz-util-base"]}}},"moodle-mod_quiz-quizbase":{"requires":["base","node"]},"moodle-mod_quiz-toolboxes":{"requires":["base","node","event","event-key","io","moodle-mod_quiz-quizbase","moodle-mod_quiz-util-slot","moodle-core-notification-ajaxexception"]},"moodle-mod_quiz-questionchooser":{"requires":["moodle-core-chooserdialogue","moodle-mod_quiz-util","querystring-parse"]},"moodle-mod_quiz-modform":{"requires":["base","node","event"]},"moodle-mod_quiz-autosave":{"requires":["base","node","event","event-valuechange","node-event-delegate","io-form","datatype-date-format"]},"moodle-mod_quiz-dragdrop":{"requires":["base","node","io","dom","dd","dd-scroll","moodle-core-dragdrop","moodle-core-notification","moodle-mod_quiz-quizbase","moodle-mod_quiz-util-base","moodle-mod_quiz-util-page","moodle-mod_quiz-util-slot","moodle-course-util"]},"moodle-mod_quiz-util":{"requires":["node","moodle-core-actionmenu"],"use":["moodle-mod_quiz-util-base"],"submodules":{"moodle-mod_quiz-util-base":{},"moodle-mod_quiz-util-slot":{"requires":["node","moodle-mod_quiz-util-base"]},"moodle-mod_quiz-util-page":{"requires":["node","moodle-mod_quiz-util-base"]}}},"moodle-message_airnotifier-toolboxes":{"requires":["base","node","io"]},"moodle-editor_atto-editor":{"requires":["node","transition","io","overlay","escape","event","event-simulate","event-custom","node-event-html5","node-event-simulate","yui-throttle","moodle-core-notification-dialogue","moodle-editor_atto-rangy","handlebars","timers","querystring-stringify"]},"moodle-editor_atto-plugin":{"requires":["node","base","escape","event","event-outside","handlebars","event-custom","timers","moodle-editor_atto-menu"]},"moodle-editor_atto-menu":{"requires":["moodle-core-notification-dialogue","node","event","event-custom"]},"moodle-editor_atto-rangy":{"requires":[]},"moodle-report_eventlist-eventfilter":{"requires":["base","event","node","node-event-delegate","datatable","autocomplete","autocomplete-filters"]},"moodle-report_loglive-fetchlogs":{"requires":["base","event","node","io","node-event-delegate"]},"moodle-gradereport_history-userselector":{"requires":["escape","event-delegate","event-key","handlebars","io-base","json-parse","moodle-core-notification-dialogue"]},"moodle-qbank_editquestion-chooser":{"requires":["moodle-core-chooserdialogue"]},"moodle-tool_lp-dragdrop-reorder":{"requires":["moodle-core-dragdrop"]},"moodle-assignfeedback_editpdf-editor":{"requires":["base","event","node","io","graphics","json","event-move","event-resize","transition","querystring-stringify-simple","moodle-core-notification-dialog","moodle-core-notification-alert","moodle-core-notification-warning","moodle-core-notification-exception","moodle-core-notification-ajaxexception"]},"moodle-atto_accessibilitychecker-button":{"requires":["color-base","moodle-editor_atto-plugin"]},"moodle-atto_accessibilityhelper-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_align-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_bold-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_charmap-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_clear-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_collapse-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_emojipicker-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_emoticon-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_equation-button":{"requires":["moodle-editor_atto-plugin","moodle-core-event","io","event-valuechange","tabview","array-extras"]},"moodle-atto_h5p-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_html-button":{"requires":["promise","moodle-editor_atto-plugin","moodle-atto_html-beautify","moodle-atto_html-codemirror","event-valuechange"]},"moodle-atto_html-codemirror":{"requires":["moodle-atto_html-codemirror-skin"]},"moodle-atto_html-beautify":{},"moodle-atto_image-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_indent-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_italic-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_link-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_managefiles-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_managefiles-usedfiles":{"requires":["node","escape"]},"moodle-atto_media-button":{"requires":["moodle-editor_atto-plugin","moodle-form-shortforms"]},"moodle-atto_noautolink-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_orderedlist-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_recordrtc-recording":{"requires":["moodle-atto_recordrtc-button"]},"moodle-atto_recordrtc-button":{"requires":["moodle-editor_atto-plugin","moodle-atto_recordrtc-recording"]},"moodle-atto_rtl-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_strike-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_subscript-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_superscript-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_table-button":{"requires":["moodle-editor_atto-plugin","moodle-editor_atto-menu","event","event-valuechange"]},"moodle-atto_title-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_underline-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_undo-button":{"requires":["moodle-editor_atto-plugin"]},"moodle-atto_unorderedlist-button":{"requires":["moodle-editor_atto-plugin"]}}},"gallery":{"name":"gallery","base":"https:\/\/c2.etf.unsa.ba\/lib\/yuilib\/gallery\/","combine":true,"comboBase":"https:\/\/c2.etf.unsa.ba\/theme\/yui_combo.php?","ext":false,"root":"gallery\/1766398817\/","patterns":{"gallery-":{"group":"gallery"}}}},"modules":{"core_filepicker":{"name":"core_filepicker","fullpath":"https:\/\/c2.etf.unsa.ba\/lib\/javascript.php\/1766398817\/repository\/filepicker.js","requires":["base","node","node-event-simulate","json","async-queue","io-base","io-upload-iframe","io-form","yui2-treeview","panel","cookie","datatable","datatable-sort","resize-plugin","dd-plugin","escape","moodle-core_filepicker","moodle-core-notification-dialogue"]},"core_comment":{"name":"core_comment","fullpath":"https:\/\/c2.etf.unsa.ba\/lib\/javascript.php\/1766398817\/comment\/comment.js","requires":["base","io-base","node","json","yui2-animation","overlay","escape"]},"core_question_engine":{"name":"core_question_engine","fullpath":"https:\/\/c2.etf.unsa.ba\/lib\/javascript.php\/1766398817\/question\/qengine.js","requires":["node","event"]},"mod_quiz":{"name":"mod_quiz","fullpath":"https:\/\/c2.etf.unsa.ba\/lib\/javascript.php\/1766398817\/mod\/quiz\/module.js","requires":["base","dom","event-delegate","event-key","core_question_engine"]},"core_question_flags":{"name":"core_question_flags","fullpath":"https:\/\/c2.etf.unsa.ba\/lib\/javascript.php\/1766398817\/question\/flags.js","requires":["base","dom","event-delegate","io-base"]}},"logInclude":[],"logExclude":[],"logLevel":null};
+M.yui.loader = {modules: {}};
+
+//]]>
+</script><meta name="darkreader" content="5e0375d78590487aa58b57fb77556d63"><style class="darkreader darkreader--override" media="screen">.jfk-bubble.gtx-bubble {
+    background-color: white !important;
+}
+.vimvixen-hint {
+    background-color: var(--darkreader-background-ffd76e, #684b00) !important;
+    border-color: var(--darkreader-background-c59d00, #9e7e00) !important;
+    color: var(--darkreader-text-302505, #d7d4cf) !important;
+}
+#vimvixen-console-frame {
+    color-scheme: light !important;
+}
+::placeholder {
+    opacity: 0.5 !important;
+}
+#edge-translate-panel-body,
+.MuiTypography-body1,
+.nfe-quote-text {
+    color: var(--darkreader-neutral-text) !important;
+}
+gr-main-header {
+    background-color: var(--darkreader-background-add8e6, #1b4958) !important;
+}
+.tou-z65h9k,
+.tou-mignzq,
+.tou-1b6i2ox,
+.tou-lnqlqk {
+    background-color: var(--darkreader-neutral-background) !important;
+}
+.tou-75mvi {
+    background-color: var(--darkreader-background-cfecf5, #0f3a47) !important;
+}
+.tou-ta9e87,
+.tou-1w3fhi0,
+.tou-1b8t2us,
+.tou-py7lfi,
+.tou-1lpmd9d,
+.tou-1frrtv8,
+.tou-17ezmgn {
+    background-color: var(--darkreader-background-f5f5f5, #1e2021) !important;
+}
+.tou-uknfeu {
+    background-color: var(--darkreader-background-faedda, #432c09) !important;
+}
+.tou-6i3zyv {
+    background-color: var(--darkreader-background-85c3d8, #245d70) !important;
+}
+div.mermaid-viewer-control-panel .btn {
+    background-color: var(--darkreader-neutral-background);
+    fill: var(--darkreader-neutral-text);
+}
+svg g rect.er {
+    fill: var(--darkreader-neutral-background) !important;
+}
+svg g rect.er.entityBox {
+    fill: var(--darkreader-neutral-background) !important;
+}
+svg g rect.er.attributeBoxOdd {
+    fill: var(--darkreader-neutral-background) !important;
+}
+svg g rect.er.attributeBoxEven {
+    fill: var(--darkreader-selection-background);
+    fill-opacity: 0.8 !important;
+}
+svg rect.er.relationshipLabelBox {
+    fill: var(--darkreader-neutral-background) !important;
+}
+svg g g.nodes rect,
+svg g g.nodes polygon {
+    fill: var(--darkreader-neutral-background) !important;
+}
+svg g rect.task {
+    fill: var(--darkreader-selection-background) !important;
+}
+svg line.messageLine0,
+svg line.messageLine1 {
+    stroke: var(--darkreader-neutral-text) !important;
+}
+div.mermaid .actor {
+    fill: var(--darkreader-neutral-background) !important;
+}
+mitid-authenticators-code-app > .code-app-container {
+    background-color: white !important;
+    padding-top: 1rem;
+}
+iframe#unpaywall[src$="unpaywall.html"] {
+    color-scheme: light !important;
+}
+select {
+    --darkreader-bg--form-control-background-color: rgba(22, 22, 22, 0) !important;
+}
+body#tumblr {
+    --darkreader-bg--secondary-accent: 31, 32, 34 !important;
+    --darkreader-bg--white: 23, 23, 23 !important;
+    --darkreader-text--black: 228, 224, 218 !important;
+}
+:host {
+    --d2l-border-color: var(--darkreader-bg--d2l-color-gypsum) !important;
+    --d2l-button-icon-background-color-hover: var(--darkreader-bg--d2l-color-gypsum) !important;
+    --d2l-color-ferrite: var(--darkreader-neutral-text) !important;
+    --d2l-color-sylvite: var(--darkreader-bg--d2l-color-sylvite) !important;
+    --d2l-dropdown-background-color: var(--darkreader-neutral-background) !important;
+    --d2l-dropdown-border-color: var(--darkreader-border--d2l-color-mica) !important;
+    --d2l-input-backgroud-color: var(--darkreader-neutral-background) !important;
+    --d2l-menu-border-color: var(--darkreader-bg--d2l-color-gypsum) !important;
+    --d2l-tooltip-background-color: var(--darkreader-neutral-background) !important;
+    --d2l-tooltip-border-color: var(--darkreader-bg--d2l-color-gypsum) !important;
+}
+:host([_floating]) .d2l-floating-buttons-container {
+    background-color: var(--darkreader-neutral-background) !important;
+    border-top-color: var(--darkreader-border--d2l-color-mica) !important;
+    opacity: 0.88 !important;
+}
+d2l-card {
+    background: var(--darkreader-neutral-background) !important;
+    border-color: var(--darkreader-border--d2l-color-gypsum) !important;
+}
+d2l-dropdown-content > div,
+d2l-menu-item {
+    background-color: var(--darkreader-neutral-background) !important;
+    border-radius: 10px !important;
+}
+d2l-empty-state-simple {
+    border-color: var(--darkreader-bg--d2l-color-gypsum) !important;
+}
+.d2l-button-filter > ul > li > a.vui-button {
+    border-color: var(--darkreader-border--d2l-color-mica) !important;
+}
+.d2l-label-text:has(.d2l-button-subtle-content):hover,
+.d2l-label-text:has(.d2l-button-subtle-content):focus,
+.d2l-label-text:has(.d2l-button-subtle-content):active {
+    background-color: var(--darkreader-bg--d2l-color-gypsum) !important;
+}
+.d2l-navigation-centerer {
+    color: inherit !important;
+}
+.d2l-tabs-layout {
+    border-color: var(--darkreader-border--d2l-color-gypsum) !important;
+}
+.d2l-input,
+.d2l-calendar-date,
+.d2l-htmleditor-container {
+    background-color: var(--darkreader-neutral-background) !important;
+}
+.d2l-collapsible-panel {
+    border: 1px solid var(--darkreader-border--d2l-color-mica) !important;
+    border-radius: 0.4rem !important;
+}
+.d2l-collapsible-panel-divider {
+    border-bottom: 1px solid var(--darkreader-border--d2l-color-mica) !important;
+}
+.d2l-w2d-flex {
+    border-bottom: 2px solid var(--darkreader-border--d2l-color-mica) !important;
+}
+.d2l-collapsible-panel scrolled,
+.d2l-collapsible-panel-header,
+.d2l-w2d-collection-fixed {
+    background-color: var(--darkreader-neutral-background) !important;
+}
+.d2l-loading-spinner-bg {
+    fill: var(--darkreader-bg--d2l-color-gypsum) !important;
+}
+.d2l-loading-spinner-bg-stroke {
+    stroke: var(--darkreader-border--d2l-color-mica) !important;
+}
+.d2l-loading-spinner-wrapper svg path,
+.d2l-loading-spinner-wrapper svg circle {
+    fill: var(--darkreader-neutral-background) !important;
+}
+.d2l-twopanelselector-side.d2l-twopanelselector-side-sep {
+    background: var(--darkreader-bg--d2l-color-mica) !important;
+}
+.d2l-le-TreeAccordionItem-anchor::before {
+    background: var(--darkreader-bg--d2l-color-corundum) !important;
+}
+table[class|="moz-header"] {
+    background: none;
+}
+*[style*="color: rgba(0,0,0,"]:not([style*="color: rgba(0,0,0,0)"]),
+*[style*="color: rgba(0, 0, 0,"]:not([style*="color: rgba(0, 0, 0, 0)"]),
+*[style*="color:#000"],
+*[style*="color:black"],
+*[style*="color:#282828"],
+*[style*="color:#444"],
+*[style*="color: #222222"] {
+    color: var(--darkreader-neutral-text) !important;
+}
+*[style*="background:#fff"],
+*[style*="background-color:#fff"],
+*[style*="background: #fff"] {
+    background: var(--darkreader-neutral-background) !important;
+}
+*[bgcolor="#F5F5F5"],
+*[style*="background-color: #F5F5F5"] {
+    background: var(--darkreader-background-f5f5f5, #1e2021) !important;
+}
+*[style*="background: #e6e6e6"] {
+    background: var(--darkreader-background-e6e6e6, #26292b) !important;
+}
+body[style*="background: rgb(255, 255, 255) !important"] *:not(a),
+.body[style*="background-color: rgb(254, 254, 254) !important"] *:not(a) {
+    background-color: var(--darkreader-neutral-background) !important;
+}
+div[style*="www.gstatic.com/android/"] {
+    background: none !important;
+}
+*[style*="background:#f9f9f9"] {
+    background: var(--darkreader-background-f9f9f9, #1b1e1f) !important;
+}
+body.mediawiki.skin-vector #mw-page-base {
+    background-image: none !important;
+}
+.overflow-hidden .spinning-bg,
+.overflow-hidden .solid-bg {
+    background: transparent !important;
+}
+embed[type="application/pdf"] { filter: invert(100%) contrast(90%); }</style>
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<script type="text/javascript" charset="utf-8" async="" data-requirecontext="_" data-requiremodule="core/first" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/requirejs_002.php"></script><script src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/prompt.js"></script><script type="text/javascript" charset="utf-8" async="" data-requirecontext="_" data-requiremodule="core/scroll_manager" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/requirejs.php"></script><script type="text/javascript" charset="utf-8" async="" data-requirecontext="_" data-requiremodule="jqueryprivate" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/javascript_006.php"></script><script type="text/javascript" charset="utf-8" async="" data-requirecontext="_" data-requiremodule="jquery" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/javascript_003.php"></script><script type="text/x-mathjax-config">MathJax.Hub.Config({
+    config: ["Accessible.js", "Safe.js"],
+    errorSettings: { message: ["!"] },
+    skipStartupTypeset: true,
+    messageStyle: "none"
+});
+</script></head>
+<body id="page-mod-quiz-review" class="format-weeks quiz-secure-window  path-mod path-mod-quiz gecko dir-ltr lang-en yui-skin-sam yui3-skin-sam c2-etf-unsa-ba pagelayout-secure course-118 context-161305 cmid-106607 cm-type-quiz category-36 theme theme_boost-union-footerbuttondesktop jsenabled">
+<div class="toast-wrapper mx-auto py-0 fixed-top" role="status" aria-live="polite"></div>
+
+<div id="page-wrapper">
+
+    <div>
+    <a class="sr-only sr-only-focusable" href="#maincontent">Skip to main content</a>
+</div><script src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/javascript_004.php"></script>
+<script src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/combo_002"></script><script src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/javascript_002.php"></script>
+<script>
+//<![CDATA[
+document.body.className += ' jsenabled';
+//]]>
+</script>
+
+
+
+    <nav class="navbar fixed-top navbar-light bg-white navbar-expand" aria-label="Site navigation">
+        <div class="container-fluid">
+            <div class="navbar-brand d-flex align-items-center m-0 p-0 aabtn">
+                c2@etf.unsa.ba
+            </div>
+    
+    
+        </div>
+    </nav>
+
+    <div id="page" class="container-fluid">
+
+        <header id="page-header" class="row">
+            <div class="col-12 py-3">
+                <div class="page-context-header">
+                    <div class="page-header-headings">
+                        <h1>Softverski inženjering</h1>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div id="page-content" class="row">
+            <div id="region-main-box" class="col-12">
+                <div id="region-main" class="has-blocks">
+
+                    <span class="notifications" id="user-notifications"></span>
+                        <span id="maincontent"></span>
+                        <div class="activity-header" data-for="page-activity-header"></div>
+                    <div role="main"><div class="mb-3"><table class="generaltable generalbox quizreviewsummary mb-0">
+           <caption class="sr-only">Attempt 1 summary</caption>
+    <tbody>
+        <tr>
+            <th class="cell" scope="row">Status</th>
+            <td class="cell">Finished</td>
+        </tr>
+        <tr>
+            <th class="cell" scope="row">Started</th>
+            <td class="cell">Tuesday, 30 June 2026, 5:00 PM</td>
+        </tr>
+        <tr>
+            <th class="cell" scope="row">Completed</th>
+            <td class="cell">Tuesday, 30 June 2026, 5:16 PM</td>
+        </tr>
+        <tr>
+            <th class="cell" scope="row">Duration</th>
+            <td class="cell">16 mins 16 secs</td>
+        </tr>
+        <tr>
+            <th class="cell" scope="row">Grade</th>
+            <td class="cell"><b>25.00</b> out of 25.00 (<b>100</b>%)</td>
+        </tr>
+    </tbody>
+</table></div><form action="https://c2.etf.unsa.ba/mod/quiz/review.php?attempt=236878&amp;cmid=106607" method="post" class="questionflagsaveform" autocomplete="off"><div><div id="question-296005-6" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">1</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35438"><input type="hidden" name="q296005:6_:flagged" value="0"><input type="hidden" value="qaid=1526251&amp;qubaid=296005&amp;qid=9615810&amp;slot=6&amp;checksum=1ad8de702ba7c045919fa44ff6500377&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:6_:flaggedcheckbox" name="q296005:6_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:6_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Bug
+ se javlja kada servis narudzbi pogresno interpretira odgovor payment 
+adaptera. Pojedinacni unit testovi prolaze. Koji test najvise nedostaje?
+ Procjenjuje se kao ispitni scenario: zanemari licne preference i 
+izaberi odgovor koji najdirektnije slijedi navedeni kriterij.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 1</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:6_answer" disabled="disabled" value="0" id="q296005:6_answer0" aria-labelledby="q296005:6_answer0_label"><div class="d-flex w-auto" id="q296005:6_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Vizuelni snapshot test checkout dugmeta.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:6_answer" disabled="disabled" value="1" id="q296005:6_answer1" aria-labelledby="q296005:6_answer1_label"><div class="d-flex w-auto" id="q296005:6_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Test brzine sortiranja liste proizvoda.</p></div></div> </div>
+<div class="r0"><input type="radio" name="q296005:6_answer" disabled="disabled" value="2" id="q296005:6_answer2" aria-labelledby="q296005:6_answer2_label"><div class="d-flex w-auto" id="q296005:6_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Jos jedan unit test privatne metode u servisu narudzbi.</p></div></div> </div>
+<div class="r1 correct"><input type="radio" name="q296005:6_answer" disabled="disabled" value="3" id="q296005:6_answer3" aria-labelledby="q296005:6_answer3_label" checked="checked"><div class="d-flex w-auto" id="q296005:6_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Integracijski test izmedju narudzbe i adaptera sa realnim formatom odgovora.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Integracijski test izmedju narudzbe i adaptera sa realnim formatom odgovora.</div></div></div></div></div><div id="question-296005-14" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">2</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35441"><input type="hidden" name="q296005:14_:flagged" value="0"><input type="hidden" value="qaid=1526259&amp;qubaid=296005&amp;qid=9615965&amp;slot=14&amp;checksum=47235594c6a206b51109f11357c765b3&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:14_:flaggedcheckbox" name="q296005:14_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:14_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Napadac
+ mijenja iznos transakcije u zahtjevu izmedju klijenta i servera. Koja 
+STRIDE prijetnja najbolje opisuje scenario? Procjenjuje se pri 
+refactoringu postojeceg rjesenja, bez promjene poslovnog cilja 
+funkcionalnosti.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 2</span> Answer</legend><div class="answer"><div class="r0 correct"><input type="radio" name="q296005:14_answer" disabled="disabled" value="0" id="q296005:14_answer0" aria-labelledby="q296005:14_answer0_label" checked="checked"><div class="d-flex w-auto" id="q296005:14_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Tampering.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+<div class="r1"><input type="radio" name="q296005:14_answer" disabled="disabled" value="1" id="q296005:14_answer1" aria-labelledby="q296005:14_answer1_label"><div class="d-flex w-auto" id="q296005:14_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Denial of Service.</p></div></div> </div>
+<div class="r0"><input type="radio" name="q296005:14_answer" disabled="disabled" value="2" id="q296005:14_answer2" aria-labelledby="q296005:14_answer2_label"><div class="d-flex w-auto" id="q296005:14_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Repudiation.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:14_answer" disabled="disabled" value="3" id="q296005:14_answer3" aria-labelledby="q296005:14_answer3_label"><div class="d-flex w-auto" id="q296005:14_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Spoofing.</p></div></div> </div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Tampering.</div></div></div></div></div><div id="question-296005-16" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">3</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35444"><input type="hidden" name="q296005:16_:flagged" value="0"><input type="hidden" value="qaid=1526261&amp;qubaid=296005&amp;qid=9616000&amp;slot=16&amp;checksum=c4dc55cb67f2e0725c5e8a45438c362e&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:16_:flaggedcheckbox" name="q296005:16_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:16_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Tim
+ zeli mjeriti korisnicko iskustvo checkouta. Koji SLI je najkorisniji za
+ dostupnost i performanse tog toka? Procjenjuje se kao ispitni scenario:
+ zanemari licne preference i izaberi odgovor koji najdirektnije slijedi 
+navedeni kriterij.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 3</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:16_answer" disabled="disabled" value="0" id="q296005:16_answer0" aria-labelledby="q296005:16_answer0_label"><div class="d-flex w-auto" id="q296005:16_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Broj linija koda u checkout servisu.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:16_answer" disabled="disabled" value="1" id="q296005:16_answer1" aria-labelledby="q296005:16_answer1_label"><div class="d-flex w-auto" id="q296005:16_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Naziv cloud regiona u kojem je servis deployovan.</p></div></div> </div>
+<div class="r0"><input type="radio" name="q296005:16_answer" disabled="disabled" value="2" id="q296005:16_answer2" aria-labelledby="q296005:16_answer2_label"><div class="d-flex w-auto" id="q296005:16_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Broj developera u timu.</p></div></div> </div>
+<div class="r1 correct"><input type="radio" name="q296005:16_answer" disabled="disabled" value="3" id="q296005:16_answer3" aria-labelledby="q296005:16_answer3_label" checked="checked"><div class="d-flex w-auto" id="q296005:16_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Procenat uspjesnih checkout zahtjeva i P95 latencija checkouta.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Procenat uspjesnih checkout zahtjeva i P95 latencija checkouta.</div></div></div></div></div><div id="question-296005-7" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">4</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35447"><input type="hidden" name="q296005:7_:flagged" value="0"><input type="hidden" value="qaid=1526252&amp;qubaid=296005&amp;qid=9615821&amp;slot=7&amp;checksum=8689d727f647f88133e58f5daf6fc0cf&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:7_:flaggedcheckbox" name="q296005:7_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:7_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Tim
+ jos ne zna kako bi servis za rezervacije trebao komunicirati sa payment
+ komponentom. Zele dizajnirati interfejs kroz ocekivano ponasanje 
+klijenta. Koji TDD stil bolje odgovara? Procjenjuje se tokom planiranja 
+sljedece iteracije, prije nego sto tim krene u implementaciju.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 4</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:7_answer" disabled="disabled" value="0" id="q296005:7_answer0" aria-labelledby="q296005:7_answer0_label"><div class="d-flex w-auto" id="q296005:7_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Samo end-to-end testovi, jer TDD ne pomaze kod dizajna.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:7_answer" disabled="disabled" value="1" id="q296005:7_answer1" aria-labelledby="q296005:7_answer1_label"><div class="d-flex w-auto" id="q296005:7_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Inside-Out, jer uvijek zabranjuje razmisljanje o interfejsu.</p></div></div> </div>
+<div class="r0"><input type="radio" name="q296005:7_answer" disabled="disabled" value="2" id="q296005:7_answer2" aria-labelledby="q296005:7_answer2_label"><div class="d-flex w-auto" id="q296005:7_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Bez testova dok payment komponenta ne bude gotova.</p></div></div> </div>
+<div class="r1 correct"><input type="radio" name="q296005:7_answer" disabled="disabled" value="3" id="q296005:7_answer3" aria-labelledby="q296005:7_answer3_label" checked="checked"><div class="d-flex w-auto" id="q296005:7_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Outside-In, jer mockovi mogu pomoci u oblikovanju granica saradnje.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Outside-In, jer mockovi mogu pomoci u oblikovanju granica saradnje.</div></div></div></div></div><div id="question-296005-2" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">5</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35450"><input type="hidden" name="q296005:2_:flagged" value="0"><input type="hidden" value="qaid=1526247&amp;qubaid=296005&amp;qid=9615713&amp;slot=2&amp;checksum=265e4619a5ae4546d954f1315e570c46&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:2_:flaggedcheckbox" name="q296005:2_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:2_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>API
+ treba postaviti status postojece narudzbe na CANCELLED. Klijent smije 
+ponoviti zahtjev ako dobije timeout, bez opasnosti da kreira dodatne 
+efekte. Koji dizajn je najbolji? Procjenjuje se u code review diskusiji,
+ pri cemu je cilj odluka koja najbolje cuva kvalitet i razumljivost 
+sistema.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 5</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:2_answer" disabled="disabled" value="0" id="q296005:2_answer0" aria-labelledby="q296005:2_answer0_label"><div class="d-flex w-auto" id="q296005:2_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>GET /orders/{id}/cancel jer je operacija jednostavna.</p></div></div> </div>
+<div class="r1 correct"><input type="radio" name="q296005:2_answer" disabled="disabled" value="1" id="q296005:2_answer1" aria-labelledby="q296005:2_answer1_label" checked="checked"><div class="d-flex w-auto" id="q296005:2_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>PUT /orders/{id}/status sa tijelom koje sadrzi zeljeni status.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+<div class="r0"><input type="radio" name="q296005:2_answer" disabled="disabled" value="2" id="q296005:2_answer2" aria-labelledby="q296005:2_answer2_label"><div class="d-flex w-auto" id="q296005:2_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>DELETE /orders jer se status tehnicki uklanja iz aktivnih narudzbi.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:2_answer" disabled="disabled" value="3" id="q296005:2_answer3" aria-labelledby="q296005:2_answer3_label"><div class="d-flex w-auto" id="q296005:2_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>POST /orders/{id}/cancel svaki put kada korisnik klikne dugme.</p></div></div> </div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: PUT /orders/{id}/status sa tijelom koje sadrzi zeljeni status.</div></div></div></div></div><div id="question-296005-12" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">6</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35453"><input type="hidden" name="q296005:12_:flagged" value="0"><input type="hidden" value="qaid=1526257&amp;qubaid=296005&amp;qid=9615921&amp;slot=12&amp;checksum=5780d4c78e9d97feb2805337b31672d8&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:12_:flaggedcheckbox" name="q296005:12_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:12_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>PR
+ diskusije se stalno trose na formatiranje, import redoslijed i sitne 
+stilisticke greske. Sta najbolje poboljsava review proces? Procjenjuje 
+se tokom planiranja sljedece iteracije, prije nego sto tim krene u 
+implementaciju.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 6</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:12_answer" disabled="disabled" value="0" id="q296005:12_answer0" aria-labelledby="q296005:12_answer0_label"><div class="d-flex w-auto" id="q296005:12_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Zahtijevati tri reviewera za svaki PR.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:12_answer" disabled="disabled" value="1" id="q296005:12_answer1" aria-labelledby="q296005:12_answer1_label"><div class="d-flex w-auto" id="q296005:12_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Produziti rok za review na jednu sedmicu.</p></div></div> </div>
+<div class="r0"><input type="radio" name="q296005:12_answer" disabled="disabled" value="2" id="q296005:12_answer2" aria-labelledby="q296005:12_answer2_label"><div class="d-flex w-auto" id="q296005:12_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Zabraniti komentare o citljivosti i sigurnosti.</p></div></div> </div>
+<div class="r1 correct"><input type="radio" name="q296005:12_answer" disabled="disabled" value="3" id="q296005:12_answer3" aria-labelledby="q296005:12_answer3_label" checked="checked"><div class="d-flex w-auto" id="q296005:12_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Prebaciti ponavljajuce stilisticke provjere na formattere, linters i CI staticku analizu.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Prebaciti ponavljajuce stilisticke provjere na formattere, linters i CI staticku analizu.</div></div></div></div></div><div id="question-296005-24" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">7</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35456"><input type="hidden" name="q296005:24_:flagged" value="0"><input type="hidden" value="qaid=1526269&amp;qubaid=296005&amp;qid=9616154&amp;slot=24&amp;checksum=d21230748800272b649ebff071b0b6ab&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:24_:flaggedcheckbox" name="q296005:24_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:24_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Model
+ se retrenira svake noci iako novih podataka skoro nema, a troskovi 
+racunanja rastu. Koji trigger bi mogao biti racionalniji? Procjenjuje se
+ prije produkcijskog releasea, uz pretpostavku da tim ne zeli uvoditi 
+nepotreban operativni rizik.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 7</span> Answer</legend><div class="answer"><div class="r0 correct"><input type="radio" name="q296005:24_answer" disabled="disabled" value="0" id="q296005:24_answer0" aria-labelledby="q296005:24_answer0_label" checked="checked"><div class="d-flex w-auto" id="q296005:24_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Retraining kada se akumulira dovoljno novih primjera ili kada monitoring detektuje drift/performance pad.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+<div class="r1"><input type="radio" name="q296005:24_answer" disabled="disabled" value="1" id="q296005:24_answer1" aria-labelledby="q296005:24_answer1_label"><div class="d-flex w-auto" id="q296005:24_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Retraining pri svakom HTTP zahtjevu korisnika.</p></div></div> </div>
+<div class="r0"><input type="radio" name="q296005:24_answer" disabled="disabled" value="2" id="q296005:24_answer2" aria-labelledby="q296005:24_answer2_label"><div class="d-flex w-auto" id="q296005:24_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Retraining samo kada se promijeni boja UI dugmeta.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:24_answer" disabled="disabled" value="3" id="q296005:24_answer3" aria-labelledby="q296005:24_answer3_label"><div class="d-flex w-auto" id="q296005:24_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Nikad ne retrenirati jer produkcijski model mora ostati isti.</p></div></div> </div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Retraining kada se akumulira dovoljno novih primjera ili kada monitoring detektuje drift/performance pad.</div></div></div></div></div><div id="question-296005-25" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">8</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35459"><input type="hidden" name="q296005:25_:flagged" value="0"><input type="hidden" value="qaid=1526270&amp;qubaid=296005&amp;qid=9616172&amp;slot=25&amp;checksum=ad85e553cb02bb90842af3209096aaa8&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:25_:flaggedcheckbox" name="q296005:25_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:25_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>AI
+ alat predlozi funkciju za obradu licnih podataka. Kod izgleda 
+uvjerljivo, ali nema testova ni provjere privatnosti. Sta je odgovoran 
+sljedeci korak? Procjenjuje se nakon manjeg incidenta, dok tim bira 
+promjenu koja smanjuje ponavljanje istog problema.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 8</span> Answer</legend><div class="answer"><div class="r0 correct"><input type="radio" name="q296005:25_answer" disabled="disabled" value="0" id="q296005:25_answer0" aria-labelledby="q296005:25_answer0_label" checked="checked"><div class="d-flex w-auto" id="q296005:25_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Tretirati prijedlog kao nacrt: pregledati ga, testirati i provjeriti sigurnosne/privatnosne implikacije.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+<div class="r1"><input type="radio" name="q296005:25_answer" disabled="disabled" value="1" id="q296005:25_answer1" aria-labelledby="q296005:25_answer1_label"><div class="d-flex w-auto" id="q296005:25_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Obrisati audit logove da se ne vidi ko je koristio AI.</p></div></div> </div>
+<div class="r0"><input type="radio" name="q296005:25_answer" disabled="disabled" value="2" id="q296005:25_answer2" aria-labelledby="q296005:25_answer2_label"><div class="d-flex w-auto" id="q296005:25_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Mergeovati odmah jer AI alat vjerovatno zna najbolju praksu.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:25_answer" disabled="disabled" value="3" id="q296005:25_answer3" aria-labelledby="q296005:25_answer3_label"><div class="d-flex w-auto" id="q296005:25_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Zabraniti svu upotrebu AI alata cak i za pomocne zadatke.</p></div></div> </div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Tretirati prijedlog kao nacrt: pregledati ga, testirati i provjeriti sigurnosne/privatnosne implikacije.</div></div></div></div></div><div id="question-296005-8" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">9</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35462"><input type="hidden" name="q296005:8_:flagged" value="0"><input type="hidden" value="qaid=1526253&amp;qubaid=296005&amp;qid=9615835&amp;slot=8&amp;checksum=0927434c197fc2d3dcd7343f0fff863b&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:8_:flaggedcheckbox" name="q296005:8_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:8_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Test
+ pada, ali niko ne moze iz naziva helpera i generickih factory metoda 
+vidjeti koji scenario je testiran. Ako je cilj da test jasno opisuje 
+ponasanje koje provjerava, sta je najvjerovatnije zanemareno? 
+Procjenjuje se pri refactoringu postojeceg rjesenja, bez promjene 
+poslovnog cilja funkcionalnosti.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 9</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:8_answer" disabled="disabled" value="0" id="q296005:8_answer0" aria-labelledby="q296005:8_answer0_label"><div class="d-flex w-auto" id="q296005:8_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>GraphQL, jer test nema selektivna polja.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:8_answer" disabled="disabled" value="1" id="q296005:8_answer1" aria-labelledby="q296005:8_answer1_label"><div class="d-flex w-auto" id="q296005:8_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Fail secure, jer test mora sakriti detalje od citaca.</p></div></div> </div>
+<div class="r0 correct"><input type="radio" name="q296005:8_answer" disabled="disabled" value="2" id="q296005:8_answer2" aria-labelledby="q296005:8_answer2_label" checked="checked"><div class="d-flex w-auto" id="q296005:8_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>DAMP u testovima, jer citljivost scenarija ima prednost nad uklanjanjem svake duplikacije.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+<div class="r1"><input type="radio" name="q296005:8_answer" disabled="disabled" value="3" id="q296005:8_answer3" aria-labelledby="q296005:8_answer3_label"><div class="d-flex w-auto" id="q296005:8_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>DRY u produkcijskom kodu, jer svaki test mora imati nula ponavljanja.</p></div></div> </div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: DAMP u testovima, jer citljivost scenarija ima prednost nad uklanjanjem svake duplikacije.</div></div></div></div></div><div id="question-296005-13" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">10</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35465"><input type="hidden" name="q296005:13_:flagged" value="0"><input type="hidden" value="qaid=1526258&amp;qubaid=296005&amp;qid=9615944&amp;slot=13&amp;checksum=8d74c437b54dc7a9930c4c5b16ab5816&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:13_:flaggedcheckbox" name="q296005:13_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:13_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Sistem
+ cesto mijesa `UserId` i `OrderId` jer su oba stringovi. Koja promjena 
+najbolje koristi tipski sistem za smanjenje gresaka? Procjenjuje se 
+prije produkcijskog releasea, uz pretpostavku da tim ne zeli uvoditi 
+nepotreban operativni rizik.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 10</span> Answer</legend><div class="answer"><div class="r0 correct"><input type="radio" name="q296005:13_answer" disabled="disabled" value="0" id="q296005:13_answer0" aria-labelledby="q296005:13_answer0_label" checked="checked"><div class="d-flex w-auto" id="q296005:13_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Uvesti odvojene value object tipove za UserId i OrderId.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+<div class="r1"><input type="radio" name="q296005:13_answer" disabled="disabled" value="1" id="q296005:13_answer1" aria-labelledby="q296005:13_answer1_label"><div class="d-flex w-auto" id="q296005:13_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Preimenovati varijable, ali ostaviti sve kao string.</p></div></div> </div>
+<div class="r0"><input type="radio" name="q296005:13_answer" disabled="disabled" value="2" id="q296005:13_answer2" aria-labelledby="q296005:13_answer2_label"><div class="d-flex w-auto" id="q296005:13_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Testirati samo happy path jer compiler vec vidi stringove.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:13_answer" disabled="disabled" value="3" id="q296005:13_answer3" aria-labelledby="q296005:13_answer3_label"><div class="d-flex w-auto" id="q296005:13_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Dodati komentar da se ID-jevi ne smiju mijesati.</p></div></div> </div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Uvesti odvojene value object tipove za UserId i OrderId.</div></div></div></div></div><div id="question-296005-10" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">11</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35468"><input type="hidden" name="q296005:10_:flagged" value="0"><input type="hidden" value="qaid=1526255&amp;qubaid=296005&amp;qid=9615889&amp;slot=10&amp;checksum=98e278c9f87128151b8e07c43eed7e17&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:10_:flaggedcheckbox" name="q296005:10_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:10_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Alat
+ je generisao 100 mutanata, 70 je ubijeno, 10 je ekvivalentno. Koji 
+mutation score treba prijaviti? Procjenjuje se u situaciji ogranicenog 
+vremena, pa treba izabrati najmanju promjenu koja direktno rjesava 
+opisani problem.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 11</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:10_answer" disabled="disabled" value="0" id="q296005:10_answer0" aria-labelledby="q296005:10_answer0_label"><div class="d-flex w-auto" id="q296005:10_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>10 / 70 = 14.3%.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:10_answer" disabled="disabled" value="1" id="q296005:10_answer1" aria-labelledby="q296005:10_answer1_label"><div class="d-flex w-auto" id="q296005:10_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>90 / 100 = 90%.</p></div></div> </div>
+<div class="r0 correct"><input type="radio" name="q296005:10_answer" disabled="disabled" value="2" id="q296005:10_answer2" aria-labelledby="q296005:10_answer2_label" checked="checked"><div class="d-flex w-auto" id="q296005:10_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>70 / (100 - 10) = 77.8%.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+<div class="r1"><input type="radio" name="q296005:10_answer" disabled="disabled" value="3" id="q296005:10_answer3" aria-labelledby="q296005:10_answer3_label"><div class="d-flex w-auto" id="q296005:10_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>70 / 100 = 70%.</p></div></div> </div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: 70 / (100 - 10) = 77.8%.</div></div></div></div></div><div id="question-296005-22" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">12</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35471"><input type="hidden" name="q296005:22_:flagged" value="0"><input type="hidden" value="qaid=1526267&amp;qubaid=296005&amp;qid=9616112&amp;slot=22&amp;checksum=fe72bd15e550a54779660469dfa58617&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:22_:flaggedcheckbox" name="q296005:22_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:22_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Nakon
+ incidenta menadzer trazi ime osobe koja je napravila gresku i zeli 
+disciplinsku mjeru. Sta je bolji blameless post-mortem pristup? 
+Procjenjuje se nakon manjeg incidenta, dok tim bira promjenu koja 
+smanjuje ponavljanje istog problema.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 12</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:22_answer" disabled="disabled" value="0" id="q296005:22_answer0" aria-labelledby="q296005:22_answer0_label"><div class="d-flex w-auto" id="q296005:22_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Sakriti incident da tim ne izgubi reputaciju.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:22_answer" disabled="disabled" value="1" id="q296005:22_answer1" aria-labelledby="q296005:22_answer1_label"><div class="d-flex w-auto" id="q296005:22_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Ukloniti monitoring jer je pokazao problem.</p></div></div> </div>
+<div class="r0 correct"><input type="radio" name="q296005:22_answer" disabled="disabled" value="2" id="q296005:22_answer2" aria-labelledby="q296005:22_answer2_label" checked="checked"><div class="d-flex w-auto" id="q296005:22_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Analizirati sistemske uzroke, vremensku liniju i konkretne action iteme sa vlasnicima.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+<div class="r1"><input type="radio" name="q296005:22_answer" disabled="disabled" value="3" id="q296005:22_answer3" aria-labelledby="q296005:22_answer3_label"><div class="d-flex w-auto" id="q296005:22_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Zatvoriti analizu cim se nadje osoba koja je kliknula deploy.</p></div></div> </div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Analizirati sistemske uzroke, vremensku liniju i konkretne action iteme sa vlasnicima.</div></div></div></div></div><div id="question-296005-5" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">13</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35474"><input type="hidden" name="q296005:5_:flagged" value="0"><input type="hidden" value="qaid=1526250&amp;qubaid=296005&amp;qid=9615771&amp;slot=5&amp;checksum=356806821e338bdd63d2ae77e7e2c129&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:5_:flaggedcheckbox" name="q296005:5_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:5_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Tim
+ vjeruje da ce caching na API sloju smanjiti P95 latenciju za 30%. Koji 
+postupak najbolje predstavlja empirijski pristup? Procjenjuje se tokom 
+planiranja sljedece iteracije, prije nego sto tim krene u 
+implementaciju.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 13</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:5_answer" disabled="disabled" value="0" id="q296005:5_answer0" aria-labelledby="q296005:5_answer0_label"><div class="d-flex w-auto" id="q296005:5_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Uvesti caching trajno jer caching gotovo uvijek ubrzava sistem.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:5_answer" disabled="disabled" value="1" id="q296005:5_answer1" aria-labelledby="q296005:5_answer1_label"><div class="d-flex w-auto" id="q296005:5_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Odluku prepustiti najiskusnijem developeru bez mjerenja.</p></div></div> </div>
+<div class="r0"><input type="radio" name="q296005:5_answer" disabled="disabled" value="2" id="q296005:5_answer2" aria-labelledby="q296005:5_answer2_label"><div class="d-flex w-auto" id="q296005:5_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Mjeriti samo prosjecnu latenciju nakon implementacije bez pocetnog stanja.</p></div></div> </div>
+<div class="r1 correct"><input type="radio" name="q296005:5_answer" disabled="disabled" value="3" id="q296005:5_answer3" aria-labelledby="q296005:5_answer3_label" checked="checked"><div class="d-flex w-auto" id="q296005:5_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Definisati mjeru, implementirati eksperiment, uporediti sa baznom vrijednoscu i zatim odluciti.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Definisati mjeru, implementirati eksperiment, uporediti sa baznom vrijednoscu i zatim odluciti.</div></div></div></div></div><div id="question-296005-18" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">14</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35477"><input type="hidden" name="q296005:18_:flagged" value="0"><input type="hidden" value="qaid=1526263&amp;qubaid=296005&amp;qid=9616031&amp;slot=18&amp;checksum=d0d42f2dcffcd0642cf7095e778b8293&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:18_:flaggedcheckbox" name="q296005:18_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:18_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Tim
+ zeli trunk-based development, ali build traje 90 minuta i testovi su 
+nepouzdani. Sta prvo treba popraviti? Procjenjuje se tokom planiranja 
+sljedece iteracije, prije nego sto tim krene u implementaciju.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 14</span> Answer</legend><div class="answer"><div class="r0 correct"><input type="radio" name="q296005:18_answer" disabled="disabled" value="0" id="q296005:18_answer0" aria-labelledby="q296005:18_answer0_label" checked="checked"><div class="d-flex w-auto" id="q296005:18_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Ubrzati i stabilizovati CI, jer trunk-based trazi brzu integracijsku povratnu informaciju.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+<div class="r1"><input type="radio" name="q296005:18_answer" disabled="disabled" value="1" id="q296005:18_answer1" aria-labelledby="q296005:18_answer1_label"><div class="d-flex w-auto" id="q296005:18_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Iskljuciti testove na trunku da merge bude brzi.</p></div></div> </div>
+<div class="r0"><input type="radio" name="q296005:18_answer" disabled="disabled" value="2" id="q296005:18_answer2" aria-labelledby="q296005:18_answer2_label"><div class="d-flex w-auto" id="q296005:18_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Dodati vise dugotrajnih grana da se promjene rjedje spajaju.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:18_answer" disabled="disabled" value="3" id="q296005:18_answer3" aria-labelledby="q296005:18_answer3_label"><div class="d-flex w-auto" id="q296005:18_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Preci na GitFlow samo zato sto ima vise grana.</p></div></div> </div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Ubrzati i stabilizovati CI, jer trunk-based trazi brzu integracijsku povratnu informaciju.</div></div></div></div></div><div id="question-296005-1" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">15</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35480"><input type="hidden" name="q296005:1_:flagged" value="0"><input type="hidden" value="qaid=1526246&amp;qubaid=296005&amp;qid=9615692&amp;slot=1&amp;checksum=1f5ec60d4d77bfcbafb935d1c21b10a0&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:1_:flaggedcheckbox" name="q296005:1_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:1_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Tim
+ ima modularni monolit za online prodaju. Modul za naplatu se mijenja 
+mnogo cesce od ostatka sistema, ima jasno odvojene podatke i posebne 
+zahtjeve skaliranja. Koji je najrazumniji sljedeci korak? Procjenjuje se
+ nakon manjeg incidenta, dok tim bira promjenu koja smanjuje ponavljanje
+ istog problema.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 15</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:1_answer" disabled="disabled" value="0" id="q296005:1_answer0" aria-labelledby="q296005:1_answer0_label"><div class="d-flex w-auto" id="q296005:1_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Odmah razbiti sve module u mikroservise da bi arhitektura bila konzistentna.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:1_answer" disabled="disabled" value="1" id="q296005:1_answer1" aria-labelledby="q296005:1_answer1_label"><div class="d-flex w-auto" id="q296005:1_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Zadrzati jedinstvenu bazu i samo dodati vise kontrolera u monolitu.</p></div></div> </div>
+<div class="r0 correct"><input type="radio" name="q296005:1_answer" disabled="disabled" value="2" id="q296005:1_answer2" aria-labelledby="q296005:1_answer2_label" checked="checked"><div class="d-flex w-auto" id="q296005:1_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Izdvojiti naplatu kao mikroservis jer su granice i operativna potreba dovoljno jasne.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+<div class="r1"><input type="radio" name="q296005:1_answer" disabled="disabled" value="3" id="q296005:1_answer3" aria-labelledby="q296005:1_answer3_label"><div class="d-flex w-auto" id="q296005:1_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Prebaciti cijeli sistem na GraphQL jer to automatski rjesava granice servisa.</p></div></div> </div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Izdvojiti naplatu kao mikroservis jer su granice i operativna potreba dovoljno jasne.</div></div></div></div></div><div id="question-296005-17" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">16</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35483"><input type="hidden" name="q296005:17_:flagged" value="0"><input type="hidden" value="qaid=1526262&amp;qubaid=296005&amp;qid=9616013&amp;slot=17&amp;checksum=b8404299cf7686ccc75097e842ef8658&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:17_:flaggedcheckbox" name="q296005:17_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:17_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Developeri
+ predaju artefakt operacijama bez konteksta, operacije ga deployuju 
+rucno, a incidenti zavrsavaju medjusobnim optuzivanjem. Koji problem je 
+najjasnije prisutan? Procjenjuje se u code review diskusiji, pri cemu je
+ cilj odluka koja najbolje cuva kvalitet i razumljivost sistema.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 16</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:17_answer" disabled="disabled" value="0" id="q296005:17_answer0" aria-labelledby="q296005:17_answer0_label"><div class="d-flex w-auto" id="q296005:17_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Property-based shrinking.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:17_answer" disabled="disabled" value="1" id="q296005:17_answer1" aria-labelledby="q296005:17_answer1_label"><div class="d-flex w-auto" id="q296005:17_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Model drift.</p></div></div> </div>
+<div class="r0"><input type="radio" name="q296005:17_answer" disabled="disabled" value="2" id="q296005:17_answer2" aria-labelledby="q296005:17_answer2_label"><div class="d-flex w-auto" id="q296005:17_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Richardson nivo 3.</p></div></div> </div>
+<div class="r1 correct"><input type="radio" name="q296005:17_answer" disabled="disabled" value="3" id="q296005:17_answer3" aria-labelledby="q296005:17_answer3_label" checked="checked"><div class="d-flex w-auto" id="q296005:17_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Wall of Confusion izmedju razvoja i operacija.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Wall of Confusion izmedju razvoja i operacija.</div></div></div></div></div><div id="question-296005-23" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">17</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35486"><input type="hidden" name="q296005:23_:flagged" value="0"><input type="hidden" value="qaid=1526268&amp;qubaid=296005&amp;qid=9616141&amp;slot=23&amp;checksum=0b73e9dd6816dd1a0f0d2e6e58b0e921&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:23_:flaggedcheckbox" name="q296005:23_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:23_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Tim
+ moze reproducirati kod modela, ali ne moze naci tacan dataset ni 
+hiperparametre za model koji je u produkciji. Sta nedostaje? Procjenjuje
+ se tokom planiranja sljedece iteracije, prije nego sto tim krene u 
+implementaciju.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 17</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:23_answer" disabled="disabled" value="0" id="q296005:23_answer0" aria-labelledby="q296005:23_answer0_label"><div class="d-flex w-auto" id="q296005:23_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Samo vise unit testova nad REST kontrolerom.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:23_answer" disabled="disabled" value="1" id="q296005:23_answer1" aria-labelledby="q296005:23_answer1_label"><div class="d-flex w-auto" id="q296005:23_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Prelazak sa Git-a na ZIP arhive.</p></div></div> </div>
+<div class="r0 correct"><input type="radio" name="q296005:23_answer" disabled="disabled" value="2" id="q296005:23_answer2" aria-labelledby="q296005:23_answer2_label" checked="checked"><div class="d-flex w-auto" id="q296005:23_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Verzioniranje podataka, modela i eksperimenata pored verzioniranja koda.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+<div class="r1"><input type="radio" name="q296005:23_answer" disabled="disabled" value="3" id="q296005:23_answer3" aria-labelledby="q296005:23_answer3_label"><div class="d-flex w-auto" id="q296005:23_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Uklanjanje random seeda da eksperimenti budu prirodniji.</p></div></div> </div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Verzioniranje podataka, modela i eksperimenata pored verzioniranja koda.</div></div></div></div></div><div id="question-296005-4" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">18</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35489"><input type="hidden" name="q296005:4_:flagged" value="0"><input type="hidden" value="qaid=1526249&amp;qubaid=296005&amp;qid=9615769&amp;slot=4&amp;checksum=9c08cfd6d44df7fd444717cd8f358434&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:4_:flaggedcheckbox" name="q296005:4_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:4_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Servis
+ za preporuke povremeno kasni. Checkout tok ne smije pasti samo zato sto
+ preporuke nisu dostupne. Ako se vodimo principima timeouta, 
+degradiranog rada i izolacije parcijalnih kvarova, koja odluka je 
+najprikladnija? Procjenjuje se u situaciji ogranicenog vremena, pa treba
+ izabrati najmanju promjenu koja direktno rjesava opisani problem.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 18</span> Answer</legend><div class="answer"><div class="r0 correct"><input type="radio" name="q296005:4_answer" disabled="disabled" value="0" id="q296005:4_answer0" aria-labelledby="q296005:4_answer0_label" checked="checked"><div class="d-flex w-auto" id="q296005:4_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Uvesti timeout i degradirani odgovor bez preporuka.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+<div class="r1"><input type="radio" name="q296005:4_answer" disabled="disabled" value="1" id="q296005:4_answer1" aria-labelledby="q296005:4_answer1_label"><div class="d-flex w-auto" id="q296005:4_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Cekati preporuke bez vremenskog ogranicenja jer je to najkonzistentnije.</p></div></div> </div>
+<div class="r0"><input type="radio" name="q296005:4_answer" disabled="disabled" value="2" id="q296005:4_answer2" aria-labelledby="q296005:4_answer2_label"><div class="d-flex w-auto" id="q296005:4_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Ponoviti zahtjev beskonačno dok preporuke ne odgovore.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:4_answer" disabled="disabled" value="3" id="q296005:4_answer3" aria-labelledby="q296005:4_answer3_label"><div class="d-flex w-auto" id="q296005:4_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Dati servisu za preporuke direktan pristup checkout transakciji.</p></div></div> </div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Uvesti timeout i degradirani odgovor bez preporuka.</div></div></div></div></div><div id="question-296005-20" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">19</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35492"><input type="hidden" name="q296005:20_:flagged" value="0"><input type="hidden" value="qaid=1526265&amp;qubaid=296005&amp;qid=9616085&amp;slot=20&amp;checksum=6aa63d736c02fb4ad7deee5e6a64b7a0&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:20_:flaggedcheckbox" name="q296005:20_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:20_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Organizacija
+ zeli arhitekturu sa jasno odvojenim domenima, ali timovi su 
+organizovani po tehnickim slojevima UI/API/DB. Sta sugerise Inverse 
+Conway Maneuver? Procjenjuje se pri refactoringu postojeceg rjesenja, 
+bez promjene poslovnog cilja funkcionalnosti.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 19</span> Answer</legend><div class="answer"><div class="r0 correct"><input type="radio" name="q296005:20_answer" disabled="disabled" value="0" id="q296005:20_answer0" aria-labelledby="q296005:20_answer0_label" checked="checked"><div class="d-flex w-auto" id="q296005:20_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Namjerno organizovati timove oko zeljenih domena i granica arhitekture.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+<div class="r1"><input type="radio" name="q296005:20_answer" disabled="disabled" value="1" id="q296005:20_answer1" aria-labelledby="q296005:20_answer1_label"><div class="d-flex w-auto" id="q296005:20_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Dodati vise menadzerskih slojeva prije bilo kakve arhitektonske promjene.</p></div></div> </div>
+<div class="r0"><input type="radio" name="q296005:20_answer" disabled="disabled" value="2" id="q296005:20_answer2" aria-labelledby="q296005:20_answer2_label"><div class="d-flex w-auto" id="q296005:20_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Prihvatiti da trenutna organizacija uvijek mora diktirati arhitekturu.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:20_answer" disabled="disabled" value="3" id="q296005:20_answer3" aria-labelledby="q296005:20_answer3_label"><div class="d-flex w-auto" id="q296005:20_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Ukinuti komunikaciju izmedju timova da granice budu cvrste.</p></div></div> </div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Namjerno organizovati timove oko zeljenih domena i granica arhitekture.</div></div></div></div></div><div id="question-296005-19" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">20</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35495"><input type="hidden" name="q296005:19_:flagged" value="0"><input type="hidden" value="qaid=1526264&amp;qubaid=296005&amp;qid=9616070&amp;slot=19&amp;checksum=3ff36c70ef2af3b648fbfc8cf1088d52&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:19_:flaggedcheckbox" name="q296005:19_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:19_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Tim
+ deployuje cesto, ali svaka druga promjena izazove incident i rollback. 
+Koja DORA metrika najdirektnije ukazuje na taj problem? Procjenjuje se 
+kao ispitni scenario: zanemari licne preference i izaberi odgovor koji 
+najdirektnije slijedi navedeni kriterij.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 20</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:19_answer" disabled="disabled" value="0" id="q296005:19_answer0" aria-labelledby="q296005:19_answer0_label"><div class="d-flex w-auto" id="q296005:19_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Broj story pointa po sprintu.</p></div></div> </div>
+<div class="r1 correct"><input type="radio" name="q296005:19_answer" disabled="disabled" value="1" id="q296005:19_answer1" aria-labelledby="q296005:19_answer1_label" checked="checked"><div class="d-flex w-auto" id="q296005:19_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Change Failure Rate.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+<div class="r0"><input type="radio" name="q296005:19_answer" disabled="disabled" value="2" id="q296005:19_answer2" aria-labelledby="q296005:19_answer2_label"><div class="d-flex w-auto" id="q296005:19_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Bus factor.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:19_answer" disabled="disabled" value="3" id="q296005:19_answer3" aria-labelledby="q296005:19_answer3_label"><div class="d-flex w-auto" id="q296005:19_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Deployment Frequency.</p></div></div> </div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Change Failure Rate.</div></div></div></div></div><div id="question-296005-11" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">21</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35498"><input type="hidden" name="q296005:11_:flagged" value="0"><input type="hidden" value="qaid=1526256&amp;qubaid=296005&amp;qid=9615907&amp;slot=11&amp;checksum=8f90454e4db88fb5fcb6aaa308183e17&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:11_:flaggedcheckbox" name="q296005:11_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:11_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Svi
+ contract testovi prolaze, ali korisnicki tok pada jer tri servisa 
+zajedno pogresno orkestriraju status narudzbe. Sta to pokazuje? 
+Procjenjuje se u arhitektonskoj odluci koju treba dokumentovati tako da 
+bude razumljiva i nakon nekoliko mjeseci.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 21</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:11_answer" disabled="disabled" value="0" id="q296005:11_answer0" aria-labelledby="q296005:11_answer0_label"><div class="d-flex w-auto" id="q296005:11_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Problem mora biti u compileru jer ugovori prolaze.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:11_answer" disabled="disabled" value="1" id="q296005:11_answer1" aria-labelledby="q296005:11_answer1_label"><div class="d-flex w-auto" id="q296005:11_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Contract testovi su beskorisni i treba ih ukloniti.</p></div></div> </div>
+<div class="r0"><input type="radio" name="q296005:11_answer" disabled="disabled" value="2" id="q296005:11_answer2" aria-labelledby="q296005:11_answer2_label"><div class="d-flex w-auto" id="q296005:11_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Svi mikroservisi moraju dijeliti jednu bazu.</p></div></div> </div>
+<div class="r1 correct"><input type="radio" name="q296005:11_answer" disabled="disabled" value="3" id="q296005:11_answer3" aria-labelledby="q296005:11_answer3_label" checked="checked"><div class="d-flex w-auto" id="q296005:11_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Contract testovi provjeravaju API ugovore, ali ne zamjenjuju sve end-to-end ili sistemske provjere toka.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Contract testovi provjeravaju API ugovore, ali ne zamjenjuju sve end-to-end ili sistemske provjere toka.</div></div></div></div></div><div id="question-296005-21" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">22</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35501"><input type="hidden" name="q296005:21_:flagged" value="0"><input type="hidden" value="qaid=1526266&amp;qubaid=296005&amp;qid=9616091&amp;slot=21&amp;checksum=b3ae1003ca3c91b9a4104c5015d79b72&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:21_:flaggedcheckbox" name="q296005:21_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:21_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Junior
+ pita zasto se koristi slozen deployment proces. Senior odgovara: 'To bi
+ vec trebao znati.' Ako tim zeli okruzenje u kojem je sigurno 
+postavljati pitanja i uciti iz nejasnoca, sta je najvise naruseno? 
+Procjenjuje se tokom planiranja sljedece iteracije, prije nego sto tim 
+krene u implementaciju.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 22</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:21_answer" disabled="disabled" value="0" id="q296005:21_answer0" aria-labelledby="q296005:21_answer0_label"><div class="d-flex w-auto" id="q296005:21_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Idempotentnost HTTP metode.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:21_answer" disabled="disabled" value="1" id="q296005:21_answer1" aria-labelledby="q296005:21_answer1_label"><div class="d-flex w-auto" id="q296005:21_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Feature store konzistentnost.</p></div></div> </div>
+<div class="r0"><input type="radio" name="q296005:21_answer" disabled="disabled" value="2" id="q296005:21_answer2" aria-labelledby="q296005:21_answer2_label"><div class="d-flex w-auto" id="q296005:21_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Mutation score.</p></div></div> </div>
+<div class="r1 correct"><input type="radio" name="q296005:21_answer" disabled="disabled" value="3" id="q296005:21_answer3" aria-labelledby="q296005:21_answer3_label" checked="checked"><div class="d-flex w-auto" id="q296005:21_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Psiholoska sigurnost i postovanje u timu.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Psiholoska sigurnost i postovanje u timu.</div></div></div></div></div><div id="question-296005-9" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">23</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35504"><input type="hidden" name="q296005:9_:flagged" value="0"><input type="hidden" value="qaid=1526254&amp;qubaid=296005&amp;qid=9615864&amp;slot=9&amp;checksum=f4332227b1eb1bec5fa8aa3ad8482198&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:9_:flaggedcheckbox" name="q296005:9_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:9_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Property-
+based test nadje pad za listu od 200 elemenata. Alat zatim pronalazi 
+manju listu od 3 elementa koja i dalje rusi test. Sta je glavna 
+vrijednost tog koraka? Procjenjuje se prije produkcijskog releasea, uz 
+pretpostavku da tim ne zeli uvoditi nepotreban operativni rizik.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 23</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:9_answer" disabled="disabled" value="0" id="q296005:9_answer0" aria-labelledby="q296005:9_answer0_label"><div class="d-flex w-auto" id="q296005:9_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Mutanti se automatski uklanjaju iz produkcijskog koda.</p></div></div> </div>
+<div class="r1 correct"><input type="radio" name="q296005:9_answer" disabled="disabled" value="1" id="q296005:9_answer1" aria-labelledby="q296005:9_answer1_label" checked="checked"><div class="d-flex w-auto" id="q296005:9_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Dobija se minimalniji primjer koji je lakse razumjeti i debugovati.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+<div class="r0"><input type="radio" name="q296005:9_answer" disabled="disabled" value="2" id="q296005:9_answer2" aria-labelledby="q296005:9_answer2_label"><div class="d-flex w-auto" id="q296005:9_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Generator prestaje koristiti nasumicne podatke zauvijek.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:9_answer" disabled="disabled" value="3" id="q296005:9_answer3" aria-labelledby="q296005:9_answer3_label"><div class="d-flex w-auto" id="q296005:9_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Test se pretvara u end-to-end test.</p></div></div> </div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Dobija se minimalniji primjer koji je lakse razumjeti i debugovati.</div></div></div></div></div><div id="question-296005-15" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">24</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35507"><input type="hidden" name="q296005:15_:flagged" value="0"><input type="hidden" value="qaid=1526260&amp;qubaid=296005&amp;qid=9615988&amp;slot=15&amp;checksum=b7fd5d3f52ca176c146b2cd5a850793f&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:15_:flaggedcheckbox" name="q296005:15_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:15_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Pozivi
+ prema sporom modulu za preporuke zauzmu sve konekcije, pa checkout ne 
+moze zavrsiti narudzbe. Koja promjena najbolje izoluje kvar? Procjenjuje
+ se u timu koji zeli brzu povratnu informaciju, ali ne zeli zrtvovati 
+pouzdanost sistema.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 24</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:15_answer" disabled="disabled" value="0" id="q296005:15_answer0" aria-labelledby="q296005:15_answer0_label"><div class="d-flex w-auto" id="q296005:15_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Dati preporukama veci prioritet od checkouta.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:15_answer" disabled="disabled" value="1" id="q296005:15_answer1" aria-labelledby="q296005:15_answer1_label"><div class="d-flex w-auto" id="q296005:15_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>Spojiti sve poolove da sistem ima manje konfiguracije.</p></div></div> </div>
+<div class="r0 correct"><input type="radio" name="q296005:15_answer" disabled="disabled" value="2" id="q296005:15_answer2" aria-labelledby="q296005:15_answer2_label" checked="checked"><div class="d-flex w-auto" id="q296005:15_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>Odvojiti resurse/poolove za preporuke i checkout koristeci bulkhead pristup.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+<div class="r1"><input type="radio" name="q296005:15_answer" disabled="disabled" value="3" id="q296005:15_answer3" aria-labelledby="q296005:15_answer3_label"><div class="d-flex w-auto" id="q296005:15_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Cekati da autoscaling rijesi svaki oblik zasicenja.</p></div></div> </div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: Odvojiti resurse/poolove za preporuke i checkout koristeci bulkhead pristup.</div></div></div></div></div><div id="question-296005-3" class="que multichoice deferredfeedback correct"><div class="info"><h3 class="no">Question <span class="qno">25</span></h3><div class="state">Correct</div><div class="grade">Mark 1.00 out of 1.00</div><div class="questionflag editable" id="yui_3_18_1_1_1782834663416_35510"><input type="hidden" name="q296005:3_:flagged" value="0"><input type="hidden" value="qaid=1526248&amp;qubaid=296005&amp;qid=9615741&amp;slot=3&amp;checksum=2a0fb26ef0af72e3c31d9a43ac7a4443&amp;sesskey=ibjLLlZGXb&amp;newstate=" class="questionflagpostdata">
+<input type="hidden" class="questionflagvalue" id="q296005:3_:flaggedcheckbox" name="q296005:3_:flagged" value="0"><a tabindex="0" class="aabtn" role="button" aria-pressed="false" aria-label="Flagged" title="Flag this question for future reference"><img class="questionflagimage" src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/unflagged.svg" alt="">Flag question</a></div></div><div class="content"><div class="formulation clearfix"><h4 class="accesshide">Question text</h4><input type="hidden" name="q296005:3_:sequencecheck" value="3"><div class="qtext"><div class="clearfix"><p>Dva
+ interna servisa u data centru razmjenjuju veliki broj malih poruka i 
+tim kontrolise oba kraja komunikacije. Prioritet su performanse i strogo
+ tipiziran ugovor. Koji stil je najlogičniji? Procjenjuje se tokom 
+planiranja sljedece iteracije, prije nego sto tim krene u 
+implementaciju.</p></div></div><fieldset class="ablock no-overflow visual-scroll-x"><legend class="prompt h6 font-weight-normal sr-only"><span class="sr-only">Question 25</span> Answer</legend><div class="answer"><div class="r0"><input type="radio" name="q296005:3_answer" disabled="disabled" value="0" id="q296005:3_answer0" aria-labelledby="q296005:3_answer0_label"><div class="d-flex w-auto" id="q296005:3_answer0_label" data-region="answer-label"><span class="answernumber">a. </span><div class="flex-fill ms-1"><p>Javni REST API sa HTML odgovorima.</p></div></div> </div>
+<div class="r1 correct"><input type="radio" name="q296005:3_answer" disabled="disabled" value="1" id="q296005:3_answer1" aria-labelledby="q296005:3_answer1_label" checked="checked"><div class="d-flex w-auto" id="q296005:3_answer1_label" data-region="answer-label"><span class="answernumber">b. </span><div class="flex-fill ms-1"><p>gRPC sa Protocol Buffers ugovorom.</p></div></div> <span class="ms-1"><i class="icon fa-regular fa-circle-check text-success fa-fw " title="Correct" role="img" aria-label="Correct"></i></span></div>
+<div class="r0"><input type="radio" name="q296005:3_answer" disabled="disabled" value="2" id="q296005:3_answer2" aria-labelledby="q296005:3_answer2_label"><div class="d-flex w-auto" id="q296005:3_answer2_label" data-region="answer-label"><span class="answernumber">c. </span><div class="flex-fill ms-1"><p>GraphQL zbog nativne browser podrske.</p></div></div> </div>
+<div class="r1"><input type="radio" name="q296005:3_answer" disabled="disabled" value="3" id="q296005:3_answer3" aria-labelledby="q296005:3_answer3_label"><div class="d-flex w-auto" id="q296005:3_answer3_label" data-region="answer-label"><span class="answernumber">d. </span><div class="flex-fill ms-1"><p>Slanje email poruka izmedju servisa.</p></div></div> </div>
+</div></fieldset></div><div class="outcome clearfix"><h4 class="accesshide">Feedback</h4><div class="feedback"><div class="rightanswer">The correct answer is: gRPC sa Protocol Buffers ugovorom.</div></div></div></div></div><input type="hidden" name="sesskey" value="ibjLLlZGXb"><div class="submitbtns"></div></div></form><div class="submitbtns"><input type="button" value="Finish review" id="secureclosebutton" class="mod_quiz-next-nav btn btn-primary"></div></div>
+                    
+
+                </div>
+                <div data-region="blocks-column">
+                    <aside id="block-region-side-pre" class="block-region" data-blockregion="side-pre" data-droptarget="1" aria-labelledby="side-pre-block-region-heading"><h2 class="sr-only" id="side-pre-block-region-heading">Blocks</h2><a href="#sb-1" class="sr-only sr-only-focusable">Skip Quiz navigation</a>
+
+<section id="mod_quiz_navblock" class=" block block_fake  card mb-3" role="navigation" data-block="_fake" data-instance-id="fakeid-6a43e5e600dc4">
+
+    <div class="card-body p-3">
+
+
+
+        <div class="card-text content mt-3">
+            <div class="qn_buttons clearfix allquestionsononepage"><a class="qnbutton correct free btn thispage" id="quiznavbutton6" title="Question 1 - Correct" data-quiz-page="0" href="#question-296005-6"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>1<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton14" title="Question 2 - Correct" data-quiz-page="1" href="#question-296005-14"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>2<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton16" title="Question 3 - Correct" data-quiz-page="2" href="#question-296005-16"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>3<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton7" title="Question 4 - Correct" data-quiz-page="3" href="#question-296005-7"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>4<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton2" title="Question 5 - Correct" data-quiz-page="4" href="#question-296005-2"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>5<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton12" title="Question 6 - Correct" data-quiz-page="5" href="#question-296005-12"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>6<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton24" title="Question 7 - Correct" data-quiz-page="6" href="#question-296005-24"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>7<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton25" title="Question 8 - Correct" data-quiz-page="7" href="#question-296005-25"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>8<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton8" title="Question 9 - Correct" data-quiz-page="8" href="#question-296005-8"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>9<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton13" title="Question 10 - Correct" data-quiz-page="9" href="#question-296005-13"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>10<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton10" title="Question 11 - Correct" data-quiz-page="10" href="#question-296005-10"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>11<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton22" title="Question 12 - Correct" data-quiz-page="11" href="#question-296005-22"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>12<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton5" title="Question 13 - Correct" data-quiz-page="12" href="#question-296005-5"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>13<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton18" title="Question 14 - Correct" data-quiz-page="13" href="#question-296005-18"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>14<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton1" title="Question 15 - Correct" data-quiz-page="14" href="#question-296005-1"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>15<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton17" title="Question 16 - Correct" data-quiz-page="15" href="#question-296005-17"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>16<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton23" title="Question 17 - Correct" data-quiz-page="16" href="#question-296005-23"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>17<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton4" title="Question 18 - Correct" data-quiz-page="17" href="#question-296005-4"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>18<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton20" title="Question 19 - Correct" data-quiz-page="18" href="#question-296005-20"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>19<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton19" title="Question 20 - Correct" data-quiz-page="19" href="#question-296005-19"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>20<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton11" title="Question 21 - Correct" data-quiz-page="20" href="#question-296005-11"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>21<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton21" title="Question 22 - Correct" data-quiz-page="21" href="#question-296005-21"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>22<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton9" title="Question 23 - Correct" data-quiz-page="22" href="#question-296005-9"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>23<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton15" title="Question 24 - Correct" data-quiz-page="23" href="#question-296005-15"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>24<span class="accesshide"> This page <span class="flagstate"></span></span></a><a class="qnbutton correct free btn thispage" id="quiznavbutton3" title="Question 25 - Correct" data-quiz-page="24" href="#question-296005-3"><span class="thispageholder"></span><span class="trafficlight"></span><span class="accesshide">Question </span>25<span class="accesshide"> This page <span class="flagstate"></span></span></a></div><div class="othernav"><a href="https://c2.etf.unsa.ba/mod/quiz/review.php?attempt=236878&amp;cmid=106607&amp;showall=0">Show one page at a time</a><input type="button" value="Finish review" id="secureclosebutton" class="mod_quiz-next-nav btn btn-primary"></div>
+            <div class="footer"></div>
+            
+        </div>
+
+    </div>
+
+</section>
+
+  <span id="sb-1"></span></aside>
+                </div>
+            </div>
+        </div>
+    </div>
+    <footer id="page-footer" class="py-3">
+        <div class="container">
+            <div id="course-footer"></div>
+            <script>
+//<![CDATA[
+var require = {
+    baseUrl : 'https://c2.etf.unsa.ba/lib/requirejs.php/1766398817/',
+    // We only support AMD modules with an explicit define() statement.
+    enforceDefine: true,
+    skipDataMain: true,
+    waitSeconds : 0,
+
+    paths: {
+        jquery: 'https://c2.etf.unsa.ba/lib/javascript.php/1766398817/lib/jquery/jquery-3.7.1.min',
+        jqueryui: 'https://c2.etf.unsa.ba/lib/javascript.php/1766398817/lib/jquery/ui-1.13.2/jquery-ui.min',
+        jqueryprivate: 'https://c2.etf.unsa.ba/lib/javascript.php/1766398817/lib/requirejs/jquery-private'
+    },
+
+    // Custom jquery config map.
+    map: {
+      // '*' means all modules will get 'jqueryprivate'
+      // for their 'jquery' dependency.
+      '*': { jquery: 'jqueryprivate' },
+
+      // 'jquery-private' wants the real jQuery module
+      // though. If this line was not here, there would
+      // be an unresolvable cyclic dependency.
+      jqueryprivate: { jquery: 'jquery' }
+    }
+};
+
+//]]>
+</script>
+<script src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/javascript.php"></script>
+<script>
+//<![CDATA[
+M.util.js_pending("core/first");
+require(['core/first'], function() {
+require(['core/prefetch'])
+;
+M.util.js_pending('filter_mathjaxloader/loader'); require(['filter_mathjaxloader/loader'], function(amd) {amd.configure({"mathjaxconfig":"MathJax.Hub.Config({\r\n    config: [\"Accessible.js\", \"Safe.js\"],\r\n    errorSettings: { message: [\"!\"] },\r\n    skipStartupTypeset: true,\r\n    messageStyle: \"none\"\r\n});\r\n","lang":"en"}); M.util.js_complete('filter_mathjaxloader/loader');});;
+require(["media_videojs/loader"], function(loader) {
+    loader.setUp('en');
+});;
+M.util.js_pending('tool_courserating/rating'); require(['tool_courserating/rating'], function(amd) {amd.init(1, false); M.util.js_complete('tool_courserating/rating');});;
+
+M.util.js_pending('theme_boost/loader');
+require(['theme_boost/loader'], function() {
+    M.util.js_complete('theme_boost/loader');
+});
+;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-6"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-14"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-16"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-7"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-2"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-12"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-24"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-25"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-8"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-13"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-10"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-22"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-5"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-18"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-1"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-17"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-23"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-4"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-20"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-19"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-11"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-21"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-9"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-15"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('qtype_multichoice/answers'); require(['qtype_multichoice/answers'], function(amd) {amd.init("question-296005-3"); M.util.js_complete('qtype_multichoice/answers');});;
+M.util.js_pending('core/notification'); require(['core/notification'], function(amd) {amd.init(161305, []); M.util.js_complete('core/notification');});;
+M.util.js_pending('core/log'); require(['core/log'], function(amd) {amd.setConfig({"level":"warn"}); M.util.js_complete('core/log');});;
+M.util.js_pending('core/page_global'); require(['core/page_global'], function(amd) {amd.init(); M.util.js_complete('core/page_global');});;
+M.util.js_pending('core/utility'); require(['core/utility'], function(amd) {M.util.js_complete('core/utility');});;
+M.util.js_pending('core/storage_validation'); require(['core/storage_validation'], function(amd) {amd.init(1782834655); M.util.js_complete('core/storage_validation');});
+    M.util.js_complete("core/first");
+});
+//]]>
+</script>
+<script>
+//<![CDATA[
+M.yui.add_module({"core_question_engine":{"name":"core_question_engine","fullpath":"https:\/\/c2.etf.unsa.ba\/lib\/javascript.php\/1766398817\/question\/qengine.js","requires":["node","event"]},"mod_quiz":{"name":"mod_quiz","fullpath":"https:\/\/c2.etf.unsa.ba\/lib\/javascript.php\/1766398817\/mod\/quiz\/module.js","requires":["base","dom","event-delegate","event-key","core_question_engine"]}});
+
+//]]>
+</script>
+<script src="Zavrsni%20ispit%20(30.6.2026.)_%20Attempt%20review%20_%20c2@etf.unsa.ba_files/MathJax.js"></script>
+<script>
+//<![CDATA[
+M.str = {"moodle":{"lastmodified":"Last modified","name":"Name","error":"Error","info":"Information","yes":"Yes","no":"No","cancel":"Cancel","show":"Show","hide":"Hide","confirm":"Confirm","areyousure":"Are you sure?","closebuttontitle":"Close","unknownerror":"Unknown error","file":"File","url":"URL","collapseall":"Collapse all","expandall":"Expand all"},"repository":{"type":"Type","size":"Size","invalidjson":"Invalid JSON string","nofilesattached":"No files attached","filepicker":"File picker","logout":"Logout","nofilesavailable":"No files available","norepositoriesavailable":"Sorry, none of your current repositories can return files in the required format.","fileexistsdialogheader":"File exists","fileexistsdialog_editor":"A file with that name has already been attached to the text you are editing.","fileexistsdialog_filemanager":"A file with that name has already been attached","renameto":"Rename to \"{$a}\"","referencesexist":"There are {$a} links to this file","select":"Select"},"admin":{"confirmdeletecomments":"Are you sure you want to delete the selected comment(s)?","confirmation":"Confirmation"},"question":{"flagged":"Flagged"},"quiz":{"functiondisabledbysecuremode":"That functionality is currently disabled","startattempt":"Start attempt","timesup":"Time is up!"},"debug":{"debuginfo":"Debug info","line":"Line","stacktrace":"Stack trace"},"langconfig":{"labelsep":": "}};
+//]]>
+</script>
+<script>
+//<![CDATA[
+(function() { M.util.js_pending('random6a43e5e5f153b1'); Y.use('mod_quiz', function(Y) { M.mod_quiz.secure_window.init(Y);  M.util.js_complete('random6a43e5e5f153b1'); });
+ M.util.js_pending('random6a43e5e5f153b2'); Y.use('core_question_flags', function(Y) { M.core_question_flags.init(Y, "https:\/\/c2.etf.unsa.ba\/question\/toggleflag.php", [{"src":"https:\/\/c2.etf.unsa.ba\/theme\/image.php\/boost_union\/core\/1766398817\/i\/unflagged","title":"Flag this question for future reference","alt":"Flagged","text":"Flag question"},{"src":"https:\/\/c2.etf.unsa.ba\/theme\/image.php\/boost_union\/core\/1766398817\/i\/flagged","title":"Remove flag","alt":"Flagged","text":"Remove flag"}]);  M.util.js_complete('random6a43e5e5f153b2'); });
+ M.util.js_pending('random6a43e5e5f153b3'); Y.use('mod_quiz', function(Y) { M.mod_quiz.secure_window.init_close_button(Y, "https:\/\/c2.etf.unsa.ba\/mod\/quiz\/view.php?id=106607");  M.util.js_complete('random6a43e5e5f153b3'); });
+ M.util.js_pending('random6a43e5e5f153b4'); Y.use('mod_quiz', function(Y) { M.mod_quiz.nav.init(Y);  M.util.js_complete('random6a43e5e5f153b4'); });
+M.util.help_popups.setup(Y);
+ M.util.js_pending('random6a43e5e5f153b6'); Y.use('mod_quiz', function(Y) { M.mod_quiz.init_review_form(Y);  M.util.js_complete('random6a43e5e5f153b6'); });
+ M.util.js_pending('random6a43e5e5f153b7'); Y.use('mod_quiz', function(Y) { M.mod_quiz.secure_window.init_close_button(Y, "https:\/\/c2.etf.unsa.ba\/mod\/quiz\/view.php?id=106607");  M.util.js_complete('random6a43e5e5f153b7'); });
+ M.util.js_pending('random6a43e5e5f153b8'); Y.on('domready', function() { M.util.js_complete("init");  M.util.js_complete('random6a43e5e5f153b8'); });
+})();
+//]]>
+</script>
+
+        </div>
+    </footer>
+</div><div id="yui3-css-stamp" style="position: absolute !important; visibility: hidden !important" class=""></div>
+
+
+
+<protonpass-root-92ca data-protonpass-role="root" data-protonpass-theme="os"></protonpass-root-92ca></body></html>

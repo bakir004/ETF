@@ -1,0 +1,181 @@
+\chapter{Riješeni primjeri iz upute za pripremu}\label{ch:uputa}
+
+\newcommand{\upsec}[2]{\phantomsection\section*{#1}\label{#2}\addcontentsline{toc}{section}{#1}}
+
+{\small Ovo su primjeri formulacija pitanja iz \texttt{MUUputePripremaParcijalni.pdf}, s rješenjima i obrazloženjem.}
+
+%------------------------------------------------------------
+\upsec{U-P1 -- izbor modela po recall-u, FPR-u i trošku}{up:P1}
+\begin{zadatak}{FP je 5 puta ,,skuplji`` od FN. Uslovi: recall $\ge80\%$, FPR $\le10\%$, minimalan poslovni trošak. Matrice imaju \textbf{redove = predviđena, kolone = stvarna} klasa (1 = pozitivna).}
+\small
+\begin{tabular}{l@{\hspace{6mm}}l@{\hspace{6mm}}l@{\hspace{6mm}}l}
+a) $\begin{array}{c|cc} & 1 & 0\\\hline 1 & 75 & 7\\ 0 & 25 & 93\end{array}$ &
+b) $\begin{array}{c|cc} & 1 & 0\\\hline 1 & 95 & 17\\ 0 & 5 & 83\end{array}$ &
+c) $\begin{array}{c|cc} & 1 & 0\\\hline 1 & 85 & 3\\ 0 & 15 & 97\end{array}$ &
+d) $\begin{array}{c|cc} & 1 & 0\\\hline 1 & 87 & 4\\ 0 & 13 & 96\end{array}$
+\end{tabular}
+\end{zadatak}
+\begin{rjesenje}
+Pošto su kolone stvarne klase: kolona ,,1`` = $(TP, FN)$, kolona ,,0`` = $(FP, TN)$. Svaka kolona ima 100 instanci.
+\begin{center}\small
+\begin{tabular}{ccccccl}\toprule
+ & TP & FN & FP & TN & Recall $=\frac{TP}{TP+FN}$ / FPR $=\frac{FP}{FP+TN}$ & Trošak $=FN+5\cdot FP$\\ \midrule
+a & 75 & 25 & 7 & 93 & 75\% / 7\% \netacno\ (recall) & --\\
+b & 95 & 5 & 17 & 83 & 95\% / 17\% \netacno\ (FPR) & --\\
+c & 85 & 15 & 3 & 97 & 85\% / 3\% \tacno & $15+5\cdot3=\mathbf{30}$\\
+d & 87 & 13 & 4 & 96 & 87\% / 4\% \tacno & $13+5\cdot4=33$\\ \bottomrule
+\end{tabular}
+\end{center}
+\textbf{Odgovor: c)} -- zadovoljava oba praga i ima najmanji trošak (FP se množi sa 5!).\\
+\nazad{sec:metrike}{Teorija: recall, FPR} \quad \nazad{sec:cost}{matrica troškova} \quad \nazad{sec:konfuzija}{zamka: orijentacija matrice}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\upsec{U-P2 -- Gain ratio vs.\ Information gain}{up:P2}
+\begin{zadatak}{U kojem scenariju se Gain ratio preferira u odnosu na Information Gain?}
+a) Kada kategoričke varijable imaju veoma veliki broj kategorija. \quad b) \dots veoma mali broj kategorija. \quad c) Broj kategorija nije razlog. \quad d) Kada je broj instanci veoma mali.
+\end{zadatak}
+\begin{rjesenje}
+\textbf{a)} -- IG je pristrasan prema atributima s mnogo vrijednosti; SplitInfo u nazivniku ih kažnjava. \nazad{sec:mjere}{Teorija}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\upsec{U-P3 -- atribut s jedinstvenom vrijednošću za svaku instancu}{up:P3}
+\begin{zadatak}{$X_1,\dots,X_m$ kategorički ulazi, $Y$ kategorički izlaz, ID3 bez rezanja. ,,Ako jedan od atributa ima jedinstvenu vrijednost za svaku instancu, stablo će imati dubinu 0 ili 1.`` Tačno ili pogrešno?}
+\end{zadatak}
+\begin{rjesenje}
+\textbf{Tačno.} Takav atribut (poput ID-a) dijeli skup na particije od po jedne instance -- sve su čiste, $\operatorname{Info}_A(D)=0$, pa je njegov gain \emph{maksimalan} ($=\operatorname{Info}(D)$) i ID3 ga bira za korijen. Svaka grana odmah završava listom $\Rightarrow$ \textbf{dubina 1}.
+Dubina 0 je slučaj kada su sve instance već iste klase (korijen je list).
+Ovo je upravo razlog zašto se koristi Gain ratio. \nazad{sec:mjere}{Teorija}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\upsec{U-P4 -- transformacija najosjetljivija na outliere}{up:P4}
+\begin{zadatak}{a) min-max \quad b) nijedna \quad c) log \quad d) decimalno skaliranje \quad e) z-score}
+\end{zadatak}
+\begin{rjesenje}
+\textbf{a) min-max.} Koristi $\min$ i $\max$, a outlier je baš ekstrem: npr.\ vrijednosti $1,2,3,4,1000$ $\Rightarrow$ prve četiri završe u $[0,\,0.003]$, a outlier na 1. Z-score koristi mean i $\sigma$ (manje osjetljivo), log \emph{smanjuje} uticaj velikih vrijednosti.
+\nazad{sec:transformacija}{Teorija: normalizacija}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\upsec{U-P5 -- tri ROC krive}{up:P5}
+\begin{zadatak}{ROC1, ROC2, ROC3 za ALG-1, 2, 3 (20 testnih instanci). Koji je najbolji na svih 20 instanci, a koji za FPR $\le 0.1$?}
+\end{zadatak}
+\begin{rjesenje}
+\textbf{b) ALG-1 (20 instanci), ALG-3 (FPR $\le$ 0.1).}
+Na cijelom rasponu ROC1 dostiže TPR $\approx1$ već na FPR $\approx0.2$ i ima \textbf{najveći AUC}.
+Ali u području FPR $\le0.1$, ROC3 je najviša (TPR $\approx0.65$ na FPR $=0.1$), dok je ROC1 tu još nisko. Skicu ukrštenih krivih vidi u \ref{sec:roc}.
+\nazad{sec:roc}{Teorija: ROC, AUC}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\upsec{U-P6 -- tvrdnje o unakrsnoj validaciji}{up:P6}
+\begin{zadatak}{Odaberite tačne tvrdnje.}
+a) Hold-out daje veću pouzdanost od CV. \quad b) CV se može koristiti za detekciju overfittinga. \quad c) LOO generalno daje manje tačnu procjenu testne greške od 10-fold. \quad d) Što je veći skup, to je bolje povećavati broj foldova. \quad e) Što je manji skup, to je bolje povećavati broj foldova.
+\end{zadatak}
+\begin{rjesenje}
+\textbf{Tačno: b, e.} a) \netacno\ (holdout zavisi od jedne podjele); c) \netacno\ (LOO je gotovo nepristrasan, trenira na $n-1$ instanci, samo je skup); d) \netacno\ (za velike skupove dovoljan je mali $k$; više foldova samo košta).
+\nazad{sec:cv}{Teorija + zamka o broju foldova}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\upsec{U-P7 i U-P8 -- underfitting / overfitting s grafika}{up:P7}\label{up:P8}
+\begin{rjesenje}
+\textbf{P7 (trening $\approx0.34$, validacija $\approx0.28$, obje ravne):} \textbf{Da, underfitting} -- tačnost je niska (greška velika) \emph{i na treningu i na validaciji}.\\
+\textbf{P8 (trening raste do $\approx0.93$ i ostaje, validacija nakon 3.\ iteracije pada sa $0.65$ na $0.43$):} \textbf{Da, overfitting} -- trening tačnost ostaje visoka dok validacijska opada (validacijska greška raste); model se previše prilagodio trening podacima i gubi generalizaciju. Optimalno je stati na 3.\ iteraciji (early stopping).
+Oba grafa su ponovo nacrtana u \ref{sec:overfit}.
+\nazad{sec:overfit}{Teorija}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\upsec{U-P9 -- tvrdnje o boostingu}{up:P9}
+\begin{zadatak}{a) Može dovesti do overfittinga ako se pretjera s iteracijama. b) Svaki naredni model popravlja greške prethodnih. c) Smanjuje bias pojedinačnih modela. d) Koristi voting nad više modela treniranih paralelno. e) AdaBoost dodjeljuje veće težine pogrešno klasificiranim instancama.}
+\end{zadatak}
+\begin{rjesenje}
+\textbf{Tačno: a, b, c, e.} d) opisuje \emph{bagging} (paralelno, jednako glasanje); boosting je sekvencijalan s ponderisanim glasanjem. \nazad{sec:boosting}{Teorija}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\upsec{U-P10 -- k-NN s Manhattan distancom}{up:P10}
+\begin{zadatak}{$T=(3,3)$, Manhattan, $k=3$. A(1,2) Crvena, B(3,1) Plava, C(5,3) Crvena, D(6,5) Plava.}
+\end{zadatak}
+\begin{rjesenje}
+\begin{minipage}{0.55\textwidth}
+\begin{tabular}{cccl}\toprule
+Tačka & $|\Delta x|+|\Delta y|$ & $d$ & Klasa\\ \midrule
+A(1,2) & $2+1$ & 3 & Crvena\\
+B(3,1) & $0+2$ & 2 & Plava\\
+C(5,3) & $2+0$ & 2 & Crvena\\
+D(6,5) & $3+2$ & 5 & Plava\\ \bottomrule
+\end{tabular}\\[2mm]
+3 najbliža: B (2), C (2), A (3) $\Rightarrow$ 2 Crvena, 1 Plava $\Rightarrow$ \textbf{a) Crvena}.
+\end{minipage}
+\begin{minipage}{0.42\textwidth}
+\centering
+\begin{tikzpicture}[scale=0.55]
+\draw[step=1,gray!25] (0,0) grid (7,6);
+\draw[->] (0,0) -- (7.3,0); \draw[->] (0,0) -- (0,6.3);
+\fill[ispit] (1,2) circle (5pt) node[left=3pt,font=\scriptsize]{A};
+\fill[teorija] (3,1) circle (5pt) node[below=3pt,font=\scriptsize]{B};
+\fill[ispit] (5,3) circle (5pt) node[right=3pt,font=\scriptsize]{C};
+\fill[teorija] (6,5) circle (5pt) node[right=3pt,font=\scriptsize]{D};
+\fill[black] (3,3) circle (4pt) node[above=3pt,font=\scriptsize]{T};
+\draw[thick,dashed] (3,0) -- (6,3) -- (3,6) -- (0,3) -- cycle;
+\end{tikzpicture}
+
+{\scriptsize romb = Manhattan ,,krug`` radijusa 3}
+\end{minipage}
+\nazad{sec:distance}{Teorija: Manhattan} \quad \nazad{sec:knn}{k-NN}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\upsec{U-P11 -- SMOTE računica}{up:P11}
+\begin{zadatak}{Manjinska klasa: P1(2,3), P2(3,5), P3(5,4). Polazna P1, $k=2$, izabrani susjed P2, slučajni broj 0.4. Opcije: a) (2,3) b) (5.5,4.3) c) (2.4,3.8) d) (3.8,4.6).}
+\end{zadatak}
+\begin{rjesenje}
+$P_\text{novo}=P_1+0.4\,(P_2-P_1)=(2,3)+0.4\cdot(1,2)=(2.4,\;3.8)$ $\Rightarrow$ \textbf{c)}.
+(Za $k=2$ susjedi P1 su P2 i P3 -- izabran je P2.) \nazad{sec:smote}{Teorija: SMOTE}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\upsec{U-P12 -- prednost k-fold CV nad holdoutom}{up:P12}
+\begin{rjesenje}
+\textbf{Stabilnija i pouzdanija procjena performansi} -- model se evaluira $k$ puta na različitim podjelama, svaka instanca je jednom u testu, pa rezultat ne zavisi od jedne slučajne podjele; uz to se većina podataka koristi za trening. \nazad{sec:cv}{Teorija}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\upsec{U-P13 -- kada je Random Search bolji od Grid Search-a}{up:P13}
+\begin{rjesenje}
+\textbf{b) Kada prostor hiperparametara ima mnogo dimenzija i različitu važnost pojedinih hiperparametara.} (Nije ,,uvijek``; ako treba 100\% sigurnost da su testirane sve kombinacije -- Grid.) Vidi sliku Grid vs.\ Random u \ref{sec:strategije}.
+\nazad{sec:strategije}{Teorija}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\upsec{U-P14 -- normalizacija prije k-NN}{up:P14}
+\begin{zadatak}{A(170 cm, 2000 \texteuro, Junior), B(160, 2200, J), C(180, 5000, Senior), D(175, 4800, S), E(165, 2500, J). Nova F = (172 cm, 3000 \texteuro).}
+\end{zadatak}
+\begin{rjesenje}
+\textbf{Plata} -- raspon $2000$--$5000$ (3000) vs.\ visina $160$--$180$ (20): bez normalizacije razlika u visini je zanemariva i distanca je praktično samo razlika u plati.
+\textbf{Normalizacija}: min-max na $[0,1]$ (obje varijable u istom rasponu), ili z-score ako postoje outlieri.
+Detaljna računica s/bez normalizacije: \lnk{vj:knn}{Vježbanje V12}.
+\nazad{sec:distance}{Teorija} \quad \nazad{sec:transformacija}{normalizacija}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\upsec{U-P15 -- priprema podataka za stablo}{up:P15}
+\begin{zadatak}{Skup sa 6 instanci (Godine, Visina, Pol, Plata, Iskustvo, Klasa Senior/Junior) s NaN vrijednostima u Godinama, Visini i Polu.}
+\end{zadatak}
+\begin{rjesenje}
+Prvo \textbf{popunjavanje nedostajućih vrijednosti} (numeričke -- mean/median, kategorička Pol -- mod) ili uklanjanje redova ako ih je malo; zatim, posebno za ID3, \textbf{diskretizacija numeričkih vrijednosti u kategorije} (binning: npr.\ Plata niska/srednja/visoka) i kodiranje kategoričkih atributa; ukloniti irelevantne kolone (ID). Normalizacija \emph{nije} potrebna za stablo (podjele ne zavise od skale).
+\nazad{sec:ciscenje}{Teorija: nedostajuće vrijednosti} \quad \nazad{sec:redukcija}{diskretizacija}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\upsec{U-P16 -- Random Forest vs.\ stablo odlučivanja}{up:P16}
+\begin{zadatak}{100 instanci, 5 karakteristika, Senior/Junior. Koje tvrdnje su tačne za RF u odnosu na stablo?}
+a) RF kombinuje više stabala i koristi glasanje. \quad b) RF ima manji problem overfittinga. \quad c) RF uvijek daje interpretabilnija pravila. \quad d) Svako stablo se trenira na bootstrap uzorku i koristi nasumičan podskup karakteristika za podjelu. \quad e) RF nikad ne koristi numeričke karakteristike.
+\end{zadatak}
+\begin{rjesenje}
+\textbf{Tačno: a, b, d.} c) \netacno\ (RF je ,,crna kutija``, jedno stablo je interpretabilnije); e) \netacno. \nazad{sec:rf}{Teorija: Random Forest}
+\end{rjesenje}

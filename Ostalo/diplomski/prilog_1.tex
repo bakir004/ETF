@@ -1,0 +1,107 @@
+\chapter{Programski kodovi}
+
+\begin{lstlisting}[frame=single,language=Python,caption={Konstrukcija grafa sličnosti},breaklines=true,basicstyle=\ttfamily\scriptsize]
+def similarity_graph(X, n_neighbors=10):
+    n = X.shape[0]
+
+    diff = X[:, np.newaxis, :] - X[np.newaxis, :, :]
+    distances = np.sqrt(np.sum(diff ** 2, axis=2))
+
+    neighbors = np.argsort(distances, axis=1)[:, 1:n_neighbors + 1]
+
+    W = np.zeros((n, n))
+    for i in range(n):
+        W[i, neighbors[i]] = 1.0
+
+    # Simetrizacija grafa.
+    W = np.maximum(W, W.T)
+    return W
+\end{lstlisting}
+
+\begin{lstlisting}[frame=single,language=Python,caption={Računanje normalizovanog Laplasijana},breaklines=true,basicstyle=\ttfamily\scriptsize]
+def normalized_laplacian(W):
+    degrees = W.sum(axis=1)
+    degrees[degrees == 0] = 1e-12
+
+    D_inv_sqrt = np.diag(1.0 / np.sqrt(degrees))
+    L_sym = np.eye(W.shape[0]) - D_inv_sqrt @ W @ D_inv_sqrt
+    return L_sym
+\end{lstlisting}
+
+\begin{lstlisting}[frame=single,language=Python,caption={Spektralna klasterizacija},breaklines=true,basicstyle=\ttfamily\scriptsize]
+def spectral_clustering(W, n_clusters, random_state=42):
+    L_sym = normalized_laplacian(W)
+
+    eigenvalues, eigenvectors = np.linalg.eigh(L_sym)
+    order = np.argsort(eigenvalues)
+
+    U = eigenvectors[:, order[:n_clusters]]
+    U = U / (np.linalg.norm(U, axis=1, keepdims=True) + 1e-12)
+
+    labels = KMeans(
+        n_clusters=n_clusters,
+        n_init=10,
+        random_state=random_state
+    ).fit_predict(U)
+
+    return labels
+\end{lstlisting}
+
+\begin{lstlisting}[frame=single,language=Python,caption={Spektralna segmentacija slike},breaklines=true,basicstyle=\ttfamily\scriptsize]
+def image_spectral_segmentation(image, n_segments=3,
+                                spatial_weight=0.25):
+    h, w, _ = image.shape
+
+    yy, xx = np.mgrid[0:h, 0:w]
+    rgb = image.reshape(-1, 3) / 255.0
+    coords = np.column_stack([xx.ravel() / w, yy.ravel() / h])
+
+    X = np.hstack([rgb, spatial_weight * coords])
+
+    W = similarity_graph(X, n_neighbors=10)
+    labels = spectral_clustering(W, n_segments)
+
+    return labels.reshape(h, w)
+\end{lstlisting}
+
+\begin{lstlisting}[frame=single,language=Python,caption={Formiranje grafa New York taksi zona},breaklines=true,basicstyle=\ttfamily\scriptsize]
+def build_taxi_flow_graph(trips, location_ids):
+    id_to_idx = {loc_id: i for i, loc_id in enumerate(location_ids)}
+    n = len(location_ids)
+
+    valid = trips[
+        trips["PULocationID"].isin(id_to_idx)
+        & trips["DOLocationID"].isin(id_to_idx)
+        & (trips["PULocationID"] != trips["DOLocationID"])
+    ]
+
+    pu_idx = valid["PULocationID"].map(id_to_idx).to_numpy()
+    do_idx = valid["DOLocationID"].map(id_to_idx).to_numpy()
+
+    F = np.zeros((n, n))
+    np.add.at(F, (pu_idx, do_idx), 1.0)
+
+    A = F + F.T
+    np.fill_diagonal(A, 0.0)
+
+    activity = F.sum(axis=1) + F.sum(axis=0)
+    safe_activity = activity.copy()
+    safe_activity[safe_activity == 0] = 1e-12
+
+    W = A / np.sqrt(np.outer(safe_activity, safe_activity))
+    np.fill_diagonal(W, 0.0)
+
+    return W, activity
+\end{lstlisting}
+
+\begin{lstlisting}[frame=single,language=Python,caption={Klasterizacija New York taksi zona},breaklines=true,basicstyle=\ttfamily\scriptsize]
+def taxi_zone_clustering(W, activity, n_clusters, min_activity=50):
+    active = activity >= min_activity
+    W_active = W[np.ix_(active, active)]
+
+    labels_active = spectral_clustering(W_active, n_clusters)
+
+    labels = np.full(len(activity), -1)
+    labels[active] = labels_active
+    return labels
+\end{lstlisting}

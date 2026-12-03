@@ -1,0 +1,57 @@
+% ============================================================
+%  NOS -- skripta za open-book ispit
+%  Gradivo: od početka radne skripte do "Višeprocesorski sistemi" (str. 3--101)
+%  Kompajliranje:  latexmk -xelatex main.tex   (ili 2x xelatex main.tex)
+% ============================================================
+\documentclass[11pt]{article}
+\input{preamble}
+
+\begin{document}
+
+% ---------------- naslovna ----------------
+\begin{titlepage}
+\centering
+\vspace*{3cm}
+{\sffamily\bfseries\Huge\color{nosblue} Napredni operativni sistemi\par}
+\vspace{6pt}
+{\sffamily\Large\color{nosteal} Skripta za open-book ispit\par}
+\vspace{1.2cm}
+{\large Virtualizacija: principi, emulacija i binarna translacija,\\
+procesne VM, HLL VM, sistemske VM, virtualizacija perifernih uređaja\par}
+\vspace{1.2cm}
+\begin{tcolorbox}[width=0.82\linewidth,colback=nosgray,colframe=black!30,boxrule=0.4pt,arc=2pt]
+\small
+Obuhvata \textbf{str.~3--101} radne skripte \emph{Napredni operativni sistemi (Verzija 1, oktobar 2020)}.
+Poglavlje \emph{Višeprocesorski sistemi} (počinje na str.~102) i sve iza njega \textbf{nije} uključeno.
+
+Značke \str{14} svuda u tekstu pokazuju na \textbf{stranicu u originalnoj radnoj skripti}
+(broj odštampan na dnu stranice = broj stranice u PDF-u).
+\end{tcolorbox}
+\vfill
+{\small\color{black!60} Struktura: Dio I -- teorija (sa \emph{briefom} na početku svakog poglavlja) $\cdot$
+Dio II -- zadaci sa rješenjima $\cdot$ Dodatak -- indeks pojmova}
+\end{titlepage}
+
+\input{dijelovi/00-mapa}
+
+\tableofcontents
+\clearpage
+
+% ---------------- DIO I: TEORIJA ----------------
+\part{Teorija}
+\input{dijelovi/01-principi}
+\input{dijelovi/02-emulacija}
+\input{dijelovi/03-procesne}
+\input{dijelovi/04-hll}
+\input{dijelovi/05-sistemske}
+\input{dijelovi/06-periferni}
+
+% ---------------- DIO II: ZADACI ----------------
+\part{Zadaci}
+\input{dijelovi/07-zadaci}
+
+% ---------------- DODATAK ----------------
+\appendix
+\input{dijelovi/08-indeks}
+
+\end{document}

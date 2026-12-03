@@ -1,0 +1,1215 @@
+\chapter{Implementacija i eksperimentalna analiza}
+
+U prethodnom poglavlju uvedena je teorijska osnova spektralne klasterizacije: konstrukcija grafa sličnosti, formiranje Laplasijana, spektralno preslikavanje i primjena klasičnog algoritma klasterisanja u dobijenom prostoru. 
+
+U ovom poglavlju je navedeno nekoliko sintetičkih skupova podataka i primjena spektralne klasterizacije nad njima, uz poređenje sa drugim metodama klasterizacije. Pored toga, navedene su razlike normalizovanog i nenormalizovanog Laplasijana. 
+
+Na kraju, primijenjena je spektralna klasterizacija nad skupom podataka taksi vožnji u New Yorku za januar 2025. godine, u cilju otkrivanja najaktivnijih taksi zona i određivanja temeljnih cjelina za dalju analizu. 
+
+\section{Implementacija spektralne klasterizacije}
+
+Slijedeći algoritam koji smo naveli u prethodnom poglavlju,
+dolazimo do Python koda za spektralnu klasterizaciju: 
+
+\begin{lstlisting}[frame=single,language=Python,numbers=left, numberstyle=\tiny, xleftmargin=0.05\textwidth, xrightmargin=0.05\textwidth, basicstyle=\ttfamily\footnotesize, caption=Implementacija spektralne klasterizacije]
+def SpectralClustering(X, n_clusters=2, n_neighbors=10,
+                       random_state=42):
+    n = X.shape[0]
+    W = ConstructSimilarityGraph(X, n_neighbors=n_neighbors)
+
+    degrees = np.sum(W, axis=1)
+    degrees[degrees == 0] = 1e-12
+
+    D_inv_sqrt = np.diag(1.0 / np.sqrt(degrees))
+    L_sym = np.eye(n) - D_inv_sqrt @ W @ D_inv_sqrt
+
+    _eigenvalues, eigenvectors = np.linalg.eigh(L_sym)
+    U = eigenvectors[:, :n_clusters]
+
+    row_norms = np.linalg.norm(U, axis=1, keepdims=True)
+    row_norms[row_norms == 0] = 1e-12
+    U_normalized = U / row_norms
+
+    labels = KMeans(
+        n_clusters=n_clusters,
+        init="k-means++",
+        n_init=10,
+        random_state=random_state
+    ).fit_predict(U_normalized)
+
+    return labels
+\end{lstlisting}
+
+Dakle, funkcija za klasterizaciju prima skup podataka \texttt{X},
+broj klastera \texttt{n\_clusters}, broj najbližih susjeda \texttt{n\_neighbors} koji se koristi pri konstrukciji grafa sličnosti, 
+kao i \texttt{\seqsplit{random\_state}} kako bismo dobili determinističke rezultate iz metode \(k\)-sredina 
+(tj. da početni centroidi uvijek budu na istom mjestu).
+
+Vidimo da se funkcija \texttt{SpectralClustering} poziva na funkciju \texttt{\seqsplit{ConstructSimilarityGraph}}.
+Na nama je da izaberemo metod konstrukcije grafa sličnosti, bili to \(\varepsilon\)-susjedstva, \(k\)-najbližih susjeda, Gausov kernel ili bilo koji drugi.
+Metod koji je korišten u nastavku je \(k\)-najbližih susjeda, jer najbolje čuva lokalnu strukturu tačaka skupa podataka.
+
+\begin{lstlisting}[frame=single,language=Python,numbers=left, numberstyle=\tiny, xleftmargin=0.05\textwidth, xrightmargin=0.05\textwidth, basicstyle=\ttfamily\footnotesize, caption=Konstrukcija grafa sličnosti]
+def ConstructSimilarityGraph(X, n_neighbors=10):
+    n = X.shape[0]
+
+    diff = X[:, np.newaxis, :] - X[np.newaxis, :, :]
+    distances = np.sqrt(np.sum(diff ** 2, axis=2))
+    neighbors = np.argsort(distances, axis=1)[:, 1:n_neighbors + 1]
+
+    W = np.zeros((n, n))
+    for i in range(n):
+        W[i, neighbors[i]] = 1.0
+    W = np.maximum(W, W.T)
+
+    return W
+\end{lstlisting}
+
+Sa aspekta vremenske i memorijske kompleksnosti izračunavanja, spektralna klasterizacija je zahtjevna jer uključuje konstrukciju matrice sličnosti i računanje svojstvenih vektora, pa u gustoj implementaciji ima vremensku složenost reda \(O(n^3)\) 
+i memorijsku složenost \(O(n^2)\) \cite{luxburg2007tutorial}. Stoga se u praksi često ne koristi spektralna klasterizacija, nego brže alternative poput DBSCAN-a, ili metoda $k$-sredina ako je to prikladno.
+Bitno je napomenuti da DBSCAN i $k$-sredina imaju svoje slabosti sa aspekta tačnosti u specifičnim slučajevima, i da spektralna klasterizacija u tim slučajevima može pomoći, npr. u skupu podataka različitih gustina i nekonveksnih oblika.
+
+Za ažuriranje skupa podataka, spektralna klasterizacija je posebno osjetljiva: ako novu tačku jednostavno dodamo u skup podataka, mijenja se matrica sličnosti, zatim normalizovana matrica sličnosti, a time i svojstveni vektori koji određuju spektralni prostor. U osnovnoj verziji algoritma zato bi trebalo ponovo formirati cijelu matricu i ponovo računati njenu dekompoziciju na svojstvene vrijednosti. Upravo taj korak je računski najskuplji. Rješenje za ovo je aproksimacija preko \textit{out-of-sample} ekstenzije \cite{bengio2004outofsample}: nakon što je spektralni prostor naučen na početnom skupu tačaka, cilj je novoj tački aproksimativno dodijeliti koordinate u tom istom prostoru, bez ponovnog računanja svih svojstvenih vektora. 
+
+Kada se pojavi nova tačka \(x\), ideja nije da ona promijeni već naučeni spektralni prostor, nego da se u taj prostor samo umetne. Za to se koristi Nyströmova formula. Potrebno je izračunati koliko je nova tačka slična svakoj staroj tački, tj. vrijednosti \(K(x,x_i)\), gdje je \(K\) početna funkcija sličnosti. Pošto je i originalna matrica bila normalizovana, i ove nove sličnosti moraju se normalizovati na isti način. Zato se uvodi normalizovana funkcija sličnosti
+\begin{equation}
+    \widetilde{K}(a,b)=
+    \frac{K(a,b)}
+    {n\sqrt{E_{z\in D}[K(a,z)]\,E_{z\in D}[K(b,z)]}},
+\end{equation}
+gdje se očekivanja računaju kao prosjeci preko početnog skupa podataka \(D\). Dakle,
+   \begin{equation}
+       E_{z\in D}[K(a,z)]
+       =
+       \frac{1}{n}\sum_{i=1}^{n} K(a,x_i).
+   \end{equation}
+
+Za tačke iz početnog skupa ova formula daje istu normalizaciju kao normalizovani Laplasijan \(\mathbf{L}_{sym}\). Za novu tačku ona znači: uporedi novu tačku sa starim tačkama, ali te sličnosti skaliraj u skladu sa ukupnom povezanošću nove tačke i ukupnom povezanošću starih tačaka.
+
+Ako su \(\lambda_j\) i \(\psi_j\) svojstvena vrijednost i svojstveni vektor normalizovane matrice sličnosti \(\mathbf{S}\), tada se \(j\)-ta spektralna koordinata nove tačke aproksimira izrazom
+\begin{equation}
+    y(j)=\frac{1}{\lambda_j}\sum_{i=1}^{n}\psi_j(i)\widetilde{K}(x,x_i).
+\end{equation}
+Ovo je ključna formula za dodavanje nove tačke. Njena interpretacija je jednostavna: nova koordinata je ponderisana suma već poznatih vrijednosti \(j\)-tog svojstvenog vektora na starim tačkama. Ovdje \(\psi_j(i)\) označava \(i\)-tu komponentu svojstvenog vektora \(\psi_j\), tj. vrijednost tog svojstvenog vektora u čvoru koji odgovara tački \(x_i\). Tačke koje su sličnije novoj tački imaju veći uticaj, a faktor \(1/\lambda_j\) dolazi iz svojstvene jednačine i podešava skalu koordinate. Drugim riječima, ako je nova tačka najviše povezana sa starim tačkama iz jednog dijela grafa, njena spektralna koordinata biće bliska koordinatama tog dijela grafa.
+
+Nakon što se ovako izračunaju koordinate
+\begin{equation}
+    y=(y(1),y(2),\ldots,y(m)),
+\end{equation}
+dobijeni vektor se normalizuje na isti način kao redovi originalnog spektralnog preslikavanja. Nova tačka se zatim dodjeljuje jednom od postojećih klastera, na primjer najbližem centroidu koji je metoda \(k\)-sredina već pronašla u spektralnom prostoru.
+
+Vremenska kompleksnost Nyströmove ekstenzije je \(O(nk)\), gdje je \(n\) broj podatkovnih tačaka, a
+ \(k\) broj korištenih svojstvenih vektora. Ovakva kompleksnost omogućava da se aproksimacija izvrši u
+ realnom vremenu (\textit{online}).
+
+   Ovaj postupak je koristan kada se dodaje mali broj tačaka iz iste distribucije i kada se ne očekuje
+ promjena globalne strukture grafa. Međutim, Nyströmova ekstenzija ne ažurira stare svojstvene vektore
+ niti postojeće klastere, nego samo približno smješta novu tačku u već naučeni spektralni prostor. Ako
+ nove tačke formiraju novi klaster, spajaju ranije odvojene cjeline ili značajno mijenjaju strukturu
+ grafa, tada je potrebno ponovo izračunati spektralnu klasterizaciju.
+
+   Brisanje tačaka je teži problem od dodavanja tačaka. Međutim, i za taj slučaj postoje metode poput
+ perturbacionih metoda, gdje se nove svojstvene vrijednosti i svojstveni vektori aproksimiraju na
+ osnovu starih iz prethodnog grafa sličnosti. Srećom, brisanje podatkovnih tačaka se generalno vrlo rijetko radi.
+
+   Uglavnom, metode aproksimacije pri modifikaciji skupa podataka mogu se izvršiti u realnom vremenu i
+ mogu pomoći samo privremeno, jer se svaka nova aproksimacija oslanja na prethodne aproksimacije, čime se
+ smanjuje tačnost klasterizacije. U ovakvim situacijama, u pozadini (\textit{offline}) se može
+ izvršiti reklasterizacija kako bi se održala dobra tačnost.
+
+\newpage
+\section{Sintetički primjeri}
+
+U primjerima ćemo koristiti tri pristupa klasterizaciji:
+\begin{itemize}
+    \item metoda \(k\)-sredina,
+    \item spektralna klasterizacija,
+    \item DBSCAN.
+\end{itemize}
+
+
+\subsubsection{\(k\)-sredina}
+
+Metoda \(k\)-sredina koristi se kao jednostavna referentna metoda za klasterizaciju, jer    
+direktno grupiše podatke u njihovom originalnom prostoru bez dodatnih transformacija.     
+Algoritam polazi od unaprijed zadatog broja klastera \(k\), zatim bira \(k\) centroida,       
+odnosno centara klastera, i svaku tačku dodjeljuje onom centroidu kojem je najbliža prema 
+odabranoj mjeri udaljenosti, najčešće Euklidskoj udaljenosti. Nakon toga se položaji      
+centroida ponovo računaju kao srednje vrijednosti svih tačaka koje su im dodijeljene, pa  
+se centroidi pomjeraju ka “sredini” svojih trenutnih klastera. Ovaj postupak dodjele      
+tačaka i ažuriranja centroida ponavlja se dok se klasteri više značajno ne mijenjaju.    
+Zbog ovakvog načina rada, metoda \(k\)-sredina obično daje dobre rezultate kada su klasteri 
+približno sfernog, konveksnog i jasno razdvojenog oblika, dok može imati slabije          
+rezultate na podacima sa složenom, nelinearnom strukturom. Zato je korisna kao referentna 
+metoda za poređenje, posebno u primjerima gdje se očekuje da nelinearne metode bolje      
+prepoznaju stvarnu strukturu podataka.
+
+Sa aspekta izračunljivosti, metoda \(k\)-sredina \cite{lloyd1982least} je najjeftinija i uobičajeno ima vremensku složenost \(O(nkdi)\), gdje je \(n\) broj tačaka, \(k\) broj klastera, \(d\) dimenzija podataka, a \(i\) broj iteracija, dok joj je memorijska složenost približno \(O(n d + k d)\). 
+
+\subsubsection{DBSCAN}
+
+DBSCAN je metoda zasnovana na gustini podataka \cite{ester1996dbscan}. 
+Njeni ključni parametri su radijus okoline \(\varepsilon\) i minimalan broj uzoraka \(\textit{m}\). 
+Prednost DBSCAN-a je u tome što ne zahtijeva unaprijed zadan broj klastera i može označiti izolovane tačke kao šum. 
+Nedostatak je osjetljivost na izbor parametra \(\varepsilon\), posebno kada različiti dijelovi podataka imaju različitu gustinu.
+DBSCAN u efikasnoj implementaciji sa prostornim indeksom najčešće ima vremensku složenost oko \(O(n \log n)\), ali u najgorem slučaju može biti \(O(n^2)\), dok memorijska složenost zavisi od načina čuvanja susjedstava i može narasti do \(O(n^2)\).
+
+Sa aspekta ažuriranja skupa podataka, standardni DBSCAN nije inkrementalna metoda u smislu da se u uobičajenim bibliotečkim implementacijama, poput \texttt{scikit-learn}, nakon dodavanja, brisanja ili pomjeranja tačke najčešće ponovo pokreće cijeli algoritam. Razlog je to što jedna promjena može izmijeniti \(\varepsilon\)-okoline susjednih tačaka, njihov status jezgrene, granične ili šum tačke, a time i gustinsku povezanost klastera. Ipak, postoje specijalizovane inkrementalne i dinamičke varijante DBSCAN-a koje čuvaju dodatne strukture, kao što su prostorni indeks, broj susjeda, status tačaka i graf povezanosti jezgrenih tačaka. Kod dodavanja nove tačke često je moguće ažurirati samo lokalnu okolinu i eventualno spojiti postojeće klastere, dok su brisanje i pomjeranje teži jer mogu zahtijevati ponovno klasterisanje pogođenog dijela klastera.
+
+Kako ove tri metode različe po svojoj izvedbi i ulaznim parametrima, nije lahko pošteno porediti njihove performanse pri klasterizaciji.
+Zato, biće prikazani najbolji slučajevi njihovih izvedbi na primjerima.
+
+\subsubsection{Kriteriji ocjenjivanja metoda}
+
+Za ocjenjivanje metoda koriste se mjere poput Adjusted Rand Index (ARI) i 
+Normalized Mutual Information (NMI) \cite{hubert1985comparing,strehl2002cluster}. 
+Ove mjere se mogu izračunati kada su poznate stvarne labele podataka, 
+što je slučaj kod sintetičkih primjera. 
+
+ARI poredi dobijenu podjelu sa stvarnom podjelom tako što posmatra 
+parove tačaka i provjerava da li su oni u obje podjele zajedno 
+u istom klasteru ili razdvojeni u različite klastere. 
+Vrijednost ARI mjere je najčešće između 0 i 1, 
+pri čemu vrijednost bliska 1 označava gotovo potpuno poklapanje 
+sa stvarnim labelama, vrijednost oko 0 označava rezultat sličan 
+slučajnoj podjeli, dok negativne vrijednosti znače da je rezultat 
+lošiji od slučajne podjele. 
+
+NMI mjeri količinu zajedničke informacije
+između stvarnih labela i dobijenih klastera, odnosno koliko poznavanje
+jedne podjele pomaže u određivanju druge. Vrijednost NMI 
+mjere nalazi se između 0 i 1, gdje 0 znači da podjele praktično
+nemaju zajedničku informaciju, a 1 znači da se potpuno poklapaju.
+
+Kod realnih podataka i segmentacije slika, gdje ne postoji jednostavna
+referentna podjela, ove mjere se ne mogu direktno koristiti, 
+pa se rezultati prvenstveno analiziraju vizuelno i interpretativno.
+
+\subsection{Dva polumjeseca}
+
+Skup podataka \textit{dva polumjeseca} (\textit{eng. two moons}) sastoji se od dvije grupe tačaka raspoređenih u obliku polumjeseca. 
+Ovaj primjer je važan jer klasteri nisu linearno separabilni i nisu konveksnog oblika. 
+Zbog toga metoda \(k\)-sredina obično ne daje dobru podjelu, jer pokušava razdvojiti podatke pomoću centara klastera u originalnom prostoru.
+
+Za \(k\)-sredina i spektralnu klasterizaciju koristi se broj klastera \(k=2\). 
+Kod DBSCAN-a se variraju parametri radijusa okoline \(\varepsilon\) i minimalan broj uzoraka \(\textit{m}\), 
+a dodatno se bilježi broj pronađenih klastera i procenat tačaka označenih kao šum.
+Očekuje se da metoda \(k\)-sredina bude slabija jer su podaci nelinearnog i nekonveksnog oblika, 
+dok DBSCAN i spektralna klasterizacija mogu uspješno otkriti dva polumjeseca ako su parametri dobro izabrani.
+
+Ovaj primjer posebno služi za demonstraciju prednosti metoda koje koriste lokalnu strukturu podataka. 
+Kod spektralne klasterizacije uspjeh zavisi od toga da graf sličnosti poveže tačke unutar istog polumjeseca, a da veze između različitih polumjeseca budu slabe. 
+Kod DBSCAN-a uspjeh zavisi od toga da parametar \(\varepsilon\) odgovara lokalnoj gustini tačaka.
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/twomoons_original.png}
+        \caption{Originalni skup podataka.}
+        \label{fig:twomoons-original}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/twomoons_kmeans.png}
+        \caption{Metoda \(k\)-sredina, \texttt{random\_state=0}.}
+        \label{fig:twomoons-kmeans}
+    \end{subfigure}
+
+    \vspace{0.3cm}
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/twomoons_spectral.png}
+        \caption{Spektralna klasterizacija, \(k_\mathrm{NN}=5\).}
+        \label{fig:twomoons-spectral}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/twomoons_dbscan.png}
+        \caption{DBSCAN, \(\varepsilon=0.28, m=4\).}
+        \label{fig:twomoons-dbscan}
+    \end{subfigure}
+
+    \caption{Poređenje metoda klasterizacije na dva polumjeseca.}
+    \label{fig:twomoons-comparison}
+\end{figure}
+
+Vidimo da su nelinearne metode dobro klasterisale, dok je metoda $k$-sredina imala poteškoća. 
+DBSCAN je oblježio neke izolirane tačke kao šum, dok spektralna klasterizacije je
+pridružila te tačke dvjema klasterima, jer nema tu mogućnost. 
+
+Za slučaj dva polumjeseca klasterizacija je izvršena sa ove tri metode
+za više konfiguracija ulaznih parametara klasterizacije, kao i za više
+parametara generisanja podatkovnih tačaka. Konkretno, korištene su vrijednosti
+šuma $0.02,0.05,0.08,0.10,0.12,0.14$ i slučajne početne vrijednosti $0,1,2$.
+Za spektralnu klasterizaciju mijenjan je broj najbližih susjeda
+$k_\mathrm{NN}\in\{5,7,10,15\}$, dok su za DBSCAN mijenjani parametri
+$\varepsilon\in\{0.16,0.18,0.20,0.22,0.25,0.28\}$ i
+$m\in\{4,5,8\}$. U nastavku su prikazane
+prosječne vrijednosti kroz sve navedene konfiguracije.
+
+\begin{table}[H]
+    \centering
+    \caption{Prosječni rezultati klasterizacije za skup dva polumjeseca.}
+    \label{tab:twomoons-rezultati}
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        Metoda & ARI & NMI & Vrijeme izvršavanja [s] \\
+        \hline
+        Metoda $k$-sredina & $0.4819 \pm 0.0127$ & $0.3841 \pm 0.0112$ & $0.0079 \pm 0.0011$ \\
+        Spektralna klasterizacija & $0.7010 \pm 0.3062$ & $0.6651 \pm 0.3092$ & $0.0701 \pm 0.0425$ \\
+        DBSCAN & $0.7701 \pm 0.3338$ & $0.7707 \pm 0.3096$ & $0.0021 \pm 0.0002$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Uticaj broja najbližih susjeda na spektralnu klasterizaciju za skup dva polumjeseca.}
+    \label{tab:twomoons-spectral-parametri}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        $k_\mathrm{NN}$ & ARI & NMI & Vrijeme izvršavanja [s] \\
+        \hline
+        $5$  & $0.4052 \pm 0.3335$ & $0.3868 \pm 0.3065$ & $0.0936 \pm 0.0312$ \\
+        $7$  & $0.7606 \pm 0.2564$ & $0.7232 \pm 0.2654$ & $0.0916 \pm 0.0569$ \\
+        $10$ & $0.8190 \pm 0.1956$ & $0.7742 \pm 0.2363$ & $0.0573 \pm 0.0269$ \\
+        $15$ & $0.8191 \pm 0.2019$ & $0.7760 \pm 0.2391$ & $0.0380 \pm 0.0097$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Najbolje prosječne konfiguracije DBSCAN-a za skup dva polumjeseca.}
+    \label{tab:twomoons-dbscan-parametri}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        $\varepsilon$ & $m$ & ARI & NMI & Vrijeme izvršavanja [s] \\
+        \hline
+        $0.20$ & $4$ & $0.9314 \pm 0.0984$ & $0.9031 \pm 0.1193$ & $0.0020 \pm 0.0001$ \\
+        $0.20$ & $5$ & $0.9182 \pm 0.1143$ & $0.8895 \pm 0.1318$ & $0.0021 \pm 0.0002$ \\
+        $0.25$ & $8$ & $0.9029 \pm 0.2320$ & $0.8810 \pm 0.2327$ & $0.0021 \pm 0.0001$ \\
+        $0.22$ & $5$ & $0.8906 \pm 0.2346$ & $0.8699 \pm 0.2335$ & $0.0021 \pm 0.0002$ \\
+        $0.18$ & $4$ & $0.8795 \pm 0.1431$ & $0.8536 \pm 0.1478$ & $0.0020 \pm 0.0002$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Iz ovih rezultata se vidi da je DBSCAN za ovaj skup podataka znatno brži od
+spektralne klasterizacije. To je očekivano, jer spektralna metoda mora
+konstruisati graf sličnosti i izračunati spektralno preslikavanje, dok DBSCAN
+radi direktno u originalnom prostoru podataka. S druge strane, rezultati
+spektralne klasterizacije zavise od povezanosti grafa najbližih susjeda;
+za premal broj susjeda graf može biti nepovezan, što može pogoršati spektralno
+preslikavanje. Najbolji prosječni rezultat spektralne metode u ovom eksperimentu
+dobijen je za $k_\mathrm{NN}=15$.
+Također možemo vidjeti da DBSCAN daje bolji ARI i NMI u prosjeku za svaku konfiguraciju parametara u odnosu na bilo koji izbor parametara dat za spektralnu klasterizaciju.
+
+Za slike prikazane na slici \ref{fig:twomoons-comparison} nije mijenjan početni
+skup podataka, nego je uzet fiksni skup sa šumom $0.10$ i slučajnom početnom vrijednošću
+$42$, a zatim su za taj isti skup odabrani najbolji parametri svake metode.
+Dobijeni su rezultati prikazani u tabeli \ref{tab:twomoons-jedna-instanca}.
+
+\begin{table}[H]
+    \centering
+    \caption{Najbolji parametri i rezultati za jednu fiksnu instancu skupa dva polumjeseca.}
+    \label{tab:twomoons-jedna-instanca}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        Metoda & Parametri & ARI & NMI & Vrijeme [s] \\
+        \hline
+        Metoda $k$-sredina & \texttt{random\_state=0} & $0.4451$ & $0.3515$ & $0.0082$ \\
+        Spektralna klasterizacija & $k_\mathrm{NN}=5$ & $1.0000$ & $1.0000$ & $0.1622$ \\
+        DBSCAN & $\varepsilon=0.28,\ m=4$ & $0.9960$ & $0.9907$ & $0.0025$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Očekivano je da nelinearne metode imaju bolje performanse od metode $k$-sredina.
+
+Ako želimo generisati skup podataka gdje spektralna klasterizacija 
+u najboljem slučaju radi bolje od ostalih, to možemo uraditi ako učinimo jedan 
+od polumjeseca rjeđim u smislu gustine. 
+Ovim smo sintetizirali skup podataka koji je različitih gustina podatkovnih tačaka odnosno nekonveksan, 
+čime smo pogodili slabe tačke DBSCAN-a odnosno $k$-sredina. Opet, parametri su odabrani tako da maksimiziraju NMI i ARI.
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/twomoons_density_original.png}
+        \caption{Originalni skup podataka.}
+        \label{fig:twomoons-density-original}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/twomoons_density_kmeans.png}
+        \caption{Metoda \(k\)-sredina, \texttt{random\_state=0}.}
+        \label{fig:twomoons-density-kmeans}
+    \end{subfigure}
+
+    \vspace{0.3cm}
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/twomoons_density_spectral.png}
+        \caption{Spektralna klasterizacija, \(k_\mathrm{NN}=6\).}
+        \label{fig:twomoons-density-spectral}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/twomoons_density_dbscan.png}
+        \caption{DBSCAN, \(\varepsilon=0.25, m=3\).}
+        \label{fig:twomoons-density-dbscan}
+    \end{subfigure}
+
+    \caption{Poređenje metoda klasterizacije na dva polumjeseca različite gustine.}
+    \label{fig:twomoons-density-comparison}
+\end{figure}
+
+Za ovaj slučaj je urađena i dodatna evaluacija kroz više konfiguracija različite
+gustine polumjeseca. Korištene su konfiguracije
+$$(\sigma_1,\sigma_2,s)\in\{(0.02,0.12,0.10),(0.03,0.16,0.12),
+(0.03,0.20,0.15),(0.04,0.22,0.15)\},$$ gdje su $\sigma_1$ i $\sigma_2$
+nivoi šuma za gušći i rjeđi polumjesec, a $s$ dodatno vertikalno razdvajanje.
+Za svaku konfiguraciju korištena su slučajne početne vrijednosti $0,1,2$.
+
+\begin{table}[H]
+    \centering
+    \caption{Prosječni rezultati klasterizacije za dva polumjeseca različite gustine.}
+    \label{tab:twomoons-density-rezultati}
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        Metoda & ARI & NMI & Vrijeme izvršavanja [s] \\
+        \hline
+        Metoda $k$-sredina & $0.4989 \pm 0.0119$ & $0.3993 \pm 0.0106$ & $0.0078 \pm 0.0010$ \\
+        Spektralna klasterizacija & $0.3894 \pm 0.3307$ & $0.4095 \pm 0.3064$ & $0.0661 \pm 0.0292$ \\
+        DBSCAN & $0.7210 \pm 0.3370$ & $0.7128 \pm 0.3227$ & $0.0020 \pm 0.0001$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Uticaj broja najbližih susjeda na spektralnu klasterizaciju za dva polumjeseca različite gustine.}
+    \label{tab:twomoons-density-spectral-parametri}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        $k_\mathrm{NN}$ & ARI & NMI & Vrijeme izvršavanja [s] \\
+        \hline
+        $3$  & $0.0412 \pm 0.0349$ & $0.0456 \pm 0.0386$ & $0.0434 \pm 0.0152$ \\
+        $4$  & $0.1825 \pm 0.1811$ & $0.2360 \pm 0.1666$ & $0.0973 \pm 0.0334$ \\
+        $5$  & $0.2543 \pm 0.2286$ & $0.3120 \pm 0.1857$ & $0.0888 \pm 0.0230$ \\
+        $6$  & $0.4457 \pm 0.3590$ & $0.4854 \pm 0.3074$ & $0.0769 \pm 0.0172$ \\
+        $7$  & $0.5781 \pm 0.3091$ & $0.5839 \pm 0.2846$ & $0.0716 \pm 0.0185$ \\
+        $10$ & $0.5916 \pm 0.2642$ & $0.5907 \pm 0.2608$ & $0.0474 \pm 0.0089$ \\
+        $15$ & $0.6324 \pm 0.2527$ & $0.6128 \pm 0.2598$ & $0.0371 \pm 0.0069$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Najbolje prosječne konfiguracije DBSCAN-a za dva polumjeseca različite gustine.}
+    \label{tab:twomoons-density-dbscan-parametri}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        $\varepsilon$ & $m$ & ARI & NMI & Vrijeme izvršavanja [s] \\
+        \hline
+        $0.30$ & $8$ & $0.9548 \pm 0.0271$ & $0.9305 \pm 0.0379$ & $0.0021 \pm 0.0001$ \\
+        $0.28$ & $8$ & $0.9453 \pm 0.0303$ & $0.9224 \pm 0.0382$ & $0.0021 \pm 0.0001$ \\
+        $0.25$ & $5$ & $0.9354 \pm 0.0472$ & $0.9112 \pm 0.0523$ & $0.0020 \pm 0.0001$ \\
+        $0.25$ & $8$ & $0.9006 \pm 0.0609$ & $0.8797 \pm 0.0623$ & $0.0020 \pm 0.0001$ \\
+        $0.22$ & $3$ & $0.8990 \pm 0.0789$ & $0.8707 \pm 0.0771$ & $0.0021 \pm 0.0002$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Na jednoj fiksnoj instanci koja je prikazana na slici \ref{fig:twomoons-density-comparison}
+nisu mijenjani početni podaci, nego su samo pretraženi parametri metoda.
+Za tu instancu korišteno je $n=500$, $\sigma_1=0.03$, $\sigma_2=0.20$,
+$s=0.15$ i slučajna početna vrijednost $42$. Rezultati su prikazani u tabeli
+\ref{tab:twomoons-density-jedna-instanca}.
+
+\begin{table}[H]
+    \centering
+    \caption{Najbolji parametri i rezultati za jednu fiksnu instancu dva polumjeseca različite gustine.}
+    \label{tab:twomoons-density-jedna-instanca}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        Metoda & Parametri & ARI & NMI & Vrijeme [s] \\
+        \hline
+        Metoda $k$-sredina & \texttt{random\_state=0} & $0.5467$ & $0.4427$ & $0.0078$ \\
+        Spektralna klasterizacija & $k_\mathrm{NN}=6$ & $0.9840$ & $0.9664$ & $0.0861$ \\
+        DBSCAN & $\varepsilon=0.25,\ m=3$ & $0.9346$ & $0.8917$ & $0.0020$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Razlog zašto spektralna klasterizacija u prosjeku ima loš ARI i NMI u odnosu na DBSCAN je zbog mnogo veza između dva polumjeseca pri kreiranju grafa sličnosti. Zbog malog razmaka u prostoru između dva polumjeseca, najbliži susjedi tačaka na ivicama jednog polumjeseca su tačke u drugom polumjesecu, pa spektralna klasterizacija njih smješta u isti klaster. U primjerima datasetova gdje postoji više jasno razdvojenih klastera različitih gustina, tu spektralna klasterizacija obično bolje radi od DBSCAN metode.
+
+Vratimo se na slučaj polumjeseci istih gustina. 
+Interesantne obrasce možemo uočiti ako iscrtamo vrijednosti
+komponenti svojstvenih vektora. Također ćemo skicirati
+svojstvene vrijednosti kao i dvodimenzionalni spektralni prostor nad kojim
+spektralna klasterizacija radi metodu $k$-sredina.
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/twomoons_spectral_first_5_eigenvectors.png}
+        \caption{Prvih pet svojstvenih vektora normalizovanog Laplasijana.}
+        \label{fig:twomoons-spectral-first-5-eigenvectors}
+    \end{subfigure}
+
+    \vspace{0.3cm}
+
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/twomoons_spectral_eigenvalues_and_embedding.png}
+        \caption{Svojstvene vrijednosti i dvodimenzionalno spektralno preslikavanje.}
+        \label{fig:twomoons-spectral-eigenvalues-embedding}
+    \end{subfigure}
+
+    \caption{Dijagnostički prikazi spektralne klasterizacije za skup dva polumjeseca.}
+    \label{fig:twomoons-spectral-diagnostics}
+\end{figure}
+
+Svaki od svojstvenih vektora \(\psi_k\) (osim prvog trivijalnog) 
+nam daje ideju kako bi on klasterisao skup podataka na \(k\) klastera.
+Iako nije cilj ovakav skup podataka klasterisati na više od dva klastera,
+svojstveni vektori nam daju informaciju o tome kako bi to izgledalo.
+
+Isto tako možemo vidjeti kako izgleda spektralni prostor i zašto metoda $k$-sredina
+može funkcionisati u dimenzijama spektralnog prostora. Ovdje je prikazan spektralni
+prostor u dvije dimenzije, iako naravno dvije dimenzije
+neće uvijek dati jasno razlučive klastere. U tom slučaju, 
+preslikavanje u višedimenzionalan spektralni prostor je neizbježno. 
+
+\subsection{Koncentrične kružnice}
+
+Skup koncentričnih kružnica sastoji se od tačaka raspoređenih oko istog centra, ali na različitim poluprečnicima. 
+Ovaj primjer je još jedan slučaj u kojem metoda \(k\)-sredina ima prirodno ograničenje, 
+jer klasteri nisu razdvojeni prema različitim centrima, 
+nego prema geometrijskoj strukturi.
+
+Očekuje se da nelinearne metode sa dobro izabranim parametrima opet daju dobar rezultat.
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/circles_original.png}
+        \caption{Originalni skup podataka.}
+        \label{fig:circles-original}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/circles_kmeans.png}
+        \caption{Metoda \(k\)-sredina, \texttt{random\_state=0}.}
+        \label{fig:circles-kmeans}
+    \end{subfigure}
+
+    \vspace{0.3cm}
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/circles_spectral.png}
+        \caption{Spektralna klasterizacija, \(k_\mathrm{NN}=7\)}
+        \label{fig:circles-spectral}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/circles_dbscan.png}
+        \caption{DBSCAN, \(\varepsilon=0.28, m=4\).}
+        \label{fig:circles-dbscan}
+    \end{subfigure}
+
+    \caption{Poređenje metoda klasterizacije na koncentričnim kružnicama.}
+    \label{fig:circles-comparison}
+\end{figure}
+
+Rezultati su u skladu sa očekivanjima.
+
+Kao i kod dva polumjeseca, metode su evaluirane pomoću ARI i NMI mjera.
+Prosječni rezultati su dobijeni za vrijednosti radijalnog šuma
+$0.02,0.05,0.08,0.10,0.12$ i slučajne početne vrijednosti $0,1,2$.
+Za spektralnu klasterizaciju mijenjan je broj najbližih susjeda
+$k_\mathrm{NN}\in\{5,7,10,15,20\}$, dok su za DBSCAN mijenjani parametri
+$$\varepsilon\in\{0.10,0.12,0.14,0.16,0.18,0.20,0.24,0.28\}$$ i
+$m\in\{4,5,8,10\}$.
+
+\begin{table}[H]
+    \centering
+    \caption{Prosječni rezultati klasterizacije za skup koncentričnih kružnica.}
+    \label{tab:circles-rezultati}
+    \begin{tabular}{|l|c|c|c|}
+        \hline
+        Metoda & ARI & NMI & Vrijeme izvršavanja [s] \\
+        \hline
+        Metoda $k$-sredina & $0.0011 \pm 0.0028$ & $0.0045 \pm 0.0024$ & $0.0157 \pm 0.0083$ \\
+        Spektralna klasterizacija & $0.3211 \pm 0.2883$ & $0.3999 \pm 0.2996$ & $0.0503 \pm 0.0252$ \\
+        DBSCAN & $0.2779 \pm 0.1818$ & $0.4521 \pm 0.1871$ & $0.0023 \pm 0.0003$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Uticaj broja najbližih susjeda na spektralnu klasterizaciju za koncentrične kružnice.}
+    \label{tab:circles-spectral-parametri}
+    \begin{tabular}{|c|c|c|c|}
+        \hline
+        $k_\mathrm{NN}$ & ARI & NMI & Vrijeme izvršavanja [s] \\
+        \hline
+        $5$  & $0.2418 \pm 0.1547$ & $0.3333 \pm 0.1562$ & $0.0761 \pm 0.0200$ \\
+        $7$  & $0.3247 \pm 0.2165$ & $0.4535 \pm 0.2520$ & $0.0689 \pm 0.0284$ \\
+        $10$ & $0.4727 \pm 0.3459$ & $0.5478 \pm 0.3297$ & $0.0453 \pm 0.0102$ \\
+        $15$ & $0.4062 \pm 0.3550$ & $0.4633 \pm 0.3516$ & $0.0338 \pm 0.0051$ \\
+        $20$ & $0.1603 \pm 0.1915$ & $0.2017 \pm 0.2370$ & $0.0276 \pm 0.0047$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\begin{table}[H]
+    \centering
+    \caption{Najbolje prosječne konfiguracije DBSCAN-a za koncentrične kružnice.}
+    \label{tab:circles-dbscan-parametri}
+    \begin{tabular}{|c|c|c|c|c|}
+        \hline
+        $\varepsilon$ & $m$ & ARI & NMI & Vrijeme izvršavanja [s] \\
+        \hline
+        $0.24$ & $5$ & $0.4134 \pm 0.2340$ & $0.5815 \pm 0.2091$ & $0.0024 \pm 0.0002$ \\
+        $0.28$ & $5$ & $0.4105 \pm 0.4119$ & $0.4691 \pm 0.4099$ & $0.0024 \pm 0.0001$ \\
+        $0.20$ & $4$ & $0.4033 \pm 0.0777$ & $0.5908 \pm 0.0827$ & $0.0025 \pm 0.0003$ \\
+        $0.28$ & $4$ & $0.3974 \pm 0.4289$ & $0.4563 \pm 0.4324$ & $0.0025 \pm 0.0002$ \\
+        $0.20$ & $5$ & $0.3964 \pm 0.0532$ & $0.5815 \pm 0.0597$ & $0.0024 \pm 0.0002$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Za jednu prikazanu instancu skupa podataka sa šumom $0.05$ nisu mijenjani
+početni podaci, nego su samo pretraženi parametri metoda. Rezultati su dati u
+tabeli \ref{tab:circles-jedna-instanca}. Metoda $k$-sredina i dalje ne uspijeva
+prepoznati prstenastu strukturu, dok spektralna klasterizacija i DBSCAN za ovu
+instancu postižu potpuno poklapanje sa stvarnim labelama.
+
+\begin{table}[H]
+    \centering
+    \caption{Najbolji parametri i rezultati za jednu fiksnu instancu koncentričnih kružnica.}
+    \label{tab:circles-jedna-instanca}
+    \begin{tabular}{|l|c|c|c|c|}
+        \hline
+        Metoda & Parametri & ARI & NMI & Vrijeme [s] \\
+        \hline
+        Metoda $k$-sredina & \texttt{random\_state=0} & $-0.0034$ & $0.0008$ & $0.0131$ \\
+        Spektralna klasterizacija & $k_\mathrm{NN}=7$ & $1.0000$ & $1.0000$ & $0.1155$ \\
+        DBSCAN & $\varepsilon=0.28,\ m=4$ & $1.0000$ & $1.0000$ & $0.0020$ \\
+        \hline
+    \end{tabular}
+\end{table}
+
+Izbor parametara spektralne klasterizacije za ovakve skupove podataka utječe mnogo na konačni rezultat.
+Premal broj najbližih susjeda \(k_\mathrm{NN}\) daje više klastera nego poželjno, 
+dok prevelik spaja više klastera koji inače ne bi trebali biti spojeni.
+
+Ako opet pogledamo podjele koje bi nam dali svojstveni vektori \(\psi_k\) za \(k>3\), 
+uočićemo nasilne podjele unutar prstena, koje inače imaju smisla kad bi nam to bio cilj.
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/circles_spectral_first_5_eigenvectors.png}
+        \caption{Prvih pet svojstvenih vektora normalizovanog Laplasijana.}
+        \label{fig:circles-spectral-first-5-eigenvectors}
+    \end{subfigure}
+
+    \vspace{0.3cm}
+
+    \begin{subfigure}{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/circles_spectral_eigenvalues_and_embedding.png}
+        \caption{Svojstvene vrijednosti i dvodimenzionalno spektralno preslikavanje.}
+        \label{fig:circles-spectral-eigenvalues-embedding}
+    \end{subfigure}
+
+    \caption{Dijagnostički prikazi spektralne klasterizacije za skup koncentričnih kružnica.}
+    \label{fig:circles-spectral-diagnostics}
+\end{figure}
+
+Spektralno preslikavanje nam je dalo tri jasno definisana klastera koja je vrlo lahko pronaći.
+
+Ovdje se vrlo jasno vidi moć učenja mnogostrukosti kroz spektralno preslikavanje. 
+Vrlo kompleksne skupove podataka možemo preslikati u alternativni prostor koji je mnogo lakši za dalju analizu. 
+
+\subsection{Četiri Gaussove distribucije}
+
+Treći sintetički primjer sastoji se od tačaka generisanih oko četiri centra, odnosno četiri približno Gaussove distribucije. 
+Za razliku od polumjeseca i kružnica, ovaj skup ima klastere koji su bliži pretpostavkama metode \(k\)-sredina. 
+Zbog toga je ovaj primjer koristan za provjeru situacija u kojima jednostavnija metoda može raditi jednako dobro
+ili bolje od složenijih metoda.
+
+Međutim, ovdje je cilj pokazati efekat normalizovanog i nenormalizovanog Laplasijana nad istim skupom podataka.
+Posmatraju se nenormalizovani Laplasijan \(\mathbf{L}\), simetrični normalizovani Laplasijan \(\mathbf{L}_{sym}\) i random-walk Laplasijan \(\mathbf{L}_{rw}\). 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{slike/distribucija_i_tacke.png}
+    \caption{Četiri Gaussove distribucije i generisane tačke (ulazni skup podataka).}
+    \label{fig:gauss4-distribucija-i-tacke}
+\end{figure}
+
+U nastavku su prikazani spektri i prva četiri svojstvena vektora za tri varijante Laplasijana, kao i vizuelizacija tačaka obojenih po vrijednostima odgovarajućih svojstvenih vektora.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.8\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/laplacian_first_4_eigenvectors.png}
+        \caption{Prva četiri svojstvena vektora za \(\mathbf{L}\).}
+        \label{fig:gauss4-L-eigenvectors}
+    \end{subfigure}
+    \begin{subfigure}{0.8\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/laplacian_points_colored_by_first_4_eigenvectors.png}
+        \caption{Tačke obojene po \(\psi_1,\ldots,\psi_4\) za \(\mathbf{L}\).}
+        \label{fig:gauss4-L-colored}
+    \end{subfigure}
+
+    \caption{Nenormalizovani Laplasijan \(\mathbf{L}=\mathbf{D}-\mathbf{W}\).}
+    \label{fig:gauss4-L}
+\end{figure}
+
+Za nenormalizovani Laplasijan \(\mathbf{L}\), podjele u klastere su vrlo nepouzdane i mutne. 
+To se još jasnije vidi na slici \ref{fig:gauss4-L-colored}, gdje su tačke većinom obojene vrlo sličnom nijansom.
+Međutim, situacija je jasnija sa normalizovanim Laplasijanom.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.8\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/normalized_laplacian_first_4_eigenvectors.png}
+        \caption{Prva četiri svojstvena vektora za \(\mathbf{L}_{sym}\).}
+        \label{fig:gauss4-Lsym-eigenvectors}
+    \end{subfigure}
+    \begin{subfigure}{0.8\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/normalized_laplacian_points_colored_by_first_4_eigenvectors.png}
+        \caption{Tačke obojene po \(\psi_1,\ldots,\psi_4\) za \(\mathbf{L}_{sym}\).}
+        \label{fig:gauss4-Lsym-colored}
+    \end{subfigure}
+
+    \caption{Simetrični normalizovani Laplasijan \(\mathbf{L}_{sym}=\mathbf{I}-\mathbf{D}^{-1/2}\mathbf{W}\mathbf{D}^{-1/2}\).}
+    \label{fig:gauss4-Lsym}
+\end{figure}
+
+Simetrični normalizovani Laplasijan daje izraženije i pouzdanije podjele za ovaj slučaj.
+Razlog tome je izraz koji se krije iza njegove kvadratne forme.
+
+\begin{equation}
+    \mathbf{f}^{T}\mathbf{L}_{sym}\mathbf{f}
+    =
+    \sum_{\{i,j\}\in E}
+    \left(
+    \frac{f(i)}{\sqrt{d_G(i)}}
+    -
+    \frac{f(j)}{\sqrt{d_G(j)}}
+    \right)^2
+\end{equation}
+
+Faktori \(\sqrt{d_G(i)}\) i \(\sqrt{d_G(j)}\) uvode normalizaciju po stepenu čvorova.   
+Bez ove normalizacije, čvorovi sa velikim stepenom, odnosno tačke koje imaju mnogo veza u 
+grafu, imali bi veći uticaj na vrijednost kvadratne forme samo zato što su gušće          
+povezani. Dijeljenjem vrijednosti \(f(i)\) sa \(\sqrt{d_G(i)}\) smanjuje se dominacija    
+takvih čvorova i poređenje između susjednih čvorova postaje uravnoteženije. Na taj način  
+simetrični normalizovani Laplasijan ne posmatra samo apsolutnu razliku vrijednosti        
+funkcije na susjednim čvorovima, nego tu razliku prilagođava lokalnoj gustini grafa. To   
+je posebno korisno kada različiti dijelovi podataka imaju različite gustine, jer klasteri 
+sa mnogo unutrašnjih veza ne preuzimaju neproporcionalno veliki uticaj na spektralno      
+preslikavanje.
+
+Nije daleko različita slika kod random-walk Laplasijana.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.8\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/rw_laplacian_first_4_eigenvectors.png}
+        \caption{Prva četiri svojstvena vektora za \(\mathbf{L}_{rw}\).}
+        \label{fig:gauss4-Lrw-eigenvectors}
+    \end{subfigure}
+    \begin{subfigure}{0.8\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/rw_laplacian_points_colored_by_first_4_eigenvectors.png}
+        \caption{Tačke obojene po \(\psi_1,\ldots,\psi_4\) za \(\mathbf{L}_{rw}\).}
+        \label{fig:gauss4-Lrw-colored}
+    \end{subfigure}
+
+    \caption{Random-walk Laplasijan \(\mathbf{L}_{rw}=\mathbf{I}-\mathbf{D}^{-1}\mathbf{W}\).}
+    \label{fig:gauss4-Lrw}
+\end{figure}
+
+Kod random-walk Laplasijana se normalizacija pojavljuje kroz matricu \(\mathbf{D}^{-1}\mathbf{W}\), čiji je element
+\begin{equation}
+    P_{ij}=\frac{W_{ij}}{d_G(i)}.
+\end{equation}
+Ova matrica se može posmatrati kao matrica prelaza nasumične šetnje po grafu 
+(jer se ova metoda oslanja na koncept Markovljevih lanaca iz teorije vjerovatnoće): 
+iz čvora \(i\) prelazi se u susjedni čvor \(j\) sa vjerovatnoćom proporcionalnom
+težini grane \(W_{ij}\), ali podijeljenom ukupnim stepenom čvora \(i\). 
+Zbog toga čvorovi sa velikim brojem veza ne dominiraju automatski, 
+jer se njihove veze posmatraju relativno u odnosu na sve veze koje 
+iz tog čvora izlaze.
+
+Možemo zaključiti da kod spektralne klasterizacije vrijedi istražiti druge forme Laplasijana kako bismo dobili izraženije i pouzdanije klastere. 
+
+\section{Segmentacija slika spektralnim metodama}
+
+Segmentacija slika predstavlja prirodnu primjenu spektralne teorije grafova. U ovom slučaju pikseli slike se posmatraju kao čvorovi grafa, dok težine grana opisuju sličnost između piksela. Sličnost se može definisati na osnovu boje ili intenziteta, ali i na osnovu prostorne blizine piksela u slici.
+
+Rezultati se prikazuju vizuelno: originalna slika skalirana na manju rezoluciju se poredi sa slikom na kojoj su pikseli obojeni prema dobijenom segmentu.
+
+Očekuje se da spektralne metode mogu izdvojiti smislene regione slike, posebno kada težine grafa kombinuju prostornu blizinu i sličnost boje. 
+Također se očekuje da klasteri prate konture objekata na slici, i da se ugrubo mogu prepoznati objekti od interesa na slici.
+
+\subsection{Konstrukcija grafa piksela i implementacija}
+
+Ovakav pristup je povezan sa metodom normalizovanih rezova za segmentaciju slika \cite{shimalik2000normalized}.
+
+Neka je slika predstavljena matricom piksela dimenzija \(h \times w\). Svaki piksel posmatra se kao jedan čvor grafa, pa je ukupan broj čvorova \(n=hw\). Piksel na poziciji \((r,c)\) dobija indeks \(i=rw+c\), a sa \(\mathbf{x}_i \in [0,1]^3\) označavamo njegov RGB vektor. U implementaciji se piksel ne povezuje sa svim ostalim pikselima, nego samo sa prostornim susjedima u gridu slike. Ako su pikseli \(i\) i \(j\) susjedi, težina grane definiše se Gaussovom sličnošću boje:
+\begin{equation}
+    W_{ij}
+    =
+    \exp\left(
+        -\frac{\|\mathbf{x}_i-\mathbf{x}_j\|^2}{2\sigma_{c}^{2}}
+    \right),
+\end{equation}
+dok je \(W_{ij}=0\) ako pikseli nisu susjedi. Parametar \(\sigma_c\) određuje koliko brzo opada sličnost kada se RGB vrijednosti dva susjedna piksela razlikuju. Na osnovu ove matrice sličnosti računa se normalizovani Laplasijan \(\mathbf{L}_{sym}=\mathbf{I}-\mathbf{D}^{-1/2}\mathbf{W}\mathbf{D}^{-1/2}\), zatim njegovi najmanji svojstveni vektori, a segmenti se dobijaju primjenom metode \(k\)-sredina u spektralnom prostoru.
+
+\begin{lstlisting}[frame=single,language=Python,numbers=left, numberstyle=\tiny, xleftmargin=0.05\textwidth, xrightmargin=0.05\textwidth, basicstyle=\ttfamily\scriptsize, caption=Konstrukcija matrice sličnosti za sliku]
+def build_grid_similarity(rgb_img, sigma=0.12, connectivity=4):
+    h, w, _ = rgb_img.shape
+    n = h * w
+
+    if connectivity == 4:
+        offsets = [(0, 1), (1, 0)]
+    elif connectivity == 8:
+        offsets = [(0, 1), (1, 0), (1, 1), (1, -1)]
+    else:
+        raise ValueError("connectivity mora biti 4 ili 8")
+
+    rows, cols, vals = [], [], []
+    for y in range(h):
+        for x in range(w):
+            i = y * w + x
+            for dy, dx in offsets:
+                yy, xx = y + dy, x + dx
+                if 0 <= yy < h and 0 <= xx < w:
+                    j = yy * w + xx
+                    dist = np.linalg.norm(rgb_img[y, x] - rgb_img[yy, xx])
+                    weight = np.exp(-(dist ** 2) / (2 * sigma ** 2))
+                    rows.extend([i, j])
+                    cols.extend([j, i])
+                    vals.extend([weight, weight])
+
+    return csr_matrix((vals, (rows, cols)), shape=(n, n))
+\end{lstlisting}
+
+\begin{lstlisting}[frame=single,language=Python,numbers=left, numberstyle=\tiny, xleftmargin=0.05\textwidth, xrightmargin=0.05\textwidth, basicstyle=\ttfamily\scriptsize, caption=Spektralna segmentacija slike]
+def normalized_laplacian(W):
+    degrees = np.asarray(W.sum(axis=1)).ravel()
+    degrees[degrees == 0] = 1e-12
+    D_inv_sqrt = diags(1.0 / np.sqrt(degrees))
+    I = diags(np.ones(W.shape[0]))
+    return I - D_inv_sqrt @ W @ D_inv_sqrt
+
+W = build_grid_similarity(arr, sigma=sigma_color,
+                          connectivity=connectivity)
+L_sym = normalized_laplacian(W)
+
+n_eigs = max(n_eigenvectors, n_clusters)
+eigenvalues, eigenvectors = eigsh(L_sym, k=n_eigs, which="SM")
+order = np.argsort(eigenvalues)
+eigenvectors = eigenvectors[:, order]
+
+embedding = eigenvectors[:, 1:n_clusters]
+embedding = embedding / (np.linalg.norm(
+    embedding, axis=1, keepdims=True
+) + 1e-12)
+
+labels = KMeans(
+    n_clusters=n_clusters,
+    n_init=20,
+    random_state=42
+).fit_predict(embedding)
+label_img = labels.reshape(h, w)
+\end{lstlisting}
+
+Na idućim primjerima je svaki klaster obojen prosječnom bojom njegovih članova.
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/maca_original.png}
+        \caption{Originalna slika.}
+        \label{fig:maca-original}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/maca_segmentation.png}
+        \caption{Spektralna segmentacija, $k=10$.}
+        \label{fig:maca-segmentation}
+    \end{subfigure}
+
+    \caption{Segmentacija slike mačke spektralnom metodom.}
+    \label{fig:maca-segmentation-comparison}
+\end{figure}
+
+Nije na odmet prikazati šta nam otkriva prvih nekoliko svojstvenih vektora. 
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.95\textwidth]{slike/maca_eigenvectors.png}
+    \caption{Prvih nekoliko svojstvenih vektora normalizovanog Laplasijana za sliku mačke.}
+    \label{fig:maca-eigenvectors}
+\end{figure}
+
+Za sliku \ref{fig:maca-segmentation-comparison} vidimo da je svaki svojstveni vektor 
+zadužen za razlučivanje nekog dijela mačke od pozadine.
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/maca2_original.png}
+        \caption{Originalna slika.}
+        \label{fig:maca2-original}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/maca2_segmentation.png}
+        \caption{Spektralna segmentacija, $k=10$.}
+        \label{fig:maca2-segmentation}
+    \end{subfigure}
+
+    \caption{Segmentacija druge slike mačke spektralnom metodom.}
+    \label{fig:maca2-segmentation-comparison}
+\end{figure}
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/maca4_original.png}
+        \caption{Originalna slika.}
+        \label{fig:maca4-original}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/maca4_segmentation.png}
+        \caption{Spektralna segmentacija, $k=30$.}
+        \label{fig:maca4-segmentation}
+    \end{subfigure}
+
+    \caption{Segmentacija treće slike mačke spektralnom metodom.}
+    \label{fig:maca4-segmentation-comparison}
+\end{figure}
+
+Prethodni primjer je malo teži za spektralnu klasterizaciju, jer mačka i pozadina nisu jasno razlučivi.
+
+\begin{figure}[H]
+    \centering
+
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/cesta_original.png}
+        \caption{Originalna slika.}
+        \label{fig:cesta-original}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/cesta_segmentation.png}
+        \caption{Spektralna segmentacija, $k=10$.}
+        \label{fig:cesta-segmentation}
+    \end{subfigure}
+
+    \caption{Segmentacija slike ceste spektralnom metodom.}
+    \label{fig:cesta-segmentation-comparison}
+\end{figure}
+
+Navedeni primjer sa slikom ceste pokazuje vrijednost segmentacije u scenama gdje       
+postoje jasno odvojene prostorne cjeline, kao što su cesta, nebo, vegetacija i okolni     
+objekti. Ako pikseli unutar istog regiona imaju slične boje i nalaze se prostorno blizu,  
+spektralna segmentacija ih može grupisati u zajedničke segmente.
+
+Inače, u interesu inženjera je da razbiju problem na jednostavnije, lakše shvatljive podprobleme. 
+Postoji klasa problema koja se rješava tehnikom zvanom \textit{zavadi pa vladaj}, 
+i spektralna (kao i bilo druga forma) klasterizacija nas stavlja korak bliže tome. 
+
+\section{Taksi vožnje u New Yorku}
+
+Kao realni skup podataka koristi se skup žutih taksi vožnji u New Yorku za januar 2025. godine \cite{nyctlc2025tripdata}. Svaki zapis u skupu podataka predstavlja jednu realizovanu vožnju i sadrži, između ostalog, vrijeme početka i završetka vožnje, identifikator početne zone \texttt{PULocationID}, identifikator završne zone \texttt{DOLocationID}, broj putnika, pređenu udaljenost, iznos karte i druge finansijske atribute. U ovoj analizi nisu korištene pojedinačne GPS koordinate, nego već agregirane taksi zone. Zbog toga se svaka vožnja može posmatrati kao usmjerena veza od jedne zone ka drugoj.
+
+Prostorna osnova analize su službene taksi zone grada \cite{nyctlc2025tripdata}, prikazane na slici \ref{fig:nyc-base-map}. Umjesto klasterisanja pojedinačnih vožnji, klasterišu se zone. Time se problem pretvara u problem klasterisanja grafa: čvorovi grafa su taksi zone, a težine grana opisuju intenzitet kretanja između zona.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.72\textwidth]{slike/nyc_base_map.png}
+    \caption{Mapa New York taksi zona.}
+    \label{fig:nyc-base-map}
+\end{figure}
+
+Prije klasterizacije, posmatraćemo aktivnost pojedinačnih taksi zona, kako bismo
+stekli osjećaj o tome kakve klastere očekujemo. Na slici \ref{fig:taxi-pickup-dropoff-heatmaps} je prikazana toplotna mapa taksi zone gdje su aktivnije one koje 
+su najčešće ishodište ili odredište vožnji.
+Logaritamska skala je pogodna jer je broj vožnji veoma neujednačen: 
+centralne zone Manhattana i aerodromske zone imaju znatno veću aktivnost od perifernih dijelova grada.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/pickup_heatmap_log.png}
+        \caption{Pickup aktivnost.}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/dropoff_heatmap_log.png}
+        \caption{Dropoff aktivnost.}
+    \end{subfigure}
+    \caption{Logaritamske heatmape početnih i završnih zona taksi vožnji.}
+    \label{fig:taxi-pickup-dropoff-heatmaps}
+\end{figure}
+
+Postupak konstrukcije grafa urađen je u nekoliko koraka. 
+Prvo se podaci dijele po vremenskim periodima dana, jer jutarnji, dnevni i večernji obrasci kretanja vjerovatno nemaju istu strukturu. 
+Za svaki period formira se matrica tokova \(F\), gdje je element \(F_{ij}\) jednak broju vožnji koje počinju u zoni \(i\), a završavaju u zoni \(j\). Pošto je cilj pronaći zone koje su međusobno funkcionalno povezane, a ne smjer dominacije, matrica se simetrizuje:
+\[
+    A = F + F^T.
+\]
+Na ovaj način se vožnje iz \(i\) u \(j\) i iz \(j\) u \(i\) posmatraju kao ukupna povezanost dvije zone.
+
+Direktno korištenje matrice \(A\) nije dovoljno pogodno, jer bi najaktivnije zone, posebno centralni Manhattan i aerodromi, dominirale rezultatom samo zbog velikog apsolutnog broja vožnji. Zato se uvodi normalizovana matrica sličnosti
+\[
+    W_{ij}=\frac{A_{ij}}{\sqrt{a_i a_j}},
+\]
+pri čemu je \(a_i\) ukupna aktivnost zone \(i\), odnosno zbir svih pickup i dropoff vožnji te zone. Ova normalizacija smanjuje uticaj samog obima prometa i više naglašava relativnu povezanost zona.
+
+Prije računanja Laplasijana dodatno su filtrirane zone sa manje od 50 ukupnih vožnji u posmatranom vremenskom periodu. Ove zone imaju premalo podataka da bi njihova povezanost bila pouzdano interpretirana, pa bi nekoliko slučajnih vožnji moglo nesrazmjerno uticati na klasterizaciju.
+
+Nad matricom sličnosti \(W\) formira se matrica stepena \(D\), gdje je \(D_{ii}=\sum_j W_{ij}\), a zatim simetrični normalizovani Laplasijan
+\[
+    L_{sym}=I-D^{-1/2}WD^{-1/2}.
+\]
+Normalizovani Laplasijan je korišten zato što graf taksi zona ima veoma neujednačene stepene: neke zone imaju hiljade veza, dok periferne zone imaju mali broj vožnji. 
+Normalizacija po stepenu čvora smanjuje uticaj te razlike i daje stabilnije klastere. Nakon toga se računaju najmanji svojstveni vektori Laplasijana, 
+oni se koriste kao novo spektralno predstavljanje zona, 
+a konačna podjela dobija se metodom \(k\)-sredina u tom prostoru.
+
+Pojednostavljena implementacija ovog postupka prikazana je u nastavku.
+
+\begin{lstlisting}[frame=single,language=Python,numbers=left, numberstyle=\tiny, xleftmargin=0.05\textwidth, xrightmargin=0.05\textwidth, basicstyle=\ttfamily\scriptsize, caption=Konstrukcija grafa taksi tokova]
+def build_flow_graph(trips, location_ids):
+    id_to_idx = {loc_id: i for i, loc_id in enumerate(location_ids)}
+    n = len(location_ids)
+
+    valid = trips[
+        trips["PULocationID"].isin(id_to_idx)
+        & trips["DOLocationID"].isin(id_to_idx)
+        & (trips["PULocationID"] != trips["DOLocationID"])
+    ]
+
+    pu = valid["PULocationID"].map(id_to_idx).to_numpy()
+    do = valid["DOLocationID"].map(id_to_idx).to_numpy()
+
+    F = np.zeros((n, n))
+    np.add.at(F, (pu, do), 1.0)
+
+    A = F + F.T
+    np.fill_diagonal(A, 0.0)
+
+    activity = F.sum(axis=1) + F.sum(axis=0)
+    safe_activity = activity.copy()
+    safe_activity[safe_activity == 0] = 1e-12
+
+    W = A / np.sqrt(np.outer(safe_activity, safe_activity))
+    return W, activity
+\end{lstlisting}
+
+\begin{lstlisting}[frame=single,language=Python,numbers=left, numberstyle=\tiny, xleftmargin=0.05\textwidth, xrightmargin=0.05\textwidth, basicstyle=\ttfamily\scriptsize, caption=Spektralna klasterizacija taksi zona]
+def taxi_spectral_clustering(W, activity, k, min_activity=50):
+    active = activity >= min_activity
+    W_active = W[np.ix_(active, active)]
+
+    degrees = W_active.sum(axis=1)
+    degrees[degrees == 0] = 1e-12
+
+    D_inv_sqrt = np.diag(1.0 / np.sqrt(degrees))
+    L_sym = np.eye(W_active.shape[0]) - D_inv_sqrt @ W_active @ D_inv_sqrt
+
+    eigenvalues, eigenvectors = eigh(L_sym)
+    U = eigenvectors[:, np.argsort(eigenvalues)[:k]]
+    U = U / (np.linalg.norm(U, axis=1, keepdims=True) + 1e-12)
+
+    active_labels = KMeans(n_clusters=k, n_init=50,
+                           random_state=42).fit_predict(U)
+
+    labels = np.full(len(activity), -1)
+    labels[active] = active_labels
+    return labels
+\end{lstlisting}
+
+Na osnovu toplotnih mapa možemo probati predvidjeti prva dva klastera: 
+jedan od njih će sigurno biti Manhattan, a drugi ostatak New Yorka, čisto na
+osnovu obimne aktivnosti unutar Manhattana.
+
+Na slici \ref{fig:taxi-flow-clusters-evening-k23} prikazana je podjela za \(k=2\) i \(k=3\). 
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/taxi_flow_clusters_normalized_vece_k2.png}
+        \caption{\(k=2\).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/taxi_flow_clusters_normalized_vece_k3.png}
+        \caption{\(k=3\).}
+    \end{subfigure}
+    \caption{Spektralna klasterizacija taksi zona u večernjem periodu za \(k=2\) i \(k=3\).}
+    \label{fig:taxi-flow-clusters-evening-k23}
+\end{figure}
+
+Možemo vidjeti da nam je predikcija tačna i da su prva dva klastera većinom Manhattan i ostatak New Yorka.
+Za \(k=3\), izdvaja se dio Bronxa od ostatka mape.
+
+Važno je naglasiti da podjela koju dobijemo za $k=3$ neće nužno podijeliti jedan od postojećih klastera za $k=2$ na dva dodatna klastera kako bi se dobilo ukupno 3 klastera. Sasvim je moguće na takav način raditi klasterizaciju: da rekurzivno dijelimo klastere na dva podklastera, pri tome dajući prioritet dijeljenja većim klasterima. Ovakav način klasterizacije zahtijeva rekonstruisanje grafa sličnosti nakon svake podjele i ponovnu dekompoziciju na svojstvene vrijednosti. Ovo nije princip po kojem radi spektralna klasterizacija, što je vidljivo na slici \ref{fig:taxi-flow-clusters-evening-k23} zbog taksi zona koje su za $k=2$ pripadale klasteru Manhattana, a za $k=3$ više ne pripadaju.
+
+Interesantna stvar se dešava kada klasteriziramo na četiri klastera. 
+Na slici \ref{fig:taxi-k4-boroughs-comparison} prikazana je spektralna klasterizacija za \(k=4\), zajedno sa administrativnom podjelom New Yorka po općinama.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/taxi_flow_clusters_normalized_vece_k4.png}
+        \caption{Spektralna klasterizacija, \(k=4\).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/nyc_boroughs.png}
+        \caption{Administrativna podjela po općinama.}
+    \end{subfigure}
+    \caption{Poređenje spektralne klasterizacije za \(k=4\) sa administrativnom podjelom New Yorka.}
+    \label{fig:taxi-k4-boroughs-comparison}
+\end{figure}
+
+Iz ovakve klasterizacije možemo saznati činjenicu da se većinom taksi vožnje
+kreću unutar administrativnih zona Manhattana, Bronxa, Brooklyna, Queensa i Staten Islanda. 
+Još interesantnija činjenica je da svojstveni
+vektori pronalaskom najmanjeg reza mogu odrediti koliko ima međuklasterskog saobraćaja. 
+Ova informacijaje bitna za aerodromske zone, jer prirodno očekujemo da će najgušće 
+povezan klaster biti upravo aerodromske zone. Njihov utjecaj možemo vidjeti za \(k=6\).
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/taxi_flow_clusters_normalized_vece_k5.png}
+        \caption{\(k=5\).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{slike/taxi_flow_clusters_normalized_vece_k6.png}
+        \caption{\(k=6\).}
+    \end{subfigure}
+    \caption{Spektralna klasterizacija taksi zona u večernjem periodu za \(k=5\) i \(k=6\).}
+    \label{fig:taxi-flow-clusters-evening-k56}
+\end{figure}
+
+Za \(k=5\), u odnosu na prethodne slike, se Manhattan razdvojio na 
+dva funkcionalna dijela, približno sjeverni i južni.
+
+Međutim, za \(k=6\), vidimo podjelu Queensa na dva dijela, i to dvije aerodromske zone.
+Velik broj nadolazećih putnika u New York se rasprši od aerodroma na obližnje zone, i time se
+između njih stvara jaka povezanost u smislu broja taksi vožnji.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.75\textwidth]{slike/jfk_cluster_vece_pickup_dropoff_balance.png}
+    \caption{Balans pickup i dropoff vožnji u Queens klasteru.}
+    \label{fig:jfk-evening-balance}
+\end{figure}
+
+Intuitivno, ova podjela ima smisla. Neće biti mnogo vožnji od aerodroma LaGuardia prema dijelu Queensa bližem JFK aerodromu, i obratno. Kako je očekivan visok promet oko aerodroma, očigledno je da će se eventualno za neko $k$ razdvojiti.
+
+\begin{center}
+\vspace{0.5cm}
+*\hspace{2cm}*\hspace{2cm}*
+\vspace{0.3cm}
+\end{center}
+
+U ovom poglavlju prikazana je praktična primjena spektralne klasterizacije na nekoliko različitih tipova podataka. 
+Kroz sintetičke skupove, pokazano je da spektralna klasterizacija može uspješno prepoznati nelinearnu strukturu podataka različitih gustina. Kroz segmentaciju slika je pokazana još jedna primjena
+spektralnih metoda nad matricom sličnosti piksela slike.
+
+
+Najvažniji primjer u ovom poglavlju bila je analiza taksi vožnji u New Yorku, odakle su proizišli
+klasteri koji se većinom poklapaju sa administrativnim granicama općina New Yorka.
+Analiza za različit broj podjela taksi zona pokazala je kako se gruba podjela grada postepeno razlaže na detaljnije funkcionalne cjeline.
+Ovi eksperimenti potvrđuju glavnu prednost spektralne klasterizacije: 
+mogućnost da se složeni podaci predstave grafom i zatim analiziraju
+kroz spektar Laplasijana. Takav pristup omogućava pronalaženje 
+strukture koja nije uvijek vidljiva u originalnom prostoru podataka.
+
+\chapter*{Zaključak}
+
+Spektralna teorija grafova pokazuje da se važne osobine grafa mogu proučavati preko svojstvenih vrijednosti i svojstvenih vektora matrica pridruženih grafu. U ovom radu naglasak je stavljen na Laplasijan grafa, jer on prirodno povezuje strukturu grafa sa pojmovima promjene, povezanosti i particionisanja. Laplasijan mjeri razlike vrijednosti funkcije između susjednih čvorova, pa njegove male svojstvene vrijednosti i odgovarajući svojstveni vektori opisuju globalnu strukturu grafa.
+Pokazano je da broj nultih svojstvenih vrijednosti Laplasijana odgovara broju povezanih komponenti grafa. Posebno je obrađena Fiedlerova vrijednost, koja opisuje algebarsku povezanost, te Fiedlerov vektor, koji omogućava približno particionisanje grafa. Na taj način se problem podjele grafa može posmatrati kroz metode linearne algebre.
+
+U praktičnom dijelu rada spektralna klasterizacija predstavljena je kao primjena ove teorije. Podaci se modeliraju grafom sličnosti, zatim se pomoću svojstvenih vektora Laplasijana preslikavaju u spektralni prostor, gdje je struktura klastera često jasnija. Na sintetičkim skupovima podataka pokazano je da spektralna klasterizacija može prepoznati nelinearne oblike, poput polumjeseca i koncentričnih kružnica. Primjene na segmentaciju slika i analizu taksi vožnji u New Yorku pokazale su da se isti pristup može koristiti i na realnim grafovskim podacima. Kod slika čvorovi predstavljaju piksele, dok kod taksi vožnji predstavljaju gradske zone. Dobijeni rezultati pokazuju da spektar Laplasijana može otkriti smislene regione, funkcionalne cjeline i skrivene obrasce povezanosti.
+
+\section*{Ostvareni ciljevi završnog rada}
+
+U radu su uvedeni potrebni pojmovi iz linearne algebre i teorije grafova, definisane su matrice pridružene grafu i objašnjena je uloga Laplasijana. Obrađena je veza između spektra Laplasijana i povezanosti grafa, implementirana je spektralna klasterizacija i upoređena sa klasičnim metodama na više skupova podataka.
+
+Glavni zaključak je da spektralna teorija grafova daje zajednički okvir za različite probleme: particionisanje grafova, klasterizaciju tačaka, segmentaciju slika i analizu tokova u mreži. Njena moć je u tome što složenu strukturu podataka predstavlja grafom, a zatim je analizira kroz spektar Laplasijana. Ipak, metoda ima ograničenja. Rezultati zavise od konstrukcije grafa sličnosti, izbora parametara i vrste Laplasijana, dok računanje svojstvenih vektora može biti zahtjevno za velike skupove podataka.
+
+Jedan mogući pravac daljeg rada jeste primjena spektralne klasterizacije u sistemima za grafovski
+ RAG
+   (\textit{Graph Retrieval-Augmented Generation, GRAG}). U takvim sistemima se znanje predstavlja kao graf znanja u kojem čvorovi predstavljaju entitete, tabele, atribute ili dokumente, dok grane predstavljaju relacije među njima. Ovakvi grafovi se mogu izgraditi preko relacije između tabela unutar baza podataka preko stranih ključeva. GRAG ima prednost nad RAG metodom jer dohvaća kontekst za generativne modele ne samo na osnovu semantičke sličnosti, nego objektivne sličnosti koja je prethodno modelirana grafom znanja. Spektralna klasterizacija tada može pomoći u
+ pronalasku
+   tematski ili semantički povezanih dijelova grafa, čime se pretraga relevantnog konteksta za
+ generativni
+   model može ograničiti na manji i smisleniji podgraf. Na taj način se izoštrava kontekst i smanjuje količina nepotrebnih
+   informacija u upitu. Ovakav smjer je povezan sa novijim pristupima koji kombinuju velike
+ jezičke
+   modele i grafove znanja radi pouzdanijeg dohvaćanja i generisanja odgovora \cite{edge2024graphrag}.

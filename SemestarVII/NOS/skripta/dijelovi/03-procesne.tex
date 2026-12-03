@@ -1,0 +1,130 @@
+% ============================================================
+\section{Procesne virtualne mašine}
+% ============================================================
+\begin{brief}{Brief: Procesne VM}{34--48}
+\textbf{O čemu je:} VM koja izvršava \emph{jedan gostujući proces} i mapira gosta na domaćina na nivou \textbf{ABI}
+(npr.\ Windows program na Linux desktopu). Poglavlje prolazi kroz probleme koje takva VM mora riješiti:
+kompatibilnost, memoriju, samomodifikujući kod, prekide, sistemske pozive, kodni keš -- pa dva primjera (Wabi, WoW64).
+\begin{itemize}
+  \item Kompatibilnost \str{34--35}; struktura (komponente) \str{35--36}
+  \item Mapiranje memorije, 3 slučaja \str{36--39}; samoref./samomod.\ kod \str{39--41}
+  \item Prekidi, precizni prekidi, side table \str{41--43}; OS pozivi \str{44}; kodni keš \str{44--46}
+  \item Wabi \str{46--47}; WoW64 \str{47--48}; \textbf{Zadatak} \str{48} (Dio II, \S\ref{sec:z-proc})
+\end{itemize}
+\end{brief}
+
+\subsection{Problem kompatibilnosti \secstr{34--35}}
+\pojam{Kompatibilnost}: dva sistema su kompatibilna ako za istu sekvencu ulaza daju istu sekvencu izlaza
+(memorija, registri, periferija).
+\begin{itemize}
+  \item \pojam{Funkcionalna} -- isti rezultati. \pojam{Performansna} -- i ista brzina (bitno kod igara). Za VM je važnija funkcionalna.
+  \item \pojam{Kompatibilnost iznutra} -- za \emph{sve} moguće ulazne sekvence (npr.\ Pentium za sve 8086--486 instrukcije, hardverski).
+        Softverski uključuje i samomodifikujući kod $\Rightarrow$ isključuje statičku BT.
+  \item \pojam{Kompatibilnost spolja} -- za dobro definisan \emph{podskup} ulaza (garantuje rad npr.\ MS Office-a).
+        \textbf{Ovo je cilj procesnih VM.}
+\end{itemize}
+
+\subsection{Struktura procesne VM \secstr{35--36}}
+\par\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Emulacijski pogon} & najvažniji; prevodi gostujući mašinski jezik u domaćinski (interpreter ili BT -- i uz BT treba interpreter zbog dinamičke translacije)\\
+\textbf{Memorijska slika aplikacije} & program i podaci gosta u izvornom formatu\\
+\textbf{Inicijalizacijska komp.} & alocira memoriju, učitava sliku, inicijalizuje strukture i signale\\
+\textbf{Cache menadžer} & čuva prevedene blokove; kad se memorija potroši izbacuje manje korištene (RISC domaćin = više instrukcija = više memorije)\\
+\textbf{Emulator OS poziva} & presreće sistemske pozive gosta i zamjenjuje ih rutinama s istim ulazom/izlazom, ali na domaćinskim pozivima\\
+\textbf{Emulator izuzetaka} & prati signale domaćina; ako ih gost registrovao $\to$ obrađivač u emuliranom kodu, inače emulira odgovor. Signal tek po završetku sekvence koja emulira jednu gostujuću instrukciju\\
+\bottomrule
+\end{tabularx}
+Za razliku od sistemskih VM: \textbf{nema kopije gostujućeg OS ni emulacije periferije}.
+
+\subsection{Mapiranje memorijskog prostora \secstr{36--39}}
+Registri gosta $\to$ memorija/registri domaćina; memorija gosta $\to$ virtualni adresni prostor domaćina. Tri slučaja:
+\begin{enumerate}
+  \item \textbf{Runtime + gost $\le$ domaćin} -- najpovoljnije; adresa domaćina = adresa gosta + konstanta (ili ista), može i MMU/relokacijski registar.
+  \item \textbf{Gost $>$ domaćin} -- \textbf{softversko prevođenje adresa}: softverska tablica stranica, više instrukcija po pristupu,
+        emulacijski pogon mora imati punu virtualnu memoriju (npr.\ MC68000 s 4\,GB na 80286 sa 16\,MB). Kod koji se izvršava pri
+        \emph{svakom} pristupu memoriji (R1 = gostujuća adresa, R30 = baza tabele) \str{38}:
+\begin{ppccode}
+srwi r29,r1,16     ; shift r1 right by 16 (broj bloka)
+slwi r29,r29,2     ; convert to a byte address (indeks*4)
+lwzx r29,r29,r30   ; load block location in host memory
+slwi r28,r1,16     ; shift left/right to zero out
+srwi r28,r28,16    ;   source block number (ostaje pomak)
+slwi r29,r29,16    ; shift up target block number
+or   r29,r28,r29   ; form address
+lwz  r2,0(r29)     ; do load
+\end{ppccode}
+        Veća alokacijska jedinica $\Rightarrow$ manja tablica.
+  \item \textbf{Gost = domaćin} -- nema mjesta za runtime $\Rightarrow$ svodi se na slučaj 2.
+\end{enumerate}
+\textbf{Zaštita} \str{38--39}: softversko mapiranje -- u tablici označiti stranice zabranjene za upis.
+Hardversko -- runtime traži privilegije od domaćinskog OS (\code{map}/\code{unmap}); upis $\to$ greška zaštite $\to$ npr.\ \code{SIGSEGV} runtime-u.
+Različite veličine stranica gosta i domaćina $\Rightarrow$ miješanje koda i podataka: stranica prvo read-only, na prvi upis postaje upisiva (kod u njoj ostaje nezaštićen).
+
+\subsection{Samoreferencirajući i samomodifikujući kod \secstr{39--41}}
+\begin{itemize}
+  \item \pojam{Samoreferencirajući} (čita svoje instrukcije): interpretiranje -- nema problema; BT -- čuva se i original, čita se iz originala.
+  \item \pojam{Samomodifikujući}: original se \textbf{zaštiti od upisa}; pri upisu se stranica ponovo prevodi.
+  \item \pojam{Pseudo-samomodifikujući}: upis u podatke koji dijele stranicu s kodom (ili NOP preko NOP) lažno aktivira retranslaciju.
+        Ako stranica često pravi grešku: prevedi je, proglasi upisivom, a na početak prevedenog bloka dodaj \emph{provjeru je li se sadržaj promijenio}.
+  \item \textbf{Optimizacije}: (a) mijenja se samo \emph{argument} (\code{ADD EAX,1234h} $\to$ \code{ADD EAX,4567h}) $\Rightarrow$ prevedi kao čitanje iz memorije:
+\begin{ppccode}
+lwz r29,5000(r2)   ; procitaj (promjenjivu) konstantu iz kopije i386 memorije
+add r4,r4,r29
+\end{ppccode}
+  (b) mali broj varijanti (instrukcija / NOP) $\Rightarrow$ čuvaj sve prevedene verzije.
+  \item Samomodifikacija je češća nego što se misli: IDE-ovi koji kompajliraju u memoriju, DLL-ovi, overlay-i, relokacije.
+\end{itemize}
+
+\subsection{Obrada prekida \secstr{41--43}}
+Tri grupe: \textbf{hardverski interapti, izuzeci, trapovi}. \pojam{Precizan prekid}: izvršene su sve instrukcije prije, nijedna poslije,
+niti ona u kojoj se prekid desio. U BT (posebno blok-u-blok optimizacija) to je teško.
+\begin{itemize}
+  \item \textbf{Trapovi} (softverski interapti) -- nisu problem (to je mapiranje sistemskih poziva).
+  \item \textbf{Izuzeci} -- moraju biti precizni. Ili provjera preduslova (npr.\ dijeljenje s 0) prije instrukcije -- usporava BT,
+        ili korištenje domaćinskog signala ako je semantika slična (\emph{semantičko slaganje}).
+  \item \textbf{Hardverski interapti} -- asinhroni, smiju se \emph{odložiti}. Interpreter: provjera samo pri dohvatanju instrukcije.
+        BT: jedino legalno mjesto je \textbf{kraj prevedenog bloka}; zbog ulančavanja (pa i petlje) runtime \textbf{otkači} trenutni blok
+        od sljedbenika (zadnji skok $\to$ EM/interapt rutina), pa ga poslije vrati.
+\end{itemize}
+\pojam{Side table} (inverzna translacija) \str{42--43}: za izuzetak treba tačan izvorni PC, a optimizovana BT ga zna samo na krajevima blokova.
+Tablica: za svaki prevedeni blok opseg domaćinskih adresa (Start/End TPC) + izvorni PC-ovi u tom bloku. Velika je $\Rightarrow$ čuvaj samo početne SPC
+blokova (sortirano, binarna pretraga), pa pri izuzetku blok ponovo „prevedi u prazno“ da rekonstruišeš PC.
+
+\subsection{Simuliranje OS poziva \secstr{44}}
+\pojam{Omotači (wrapperi)} u runtime-u konvertuju izvorne pozive u odredišne.
+\begin{itemize}
+  \item \textbf{Isti OS, druga ISA} -- samo \emph{sintaksna} konverzija (Win32: svi parametri na steku; Win64: prva 4 u registrima $\Rightarrow$ skini sa steka, stavi u registre, pozovi).
+  \item \textbf{Različit OS} -- \emph{semantička translacija}: \code{CreateProcess} $\to$ \code{fork} + \code{execv}. Može biti nemoguća (periferal ne postoji).
+\end{itemize}
+
+\subsection{Upravljanje kodnim kešom \secstr{44--46}}
+\pojam{Code cache}: drži samo dio prevedenog koda. Razlikuje se od običnih keševa: \textbf{blokovi različite veličine},
+\textbf{povezani su vezama} (uvezivanje), \textbf{regeneracija je skupa}.
+\par\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{LRU} & izbaci najdavnije korišten. Dobar u teoriji, težak u praksi: praćenje vremena usporava, fragmentacija, treba pointere unazad (prethodnici moraju preusmjeriti skokove na EM).\\
+\textbf{FIFO fine granularnosti} & kružni bafer po vremenu generisanja; za novi blok veličine $n$ izbaci najstarije ukupne veličine $\ge n$. Više retranslacija nego LRU, ali jednostavno, bez fragmentacije; treba pointere unazad.\\
+\textbf{FIFO grube granularnosti} & izbacuju se veliki blokovi kružno; manje (ili nimalo) pointera unazad ako se zabrani uvezivanje među velikim blokovima.\\
+\textbf{Isprazni kad je puno} & briše se sve, BT ispočetka. Malo posla s pointerima, povremena usporenja.\\
+\textbf{Isprazni preventivno} & briše se kad se uoči nagla aktivnost (puno translacija = program prelazi u drugi dio memorije).\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Primjeri: Wabi i WoW64 \secstr{46--48}}
+\textbf{SUN Wabi} (Windows ABI na Unixu, Intel i ne-Intel): prevodi Windows pozive u Unix pozive; za razliku od \textbf{Wine}
+(samo x86, ne emulira CPU nego preusmjerava pozive). Ring 3 aplikacije, bez realnog/v86 režima; \textbf{dinamička translacija},
+stanje se ne čuva između izvršenja; kodni keš $\approx \frac14$ fizičke memorije + 8\,MB, \textbf{FIFO fine granularnosti};
+blokovi $\approx$ 5 izvornih instrukcija, uvezivanje; idiomi (\code{xor eax,eax} $\to$ brisanje registra); FPU provjere u generisanom kodu;
+samomodifikujući kod detektuje zaštitom stranice $\to$ retranslacija.
+
+\textbf{WoW64} (32-bit Windows na 64-bit Windowsu) -- najkorištenija procesna VM. \textbf{Hardverska} virtualizacija (x64 privremeno u 32-bitni režim).
+\begin{itemize}
+  \item Poziv Win32 API: pređi u 64-bit režim, konvertuj 32-bit strukture u 64-bit poravnate, pozovi 64-bit poziv, vrati izlaz, nazad u 32-bit.
+  \item DLL-ovi: \code{WoW64.dll} (procesi/niti, izuzeci, osnovni pozivi), \code{WoW64win.dll} (GUI pozivi), \code{WoW64cpu.dll} (kontekst niti, promjena režima).
+  \item Adresni prostor 2\,GB (4\,GB uz Large-Address-Aware); 32-bit proces ne učitava 64-bit DLL i obrnuto.
+  \item Glavni problem = \textbf{konflikt imena}: \code{system32} (64-bit!) vs.\ \code{SysWOW64} (32-bit); \code{Program Files} vs.\ \code{Program Files (x86)};
+        registry: \code{WoW6432Node} pod \code{HKLM\textbackslash Software} i \code{HKCR}. Ne preusmjeravaju se \code{spool}, \code{catroot}, \code{catroot2}, \code{drivers\textbackslash etc}.
+  \item Kernel i drajveri su 64-bitni $\Rightarrow$ 32-bit drajveri ne rade.
+\end{itemize}
+\clearpage

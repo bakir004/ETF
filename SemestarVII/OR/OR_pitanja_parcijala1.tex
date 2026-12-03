@@ -1,0 +1,1696 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[croatian]{babel}
+\usepackage{lmodern}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{booktabs,array,tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{graphicx}
+\usepackage{caption,subcaption}
+\usepackage[most]{tcolorbox}
+\usepackage{float}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,calc,decorations.pathreplacing,patterns,fit,backgrounds,matrix}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+\usepgfplotslibrary{fillbetween}
+\usepackage[edges]{forest}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,linkcolor=blue!50!black,urlcolor=blue!50!black}
+
+\floatname{algorithm}{Algoritam}
+\renewcommand{\algorithmicrequire}{\textbf{Ulaz:}}
+\algrenewcommand\algorithmicrepeat{\textbf{repeat}}
+\algrenewcommand\algorithmicuntil{\textbf{until}}
+
+\definecolor{c1}{HTML}{1F77B4}
+\definecolor{c2}{HTML}{D62728}
+\definecolor{c3}{HTML}{2CA02C}
+\definecolor{c4}{HTML}{FF7F0E}
+\definecolor{c5}{HTML}{9467BD}
+
+\newtcolorbox{kljucno}{colback=blue!4,colframe=blue!45!black,boxrule=0.5pt,arc=2pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,fonttitle=\bfseries,title=Ukratko}
+\newtcolorbox{napomena}{colback=orange!6,colframe=orange!70!black,boxrule=0.5pt,arc=2pt,
+  left=4pt,right=4pt,top=3pt,bottom=3pt,fonttitle=\bfseries,title=Napomena}
+
+\newcounter{pit}
+\newcommand{\pitanje}[1]{\refstepcounter{pit}\section*{\arabic{pit}.~#1}\addcontentsline{toc}{subsection}{\arabic{pit}.~#1}}
+
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+
+\tikzset{
+  blk/.style={draw,rounded corners=2pt,minimum height=8mm,minimum width=26mm,align=center,fill=blue!5},
+  arr/.style={-{Stealth[length=2.5mm]},thick},
+}
+
+\title{\textbf{Optimizacija resursa}\\[2pt]\large Odgovori na pitanja za 1.\ parcijalni ispit}
+\author{Sažetak predavanja: Model problemske situacije, Klasični algoritmi optimizacije,\\
+Heuristički i metaheuristički algoritmi, Tabu pretraživanje, Simulirano hlađenje}
+\date{}
+
+\begin{document}
+\maketitle
+\tableofcontents
+\newpage
+
+%=====================================================================
+\addcontentsline{toc}{section}{Dio I -- Model problemske situacije}
+\part*{Dio I -- Model problemske situacije}
+%=====================================================================
+
+\pitanje{Struktura problema traženja rješenja}
+
+\textbf{Problem traženja rješenja} (problemska situacija, PS) je situacija u kojoj neki
+\emph{subjekat} (čovjek, mašina, računarski program, inteligentni agent), na osnovu znanja o
+\emph{okruženju} u kome egzistira i djeluje, treba odrediti \textbf{djelovanje ili sekvencu
+djelovanja} na okruženje sa svrhom postizanja određenih \textbf{ciljeva}.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  \node[blk,minimum width=30mm,minimum height=12mm,font=\large\bfseries] (s) {Subjekat};
+  \node[blk,minimum width=30mm,minimum height=12mm,font=\large\bfseries,fill=green!6,right=35mm of s] (o) {Okruženje};
+  \draw[arr,c1] (s.north east) to[bend left=30] node[above,font=\small,black]{djelovanje (akcije)} (o.north west);
+  \draw[arr,c2] (o.south west) to[bend left=30] node[below,font=\small,black]{ulazi: energija, informacije} (s.south east);
+\end{tikzpicture}
+\caption{Interakcija subjekta i okruženja -- dvije osnovne komponente PS.}
+\end{figure}
+
+Dvije osnovne komponente:
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{Subjekat} -- kompleksni dinamički sistem koji se nalazi u nekom stanju, prima ulaze
+  (energetske i informacione) iz okruženja i djeluje na okruženje.
+  \item \textbf{Okruženje} -- kontekst u kome subjekat egzistira i djeluje; i ono je kompleksni
+  dinamički sistem.
+\end{itemize}
+
+Zanima nas \textbf{mehanizam} kojim subjekat dolazi do djelovanja -- on može biti od krajnje
+apstraktnog (ljudsko ponašanje) do krajnje determinističkog (računarska implementacija
+determinističkog algoritma). Subjekat na osnovu \emph{baze znanja o okruženju} (modela okruženja
+sa određenim stepenom izomorfizma), interakcije sa okruženjem i vlastitog stanja određuje
+djelovanje.
+
+Ako je okruženje kompleksno ili model nema dovoljan stepen izomorfizma, govorimo o
+\textbf{djelovanju u uslovima neodređenosti}. Tada deterministički mehanizmi ne daju dobre
+rezultate i subjekat djeluje kroz:
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{zaključivanje} -- proces izvođenja zaključaka na osnovu već poznatih činjenica;
+  \item \textbf{donošenje odluke} -- kognitivni proces koji dovodi do izbora niza akcija između
+  raspoloživih alternativa; rezultira konačnim izborom -- \emph{odlukom}.
+\end{itemize}
+Dakle, subjekat analizira koliko svaka raspoloživa akcija doprinosi ciljevima i bira one akcije
+koje su u tom smislu najbolje (\textbf{optimalne}).
+
+%---------------------------------------------------------------------
+\pitanje{Formalni model problema traženja rješenja}
+
+Formalni model se sastoji od \textbf{četiri komponente}:
+\begin{enumerate}[itemsep=1pt]
+  \item skup dozvoljenih alternativa u problemskom prostoru,
+  \item definicija ciljeva (kriteriji),
+  \item definicija poretka u prostoru vrijednosti (odnos prednosti),
+  \item definicija granične aspiracije.
+\end{enumerate}
+
+\paragraph{1. Alternative.} Akcija koju subjekat može izabrati je \emph{alternativa}, predstavljena
+tačkom u $n$-dimenzionalnom \textbf{problemskom prostoru} $E^n$:
+\[
+\mathbf{x}=[x_1,\,x_2,\,\dots,\,x_n]^T .
+\]
+Skup raspoloživih alternativa definiran je sistemom ograničenja: $\Omega\subset E^n$ (problem sa
+ograničenjima) ili $\Omega=E^n$ (problem bez ograničenja -- idealizacija). Komponente $x_j$ mogu
+imati i širi smisao (npr.\ cijela trajektorija u ovisnosti od vremena).
+
+\paragraph{2. Ciljevi -- atribut i kriterij.} Cilj je apstraktan pojam; stepen njegovog postizanja
+izražava se blizinom \emph{idealu}. \textbf{Atribut} odražava svojstvo alternative ili njenih
+posljedica na osnovu kojeg se ona može uporediti s drugim. \textbf{Kriterij} je evaluativna mjera
+na definiranoj skali -- preslikavanje
+\[
+q:\Omega\to V,\qquad \mathbf{x}\in\Omega\subset E^n \;\mapsto\; v\in V\subset E^1 .
+\]
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[scale=0.9]
+  % problem space
+  \draw[->] (0,0) -- (5,0) node[below]{$x_1$};
+  \draw[->] (0,0) -- (0,4) node[left]{$x_n$};
+  \node at (1,3.5) {$E^n$};
+  \draw[thick,fill=blue!8] plot[smooth cycle,tension=0.8] coordinates {(1,1.2) (2.2,0.7) (3.8,1.3) (3.6,2.6) (2.4,3.0) (1.3,2.5)};
+  \node at (3.2,2.9) {$\Omega$};
+  \fill (2.0,1.4) circle (1.5pt) node[left]{$\mathbf{x}^i$};
+  \fill (2.8,2.3) circle (1.5pt) node[left]{$\mathbf{x}^j$};
+  % value space
+  \draw[->] (7,0) -- (7,4) node[left]{$v$};
+  \node at (7.6,3.6) {$E^1$};
+  \fill (7,1.6) circle (1.5pt) node[right]{$v^i$};
+  \fill (7,2.9) circle (1.5pt) node[right]{$v^j$};
+  \draw[->,c1,thick] (2.0,1.4) to[bend right=15] node[below,font=\small]{$q$} (6.95,1.6);
+  \draw[->,c1,thick] (2.8,2.3) to[bend left=15] (6.95,2.9);
+\end{tikzpicture}
+\caption{Preslikavanje tačke iz problemskog prostora u prostor vrijednosti (jednokriterijalni problem).}
+\end{figure}
+
+Ako postoji jedan kriterij -- \textbf{jednokriterijalni} problem; inače \textbf{višekriterijalni}.
+Gotovo svaki realni problem je višekriterijalan (istovremena optimizacija često suprotstavljenih
+kriterija). Tada imamo vektorsku funkciju
+\[
+\mathbf{Q}=[q_1,\dots,q_m]^T:\ \Omega\to V\subset E^m,\qquad \mathbf{v}=\mathbf{Q}(\mathbf{x})=[v_1,\dots,v_m]^T .
+\]
+
+\paragraph{3. Poredak u prostoru vrijednosti.} Da bismo mogli reći da je jedna alternativa
+``bolja'' od druge, uvodimo binarni \textbf{odnos prednosti} $\rho$: $v_i\,\rho\,v_j$ znači da je $v_i$
+u prednosti nad $v_j$. Za jednokriterijalne probleme $\rho$ je $\le$ ili $\ge$ (potpun poredak). Za
+višekriterijalne se najčešće koristi \textbf{Pareto odnos prednosti} (dominantnost/inferiornost).
+
+\paragraph{4. Granična aspiracija.} Definira šta se smatra rješenjem. Za jednokriterijalne
+probleme svodi se na traženje minimuma ili maksimuma kriterija, a ta dva problema su ekvivalentna:
+\[
+\min[f(\mathbf{x})]=-\max[-f(\mathbf{x})].
+\]
+
+%---------------------------------------------------------------------
+\pitanje{Klasifikacija problema traženja rješenja}
+
+Osobine elemenata formalnog modela direktno određuju \textbf{izbor metode rješavanja} i njenu
+efikasnost. Klasifikacija nije isključiva -- problem često pripada više klasa istovremeno.
+
+\begin{table}[H]
+\centering
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Karakteristika} & \textbf{Klase} \\ \midrule
+Dimenzionalnost problemskog prostora & jednodimenzionalni / višedimenzionalni \\
+Ograničenja na alternative & bez ograničenja / sa ograničenjima \\
+Broj kriterija & jednokriterijalni / višekriterijalni \\
+Linearnost ograničenja i kriterija & linearni / nelinearni \\
+Konveksnost & konveksni / nekonveksni \\
+Postojanje nezavisne promjenljive & statički / dinamički \\
+Promjenljivost modela problema & stacionarni / nestacionarni \\
+Kontinualnost veličina & kontinualni / diskretni \\ \bottomrule
+\end{tabular}
+\caption{Klasifikacija problema traženja rješenja.}
+\end{table}
+
+Pitanja 4--11 obrađuju svaku od ovih klasifikacija posebno.
+
+%---------------------------------------------------------------------
+\pitanje{Klasifikacija u pogledu dimenzionalnosti}
+
+Dimenzionalnost problemskog prostora određena je \textbf{brojem varijabli} problema $n$.
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{Jednodimenzionalni} -- postoji samo jedna varijabla čija vrijednost određuje alternativu ($x\in E^1$).
+  \item \textbf{Višedimenzionalni} -- alternativa je vektor $\mathbf{x}\in E^n$, $n>1$. Ovo su problemi u fokusu kursa.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.45\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=6.5cm,height=5cm,xlabel={$x$},ylabel={$f(x)$},axis lines=left,ymin=0,ytick=\empty,xtick=\empty]
+  \addplot[c1,thick,domain=0:7,samples=80]{7*x-x^2+4};
+  \addplot[only marks,c2,mark=*] coordinates{(3.5,16.25)};
+  \node[c2,above] at (axis cs:3.5,16.25) {$x^*$};
+\end{axis}
+\end{tikzpicture}
+\caption{Jednodimenzionalni: $f:E^1\to E^1$ -- kriva.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.5\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=7cm,height=5.5cm,view={50}{35},xlabel={$x_1$},ylabel={$x_2$},zlabel={$f$},
+  colormap/viridis,ticks=none,z buffer=sort]
+  \addplot3[surf,domain=-2:2,domain y=-2:2,samples=25,opacity=0.9,faceted color=black!30]
+     {exp(-((x-0.8)^2+(y-0.5)^2)) + 0.6*exp(-((x+1)^2+(y+0.9)^2)/0.5)};
+\end{axis}
+\end{tikzpicture}
+\caption{Dvodimenzionalni: $f:E^2\to E^1$ -- površ (za $n>2$ se ne može nacrtati).}
+\end{subfigure}
+\caption{Dimenzionalnost problemskog prostora.}
+\end{figure}
+
+\begin{napomena}
+Porast dimenzionalnosti drastično povećava problemski prostor (npr.\ diskretizacija sa $k$ tačaka
+po osi daje $k^n$ potencijalnih rješenja) -- vidi pitanje 17.
+\end{napomena}
+
+%---------------------------------------------------------------------
+\pitanje{Klasifikacija u pogledu postojanja ograničenja na raspoložive alternative}
+
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{Bez ograničenja (bezuslovni)} -- raspoložive su sve alternative iz $E^n$, tj.\ $\Omega=E^n$.
+  Ovo je samo aproksimacija/idealizacija realnih problema.
+  \item \textbf{Sa ograničenjima} -- subjekat smije birati samo $\mathbf{x}\in\Omega\subset E^n$, gdje je
+  $\Omega$ definiran sistemom ograničenja ($\mathbf{g}(\mathbf{x})\le\mathbf{0}$, $\mathbf{h}(\mathbf{x})=\mathbf{0}$).
+  U realnim problemskim situacijama ograničenja \textbf{uvijek postoje}.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.45\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=6.2cm,height=6.2cm,xlabel={$x_1$},ylabel={$x_2$},ticks=none,
+  xmin=-3,xmax=3,ymin=-3,ymax=3,axis equal image,clip=true]
+  \addplot[black!70,thick,domain=0:360,samples=60] ({0.3+0.71*cos(x)},{0.2+0.71*sin(x)});
+  \addplot[black!70,thick,domain=0:360,samples=60] ({0.3+1.22*cos(x)},{0.2+1.22*sin(x)});
+  \addplot[black!70,thick,domain=0:360,samples=60] ({0.3+1.73*cos(x)},{0.2+1.73*sin(x)});
+  \addplot[black!70,thick,domain=0:360,samples=60] ({0.3+2.24*cos(x)},{0.2+2.24*sin(x)});
+  \addplot[black!70,thick,domain=0:360,samples=60] ({0.3+2.83*cos(x)},{0.2+2.83*sin(x)});
+  \addplot[only marks,c2,mark=*,mark size=2.5pt] coordinates{(0.3,0.2)};
+  \node[c2,above right] at (axis cs:0.3,0.2) {$\mathbf{x}^*$};
+  \node[fill=white,inner sep=1pt] at (axis cs:-2.0,-2.5) {$\Omega=E^2$};
+\end{axis}
+\end{tikzpicture}
+\caption{Bez ograničenja: optimum je stacionarna tačka funkcije.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.45\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=6.2cm,height=6.2cm,xlabel={$x_1$},ylabel={$x_2$},ticks=none,
+  xmin=-3,xmax=3,ymin=-3,ymax=3,axis equal image,clip=true]
+  \fill[blue!12] (axis cs:-2.5,-2.5) -- (axis cs:1.2,-2.5) -- (axis cs:-0.6,1.5) -- (axis cs:-2.5,1.5) -- cycle;
+  \draw[blue!60!black,thick] (axis cs:-2.5,-2.5) -- (axis cs:1.2,-2.5) -- (axis cs:-0.6,1.5) -- (axis cs:-2.5,1.5) -- cycle;
+  \addplot[black!70,thick,domain=0:360,samples=60] ({0.8+0.71*cos(x)},{0.6+0.71*sin(x)});
+  \addplot[black!70,thick,domain=0:360,samples=60] ({0.8+1.22*cos(x)},{0.6+1.22*sin(x)});
+  \addplot[black!70,thick,domain=0:360,samples=60] ({0.8+1.73*cos(x)},{0.6+1.73*sin(x)});
+  \addplot[black!70,thick,domain=0:360,samples=60] ({0.8+2.24*cos(x)},{0.6+2.24*sin(x)});
+  \addplot[black!70,thick,domain=0:360,samples=60] ({0.8+2.83*cos(x)},{0.6+2.83*sin(x)});
+  \addplot[only marks,black,mark=o,mark size=2.5pt] coordinates{(0.8,0.6)};
+  \node[above right,font=\small] at (axis cs:0.8,0.6) {$\mathbf{x}_0$};
+  \addplot[only marks,c2,mark=*,mark size=2.5pt] coordinates{(-0.03,0.23)};
+  \node[c2,left] at (axis cs:-0.1,0.2) {$\mathbf{x}^*$};
+  \node[blue!60!black] at (axis cs:-1.7,-1.6) {$\Omega$};
+\end{axis}
+\end{tikzpicture}
+\caption{Sa ograničenjima: neograničeni optimum $\mathbf{x}_0\notin\Omega$, pa je $\mathbf{x}^*$ na \textbf{granici} skupa $\Omega$.}
+\end{subfigure}
+\caption{Problem bez i sa ograničenjima (minimizacija, prikazane izolinije kriterija).}
+\end{figure}
+
+%---------------------------------------------------------------------
+\pitanje{Klasifikacija u pogledu broja kriterija}
+
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{Jednokriterijalni} -- klasični problemi teorije optimizacije i operacionih istraživanja.
+  Prostor vrijednosti je $E^1$, poredak je potpun ($\le$ ili $\ge$). Rješenje je skup tačaka
+  \[
+  \Omega^*=\{\mathbf{x}^*\in\Omega\mid q(\mathbf{x}^*)\ge q(\mathbf{x}),\ \forall\mathbf{x}\in\Omega\},
+  \qquad v^*=q(\mathbf{x}^*),\ \forall \mathbf{x}^*\in\Omega^* .
+  \]
+  \item \textbf{Višekriterijalni} -- osnova problema višekriterijalnog donošenja odluka
+  (MCDM -- \emph{Multi-Criterial Decision-Making}). Prostor vrijednosti je $E^m$; poredak se uvodi
+  Pareto odnosom (dominacija). Većina realnih problema je višekriterijalna.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.42\textwidth}\centering
+\begin{tikzpicture}
+  \draw[->] (0,0) -- (0,4) node[left]{$v=q(\mathbf{x})$};
+  \foreach \y/\l in {0.8/,1.6/,2.3/,3.4/{$v^*$}} \fill (0,\y) circle (1.8pt) node[right]{\l};
+  \fill[c2] (0,3.4) circle (2.2pt);
+  \draw[->,thick,c3] (0.9,0.6) -- (0.9,3.3) node[midway,right,font=\small]{bolje};
+  \node[below] at (0,-0.1) {$E^1$: potpun poredak};
+\end{tikzpicture}
+\caption{Jednokriterijalni: svake dvije alternative su uporedive.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.52\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=7cm,height=6cm,xlabel={$v_1=q_1(\mathbf{x})$ (max)},ylabel={$v_2=q_2(\mathbf{x})$ (max)},ticks=none,xmin=0,xmax=10,ymin=0,ymax=10]
+  \addplot[c2,very thick,domain=1:9,samples=40]{10-0.12*x^2-0.0*x} node[pos=0.3,above right,font=\small]{Pareto front};
+  \addplot[only marks,c2,mark=*] coordinates{(2,9.52)(4,8.08)(6,5.68)(8,2.32)};
+  \addplot[only marks,c1,mark=*] coordinates{(2,5)(3.5,6.5)(5,4)(6,2.5)(3,3)(4.5,6)(7,1.5)};
+  \draw[dashed,gray] (axis cs:4.5,6) -- (axis cs:4.5,8.5);
+  \draw[dashed,gray] (axis cs:4.5,6) -- (axis cs:6.6,6);
+  \node[font=\small,c1,below] at (axis cs:4.5,6) {dominirana};
+\end{axis}
+\end{tikzpicture}
+\caption{Višekriterijalni: tačke na Pareto frontu nisu međusobno uporedive; plave su dominirane.}
+\end{subfigure}
+\caption{Jednokriterijalni i višekriterijalni problem u prostoru vrijednosti.}
+\end{figure}
+
+\begin{napomena}
+Jednokriterijalni problem sa ograničenjima može se svesti na višekriterijalni problem \emph{bez}
+ograničenja (ograničenja se predstave dodatnim kriterijima), što je ponekad lakše riješiti.
+\end{napomena}
+
+%---------------------------------------------------------------------
+\pitanje{Klasifikacija u pogledu linearnosti funkcija}
+
+Podjela prema linearnosti funkcija koje izražavaju \textbf{ograničenja} i \textbf{kriterije}.
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{Linearni} -- sve funkcije su linearne; specijalan slučaj (linearno programiranje).
+  Zbog konveksnosti $\Omega$ i linearnosti kriterija, rješenje se nalazi \textbf{isključivo na granici}
+  skupa $\Omega$ (u vršnoj tački ili konveksnoj kombinaciji vršnih tačaka).
+  \item \textbf{Nelinearni} -- opći slučaj. Posljedica nelinearnosti kriterija može biti
+  \textbf{multimodalnost}: postojanje više lokalnih i globalnih optimuma, što bitno otežava
+  rješavanje, naročito algoritmima lokalnog pretraživanja.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.45\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=6.3cm,height=6cm,xlabel={$x_1$},ylabel={$x_2$},xmin=0,xmax=6,ymin=0,ymax=6,ticks=none]
+  \fill[blue!12] (axis cs:0,0) -- (axis cs:4,0) -- (axis cs:4.5,1.5) -- (axis cs:3,4) -- (axis cs:0,4.5) -- cycle;
+  \draw[thick,blue!60!black] (axis cs:0,0) -- (axis cs:4,0) -- (axis cs:4.5,1.5) -- (axis cs:3,4) -- (axis cs:0,4.5) -- cycle;
+  \foreach \c in {2,4,6,7.5}{ \addplot[gray,dashed,domain=0:6]{\c-x}; }
+  \addplot[c2,thick,domain=0:6]{7-x};
+  \addplot[only marks,c2,mark=*,mark size=2.5pt] coordinates{(3,4)};
+  \node[c2,above right] at (axis cs:3,4) {$\mathbf{x}^*$ (vrh)};
+  \draw[->,thick,c3] (axis cs:1,1) -- (axis cs:1.8,1.8) node[right,font=\small]{$\mathbf{c}$};
+  \node[blue!60!black] at (axis cs:1.5,2.5) {$\Omega$};
+\end{axis}
+\end{tikzpicture}
+\caption{Linearni: izolinije $\mathbf{c}^T\mathbf{x}=$const su prave, optimum u vrhu poliedra.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.5\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=7cm,height=6cm,xlabel={$x$},ylabel={$f(x)$},ticks=none,axis lines=left]
+  \addplot[c1,thick,domain=0:10,samples=200]{sin(deg(x))*x + 0.3*x + 2*sin(deg(2.3*x))};
+  \addplot[only marks,c4,mark=*] coordinates{(0.84,2.75)};
+  \node[c4,above,font=\small] at (axis cs:0.84,2.85) {lok.\ max};
+  \addplot[only marks,c2,mark=*] coordinates{(8.47,10.63)};
+  \node[c2,left,font=\small] at (axis cs:8.3,10.63) {glob.\ max};
+\end{axis}
+\end{tikzpicture}
+\caption{Nelinearni: multimodalni kriterij sa više lokalnih ekstremuma.}
+\end{subfigure}
+\caption{Linearni naspram nelinearnog problema.}
+\end{figure}
+
+%---------------------------------------------------------------------
+\pitanje{Klasifikacija u pogledu konveksnosti}
+
+Bitna osobina je konveksnost skupa dozvoljenih vrijednosti $\Omega$ i skupa $V_\Omega$ u koji se
+preslikavaju njegove tačke. Skup je \textbf{konveksan} ako za svake dvije njegove tačke i duž
+koja ih spaja u potpunosti leži u skupu.
+
+\begin{itemize}[itemsep=1pt]
+  \item Od svih nelinearnih problema, \textbf{samo za konveksne} probleme (konveksan $\Omega$) postoji
+  zaokružena teorijska podloga (konveksna optimizacija).
+  \item Nekonveksnost skupa $V$ otežava rješavanje višekriterijalnih problema klasičnim metodama i
+  metodama koje lokalno pretražuju prostor vrijednosti.
+  \item Nekonveksnost $\Omega$ može uzrokovati da se lokalno (gradijentno) pretraživanje
+  \textbf{zaustavi na granici skupa}, iako bolji optimum postoji ``iza ugla''.
+  \item Za kompleksne PS često \textbf{nije moguće ni utvrditi} da li su skupovi (odnosno kriterij)
+  konveksni. Isto vrijedi za konveksnost/konkavnost nelinearnog kriterija.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+  % convex
+  \begin{scope}
+    \draw[thick,fill=blue!10] (0,0) ellipse (1.9 and 1.3);
+    \fill (-1.1,-0.5) circle (1.6pt) node[below]{$\mathbf{x}_a$};
+    \fill (1.0,0.6) circle (1.6pt) node[above]{$\mathbf{x}_b$};
+    \draw[c3,thick] (-1.1,-0.5) -- (1.0,0.6);
+    \node at (0,-1.8) {konveksan $\Omega$};
+  \end{scope}
+  % nonconvex
+  \begin{scope}[xshift=5.2cm]
+    \draw[thick,fill=blue!10] plot[smooth cycle,tension=0.7] coordinates {(-2,-1) (0,-1.3) (2,-1) (2.1,1.2) (1.2,1.3) (0.3,-0.1) (-0.6,1.3) (-2,1.2)};
+    \fill (-1.4,0.8) circle (1.6pt) node[above]{$\mathbf{x}_a$};
+    \fill (1.6,0.8) circle (1.6pt) node[above]{$\mathbf{x}_b$};
+    \draw[c2,thick] (-1.4,0.8) -- (1.6,0.8);
+    \node[c2,font=\small] at (0.25,1.15) {izlazi iz $\Omega$};
+    \node at (0,-1.8) {nekonveksan $\Omega$};
+  \end{scope}
+  % gradient stuck
+  \begin{scope}[xshift=10.6cm]
+    \draw[thick,fill=blue!10] plot[smooth cycle,tension=0.7] coordinates {(-2,-1) (0,-1.3) (2,-1) (2.1,1.2) (1.2,1.3) (0.3,-0.1) (-0.6,1.3) (-2,1.2)};
+    \fill[c2] (1.6,1.0) circle (2pt) node[right,font=\small]{$\mathbf{x}^*$};
+    \draw[c1,thick,->] (-1.4,-0.6) -- (-0.9,-0.1) -- (-0.4,0.4) -- (-0.15,0.55);
+    \fill[c4] (-0.15,0.55) circle (2pt);
+    \node[c4,font=\small,align=center] at (-0.9,1.6) {zaustavljanje\\na granici};
+    \draw[gray,dashed,->] (-0.15,0.55) -- (1.5,1.0);
+    \node at (0,-1.8) {posljedica za lokalne metode};
+  \end{scope}
+\end{tikzpicture}
+\caption{Konveksan i nekonveksan skup dozvoljenih alternativa; gradijentno pretraživanje se na
+nekonveksnom skupu zaustavlja na granici.}
+\end{figure}
+
+%---------------------------------------------------------------------
+\pitanje{Klasifikacija u pogledu ovisnosti o neovisnoj promjenljivoj}
+
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{Statički} -- elementi problema ne ovise o nekoj nezavisno promjenljivoj. Alternativa
+  je tačka $\mathbf{x}\in E^n$.
+  \item \textbf{Dinamički} -- postoji ovisnost o nezavisno promjenljivoj (najčešće vrijeme $t$).
+\end{itemize}
+
+U \emph{širem smislu} dinamički su i problemi kod kojih se model mijenja sa $t$ (mijenja se $\Omega$ ili
+kriterij) -- njih kurs razmatra zasebno kao \textbf{nestacionarne} (pitanje 10). Pod dinamičkim
+problemima u \emph{užem smislu} podrazumijevaju se problemi \textbf{određivanja optimalne trajektorije}:
+alternativa je trajektorija $\mathbf{x}(t)$, $t\in[t_0,t_f]$, a skup dozvoljenih alternativa je skup
+dozvoljenih trajektorija u $E^n$. Kriterij \textbf{integrira (sumira)} neku mjeru performanse duž
+trajektorije, npr.
+\[
+J[\mathbf{x}(\cdot)]=\int_{t_0}^{t_f} L\big(\mathbf{x}(t),t\big)\,dt
+\quad\text{ili}\quad
+J=\sum_{k} L\big(\mathbf{x}(t_k),t_k\big).
+\]
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.4\textwidth}\centering
+\begin{tikzpicture}
+  \draw[->] (0,0) -- (4,0) node[below]{$x_1$};
+  \draw[->] (0,0) -- (0,3.3) node[left]{$x_2$};
+  \draw[fill=blue!10,thick] (0.6,0.5) rectangle (3.4,2.8);
+  \fill[c2] (2.2,1.8) circle (2.2pt) node[above right]{$\mathbf{x}^*$};
+  \node at (1.1,0.8) {$\Omega$};
+\end{tikzpicture}
+\caption{Statički: rješenje je \textbf{tačka}.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.55\textwidth}\centering
+\begin{tikzpicture}
+  \draw[->] (0,0) -- (6,0) node[below]{$t$};
+  \draw[->] (0,0) -- (0,3.3) node[left]{$x(t)$};
+  \draw[gray,dashed] (0.4,0) node[below]{$t_0$} -- (0.4,3);
+  \draw[gray,dashed] (5.4,0) node[below]{$t_f$} -- (5.4,3);
+  \draw[gray,thick] (0.4,0.6) .. controls (2,3) and (3.5,0.2) .. (5.4,2.2);
+  \draw[gray,thick] (0.4,0.6) .. controls (2,0.1) and (3.5,2.8) .. (5.4,2.2);
+  \draw[c2,very thick] (0.4,0.6) .. controls (2,1.2) and (3.5,1.8) .. (5.4,2.2) node[right]{$x^*(t)$};
+  \fill (0.4,0.6) circle (1.8pt); \fill (5.4,2.2) circle (1.8pt);
+\end{tikzpicture}
+\caption{Dinamički: rješenje je \textbf{trajektorija} (siva = dozvoljene, crvena = optimalna).}
+\end{subfigure}
+\caption{Statički i dinamički problem.}
+\end{figure}
+
+%---------------------------------------------------------------------
+\pitanje{Klasifikacija u pogledu promjenljivosti modela problema}
+
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{Stacionarni} -- elementi formalnog modela se ne mijenjaju (podrazumijevani slučaj).
+  \item \textbf{Nestacionarni} -- formalni model ovisi o nekoj nezavisnoj promjenljivoj (npr.\ vremenu).
+\end{itemize}
+Nestacionarnost se može manifestirati kao:
+\begin{itemize}[itemsep=1pt]
+  \item promjenljiva ograničenja (mijenja se $\Omega$) -- trenutni optimum može ``ispasti'' iz skupa dozvoljenih vrijednosti;
+  \item promjenljivi kriteriji -- pretraživana površ (odnosno skup $V$) se mijenja;
+  \item promjenljiva dimenzionalnost prostora vrijednosti (promjenljiv broj kriterija).
+\end{itemize}
+Rješavanje se mora vršiti \textbf{neprekidno}, a rješenje usklađivati sa promjenljivim optimumom
+(praćenje optimuma). Ovi problemi su zbog kompleksnosti slabo izučeni, ali postaju sve značajniji
+(kompleksni sistemi u nepoznatom/neodređenom okruženju).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm,height=5.2cm,xlabel={$x$},ylabel={$f(x,t)$},ticks=none,axis lines=left,
+  legend style={font=\small,at={(1.02,0.5)},anchor=west,draw=none}]
+  \addplot[c1,thick,domain=0:10,samples=100]{5*exp(-(x-2.5)^2/2)};
+  \addplot[c3,thick,domain=0:10,samples=100]{5.5*exp(-(x-5)^2/2)};
+  \addplot[c2,thick,domain=0:10,samples=100]{6*exp(-(x-7.5)^2/2)};
+  \legend{$t_1$,$t_2$,$t_3$}
+  \addplot[only marks,black,mark=*] coordinates{(2.5,5)(5,5.5)(7.5,6)};
+  \draw[->,thick,dashed] (axis cs:2.7,5.3) -- (axis cs:4.8,5.8);
+  \draw[->,thick,dashed] (axis cs:5.2,5.8) -- (axis cs:7.3,6.3);
+\end{axis}
+\end{tikzpicture}
+\caption{Nestacionarni problem: kriterij se mijenja u vremenu, a optimum ``putuje'' -- algoritam ga mora pratiti.}
+\end{figure}
+
+%---------------------------------------------------------------------
+\pitanje{Klasifikacija u pogledu kontinualnosti veličina}
+
+Proizlazi iz karakteristika skupa dozvoljenih stanja:
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{Kontinualni} -- na raspolaganju su sve tačke kontinualnog skupa dozvoljenih vrijednosti.
+  \item \textbf{Diskretni} -- na raspolaganju je samo (konačan) broj diskretnih alternativa
+  (kombinatorna optimizacija: SAT, TSP, raspored\ldots).
+\end{itemize}
+Dinamički problem može biti diskretan po prirodi (diskretna nezavisna promjenljiva) ili
+\emph{diskretiziran} (npr.\ po vremenu) radi rješavanja i implementacije. I nestacionarni problemi
+mogu biti diskretni po prirodi (npr.\ promjenljiv broj kriterija) ili diskretizirani.
+
+Broj potencijalnih rješenja diskretnog problema sa ograničenjima je \textbf{konačan}, ali je zbog
+ogromnog broja tih rješenja sistematično pretraživanje neprihvatljivo.
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.45\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=6.3cm,height=4.6cm,xlabel={$x$},ylabel={$f(x)$},ticks=none,axis lines=left,ymin=0]
+  \addplot[c1,thick,domain=0:6,samples=100]{3+sin(deg(x))+0.3*x};
+\end{axis}
+\end{tikzpicture}
+\caption{Kontinualni: $x\in[a,b]\subset\mathbb{R}$.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.45\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=6.3cm,height=4.6cm,xlabel={$x$},ylabel={$f(x)$},ticks=none,axis lines=left,ymin=0]
+  \addplot[c2,ycomb,mark=*,thick,domain=0:6,samples=13]{3+sin(deg(x))+0.3*x};
+\end{axis}
+\end{tikzpicture}
+\caption{Diskretni: $x\in\{x_1,\dots,x_N\}$.}
+\end{subfigure}
+
+\vspace{2mm}
+\begin{tikzpicture}[font=\small]
+  \node at (0,0.9) {binarni vektor (SAT):};
+  \foreach \b [count=\i] in {1,0,1,1,0,0,1,0}{ \node[draw,minimum size=6mm] at (2.2+0.6*\i,0.9) {\b}; }
+  \node at (9,0.9) {$2^n$ kombinacija};
+  \node at (0,0) {permutacija (TSP):};
+  \foreach \b [count=\i] in {3,1,5,2,4,6}{ \node[draw,circle,minimum size=6mm,inner sep=0] at (2.2+0.6*\i,0) {\b}; }
+  \node at (9,0) {$(n-1)!/2$ staza};
+\end{tikzpicture}
+\caption{Kontinualni i diskretni problem; tipične diskretne reprezentacije.}
+\end{figure}
+
+%=====================================================================
+\addcontentsline{toc}{section}{Dio II -- Klasični algoritmi optimizacije}
+\part*{Dio II -- Klasični algoritmi optimizacije}
+%=====================================================================
+
+\pitanje{Klase problema optimizacije i vrste algoritama optimizacije}
+
+\paragraph{Zadatak traženja maksimuma.}
+\[
+v^*=\max_{\mathbf{x}\in\Omega} f(\mathbf{x}),\qquad
+\mathbf{x}^*=\arg\max_{\mathbf{x}\in\Omega} f(\mathbf{x}).
+\]
+Tačka maksimuma ne mora biti jedinstvena -- rješenje je skup
+$\Omega^*=\{\mathbf{x}^*\in\Omega\mid f(\mathbf{x}^*)\ge f(\mathbf{x}),\ \forall\mathbf{x}\in\Omega\}$, i svaka
+tačka iz $\Omega^*$ je jednako vrijedna. Za minimum vrijede isti principi jer
+$\max[f(\mathbf{x})]=-\min[-f(\mathbf{x})]$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9cm,height=5.2cm,axis lines=middle,xlabel={$x$},ticks=none,ymin=-6,ymax=6,
+  legend style={font=\small,draw=none,at={(1.02,0.5)},anchor=west}]
+  \addplot[c1,thick,domain=-1:5,samples=60]{-(x-2)^2+4};
+  \addplot[c2,thick,dashed,domain=-1:5,samples=60]{(x-2)^2-4};
+  \legend{$f(x)$,$-f(x)$}
+  \draw[gray,dotted] (axis cs:2,4) -- (axis cs:2,-4);
+  \addplot[only marks,c1,mark=*] coordinates{(2,4)};
+  \addplot[only marks,c2,mark=*] coordinates{(2,-4)};
+  \node[font=\small,right] at (axis cs:2.1,4.3) {$\max f$};
+  \node[font=\small,right] at (axis cs:2.1,-4.4) {$\min(-f)$};
+\end{axis}
+\end{tikzpicture}
+\caption{Veza zadatka traženja maksimuma i minimuma: ista tačka $x^*$.}
+\end{figure}
+
+\paragraph{Podjela algoritama optimizacije} -- tri grube klase:
+
+\textbf{1. Indirektne metode} -- koriste matematički aparat (diferencijalni račun). Daju \emph{sva}
+rješenja ako rješenje nije jedinstveno. Postupak: $f'(x)=0$ daje \emph{stacionarni niz} (maksimumi,
+minimumi, prevojne tačke), a priroda tačaka se ispituje drugim izvodom (za više varijabli --
+sistem $\partial f/\partial x_j=0$ i Hesijan). Ako $f$ zadovoljava uslove Weierstrassove teoreme,
+globalni ekstremumi su među tačkama stacionarnog niza.
+
+\emph{Primjer:} $f(x)=7x-x^2+4$: $f'(x)=7-2x=0\Rightarrow x=3{,}5$; $f''=-2<0\Rightarrow$ maksimum,
+$v^*=16{,}25$. Za multimodalnu $f(x)=-0{,}94x^4+18{,}62x^3-117{,}93x^2+277{,}33x-187{,}08$ dobije se
+$x_1\approx1{,}98$ (lok.\ max), $x_2\approx4{,}4$ (lok.\ min), $x_3\approx8{,}44$ (globalni max).
+
+\emph{Nedostatak:} vrlo nepogodne za implementaciju na digitalnom računaru.
+
+\textbf{2. Direktne metode} -- iterativno pretražuju problemski prostor, poboljšavajući početnu
+alternativu. Tipičan predstavnik je \textbf{gradijentna metoda}:
+\begin{enumerate}[itemsep=0pt]
+  \item odabere se početna tačka $\mathbf{x}_0$ i izračuna kriterij;
+  \item izračuna se gradijent $\nabla f(\mathbf{x}_k)$ (smjer najbržeg porasta);
+  \item $\mathbf{x}_{k+1}=\mathbf{x}_k+\alpha_k\nabla f(\mathbf{x}_k)$;
+  \item ponavljaju se koraci 2--3 do uslova zaustavljanja.
+\end{enumerate}
+$\alpha_k$ određuje brzinu napredovanja: veće $\alpha_k$ -- brže, ali preveliko vodi u nestabilnost i
+divergenciju (naprednije varijante adaptiraju korak). Uslovi zaustavljanja: maksimalan broj
+iteracija, minimalan prirast $f(\mathbf{x}_{k+1})-f(\mathbf{x}_k)$, minimalna norma gradijenta,
+minimalna udaljenost $\|\mathbf{x}_{k+1}-\mathbf{x}_k\|$ (često više njih istovremeno, staje se na prvom).
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm,height=6cm,xlabel={$x$},ylabel={$f(x)$},axis lines=left,xmin=0.5,xmax=9.6,ymin=-40,ymax=210,
+  xtick={1.98,4.4,8.44},xticklabels={$1{,}98$,$4{,}4$,$8{,}44$},ytick=\empty]
+  \addplot[c1,thick,domain=0.6:9.5,samples=150]{-0.94*x^4+18.62*x^3-117.93*x^2+277.33*x-187.08};
+  \addplot[only marks,c4,mark=*] coordinates{(1.98,29.8)};
+  \addplot[only marks,c2,mark=*] coordinates{(8.44,177.8)};
+  \node[c4,above,font=\small] at (axis cs:1.98,32) {lokalni max};
+  \node[c2,above,font=\small] at (axis cs:8.44,180) {globalni max};
+  % start A
+  \addplot[only marks,black,mark=square*] coordinates{(3.5,-3.8)};
+  \draw[->,thick,c4] (axis cs:3.4,0) to[bend right=20] (axis cs:2.15,28);
+  \node[font=\small,below] at (axis cs:3.3,-8) {$x_0=3{,}5$};
+  \addplot[only marks,black,mark=square*] coordinates{(5,-8.7)};
+  \draw[->,thick,c2] (axis cs:5.2,-4) to[bend left=25] (axis cs:8.2,170);
+  \node[font=\small,below] at (axis cs:5.6,-13) {$x_0=5$};
+\end{axis}
+\end{tikzpicture}
+\caption{Gradijentna metoda na multimodalnoj funkciji: ishod ovisi samo o početnoj tački.}
+\end{figure}
+
+Direktne metode su: \textbf{jednostavne za implementaciju}, \textbf{vrlo efikasne za unimodalne}
+kriterije, \textbf{nepouzdane za multimodalne} (zapadanje u lokalne ekstremume; ne postoji način da se
+utvrdi je li nađena tačka lokalni ili globalni ekstremum). Modifikacije (inercija, adaptacija
+parametara) ublažavaju, ali ne uklanjaju ove nedostatke.
+
+\textbf{3. Slijepe (neinformirane) metode} -- ne koriste nikakvu mjeru napredovanja; sistematičnim ili
+slučajnim pretraživanjem traže tačku dovoljno blizu optimuma (npr.\ DFS, BFS). Za broj iteracija
+$\to\infty$ pronalaze globalni optimum, ali su izrazito neefikasne u prostorima velikih dimenzija.
+
+\paragraph{Neki tipični klasični algoritmi.}
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{Linearno programiranje} -- $\max \mathbf{c}^T\mathbf{x}$ uz $A\mathbf{x}\le\mathbf{b}$, $\mathbf{x}\ge\mathbf{0}$.
+  Rješava se \emph{simpleks metodom} (Dantzig, 1947). Rješenje je u vršnoj tački ili konveksnoj
+  kombinaciji vršnih tačaka; uvijek postoji ako je $\Omega$ zatvoren i ograničen. Postoji dual i
+  analiza osjetljivosti. Problem: dimenzionalnost (1000 var.\ $\times$ 1000 ogr.\ $\Rightarrow 10^6$
+  elemenata matrice i ogroman broj vrhova).
+  \item \textbf{Dinamičko programiranje} -- za dinamičke diskretne probleme. \emph{Bellmanov princip
+  optimalnosti}: bez obzira na način koji nas je doveo u neko stanje, strategija na preostalom dijelu
+  putanje treba biti optimalna. Dvije faze: od kraja prema početku (računanje kumulativnih kriterija i
+  optimalnih prelaza) i od početka prema kraju (konstrukcija putanje). Nedostatak: \emph{prokletstvo
+  dimenzionalnosti} -- velika memorija; nijedno kompletno rješenje ne postoji do kraja procedure.
+\end{itemize}
+
+\begin{kljucno}
+Klasični algoritmi postavljaju stroge zahtjeve na problem (glatkost, linearnost, konveksnost\ldots).
+Pojednostavljivanjem problema dobije se matematički ``optimalno'' rješenje pogrešnog modela --
+često je bolje naći \textbf{suboptimalno rješenje tačnijeg modela}. To je glavna motivacija za
+heurističke algoritme.
+\end{kljucno}
+
+%---------------------------------------------------------------------
+\pitanje{Ograničenja i njihovo tretiranje u okviru algoritama optimizacije}
+
+U realnim problemima ograničenja su praktično uvijek prisutna i predstavljaju dodatnu poteškoću za
+većinu klasičnih i heurističkih algoritama, koji ih \emph{inherentno ne podržavaju}. Dvije kategorije:
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{Čvrsta (tvrda, \emph{hard})} -- moraju bezuslovno biti zadovoljena da bi alternativa
+  uopće bila razmatrana kao potencijalno rješenje.
+  \item \textbf{Meka (\emph{soft})} -- ne moraju biti zadovoljena, ali njihovo zadovoljenje čini
+  alternativu poželjnijom. Jednostavno se uključuju u kriterij ili kao dodatni kriteriji
+  (višekriterijalni model).
+\end{itemize}
+
+\textbf{Primjer -- raspored nastave na fakultetu.}
+\begin{center}
+\begin{tabular}{@{}p{0.46\textwidth}p{0.46\textwidth}@{}}
+\toprule
+\textbf{Čvrsta} & \textbf{Meka} \\ \midrule
+sedmični broj časova svakog kursa & dodijeliti prostoriju čiji je kapacitet najbliži broju studenata \\
+nastavnici i njihova raspoloživost & izbjegavati nastavu u bloku (predavanja--vježbe) \\
+studenti i njihov broj (bez preklapanja) & uvažiti želje nastavnika i grupa studenata \\
+raspoložive prostorije i oprema & \ldots \\ \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Načini tretiranja čvrstih ograničenja:}
+\begin{enumerate}[itemsep=1pt]
+  \item metod kaznenih funkcija (pitanje 14),
+  \item eliminacija dijela varijabli na osnovu ograničenja tipa jednakosti (pitanje 15),
+  \item uvođenje Lagranžovih multiplikatora (pitanje 16).
+\end{enumerate}
+
+%---------------------------------------------------------------------
+\pitanje{Metod kaznenih funkcija}
+
+Ograničenja se uvode \textbf{u kriterij} tako da se svako narušavanje ``kažnjava'' nepovoljnom
+vrijednošću kriterija. Algoritam kroz iteracije smanjuje kaznu i time se vraća u $\Omega$.
+
+Neka je $\Omega$ zadan sa $r$ ograničenja tipa nejednakosti $\mathbf{g}(\mathbf{x})\le\mathbf{0}$.
+Za zadatak maksimizacije definira se \textbf{prošireni kriterij}:
+\[
+f_p(\mathbf{x})=f(\mathbf{x})-M\sum_{j=1}^{r}\max\{g_j(\mathbf{x}),0\},\qquad M\gg 1 .
+\]
+\begin{itemize}[itemsep=1pt]
+  \item Za $\mathbf{x}\in\Omega$ su svi $\max\{g_j,0\}=0$, pa je $f_p=f$ -- problem ima isto rješenje kao polazni.
+  \item Za $\mathbf{x}\notin\Omega$ vrijednost kriterija je jako umanjena.
+\end{itemize}
+Za ograničenja tipa jednakosti $\mathbf{h}(\mathbf{x})=\mathbf{0}$ (kada su narušena, $h_j(\mathbf{x})=d_j\neq0$) kazna je
+\[
+f_p(\mathbf{x})=f(\mathbf{x})-M\sum_{j}\big|h_j(\mathbf{x})\big| ,\qquad M\gg1 .
+\]
+
+\textbf{Primjer.} $\max f(x)=7x-x^2+4$ uz $x\le2$, tj.\ $g(x)=x-2\le0$, $M=10$, $x_0=-0{,}5$.
+Neograničeni maksimum ($x=3{,}5$) je izvan $\Omega$; kazna ``vraća'' gradijentni algoritam u
+$\Omega$ i on konvergira ka $x^*=2$, $f(2)=14$.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm,height=6cm,xlabel={$x$},axis lines=left,ymin=-10,ymax=18,xmin=-1,xmax=6,
+  legend style={font=\small,draw=none,at={(0.02,0.98)},anchor=north west}]
+  \fill[blue!8] (axis cs:-1,-10) rectangle (axis cs:2,18);
+  \addplot[c1,thick,dashed,domain=-1:6,samples=80]{7*x-x^2+4};
+  \addplot[c2,very thick,domain=-1:6,samples=120]{7*x-x^2+4-10*max(x-2,0)};
+  \legend{$f(x)$,{$f_p(x)=f(x)-10\max\{x-2;0\}$}}
+  \draw[dashed] (axis cs:2,-10) -- (axis cs:2,18);
+  \node[font=\small,blue!60!black] at (axis cs:0.4,-7) {$\Omega:\ x\le 2$};
+  \addplot[only marks,c2,mark=*] coordinates{(2,14)};
+  \node[c2,font=\small,above left] at (axis cs:2,14) {$x^*=2$};
+  \addplot[only marks,c1,mark=o] coordinates{(3.5,16.25)};
+\end{axis}
+\end{tikzpicture}
+\caption{Kaznena funkcija: izvan $\Omega$ prošireni kriterij naglo pada pa je maksimum $f_p$ na granici $x=2$.}
+\end{figure}
+
+\begin{napomena}
+Parametre (prije svega $M$) treba pažljivo podesiti: premalo $M$ -- optimum $f_p$ izlazi iz
+$\Omega$; preveliko $M$ -- numerička nestabilnost (nagla ``litica'' kriterija).
+\end{napomena}
+
+%---------------------------------------------------------------------
+\pitanje{Eliminacija dijela varijabli}
+
+Ako je dio ograničenja $n$-dimenzionalnog problema dat kao $s<n$ jednakosti
+$\mathbf{h}(\mathbf{x})=\mathbf{0}$, one čine nepotpun sistem jednačina iz kojeg se (pod određenim uslovima)
+$s$ varijabli može izraziti preko preostalih $n-s$:
+\[
+\mathbf{x}=\begin{bmatrix}\mathbf{x}^{I}\\ \mathbf{x}^{II}\end{bmatrix},\qquad \mathbf{x}^{II}=\mathbf{q}(\mathbf{x}^{I}).
+\]
+\begin{itemize}[itemsep=1pt]
+  \item $\mathbf{x}^{II}$ se eliminira \textbf{u kriteriju i u svim preostalim ograničenjima};
+  \item dimenzija problema se smanjuje sa $n$ na $n-s$ i jednakosti nestaju;
+  \item nakon rješavanja, eliminirane varijable se računaju iz $\mathbf{x}^{II}=\mathbf{q}(\mathbf{x}^{I})$.
+\end{itemize}
+
+\textbf{Primjer.} $\max f=x_1+2x_2-0{,}5x_3$ uz $x_1-x_2\le3$, $x_1,x_2,x_3\ge0$, $x_1+x_2+x_3=1$.
+Iz jednakosti: $x_3=1-x_1-x_2$. Tada:
+\[
+f=1{,}5x_1+2{,}5x_2-0{,}5,\qquad x_1-x_2\le3,\quad x_1+x_2\le1\ (\text{iz }x_3\ge0),\quad x_1,x_2\ge0 .
+\]
+Primijetiti da se promijenio i kriterij i ograničenje $x_3\ge0$ postalo je $x_1+x_2\le1$.
+
+%---------------------------------------------------------------------
+\pitanje{Lagranžovi multiplikatori}
+
+Problem sa ograničenjima tipa jednakosti $\mathbf{h}(\mathbf{x})=\mathbf{0}$ ($s$ ograničenja) svodi se na
+problem \textbf{bez ograničenja} pomoću \textbf{uvećanog kriterija}:
+\[
+f_a(\mathbf{x},\bm\lambda)=f(\mathbf{x})+\bm\lambda^T\mathbf{h}(\mathbf{x}),\qquad
+\bm\lambda=[\lambda_1,\dots,\lambda_s]^T .
+\]
+Multiplikatori $\lambda_i$ su varijable \textbf{ravnopravne problemskim varijablama}, pa problem ima
+$n+s$ varijabli.
+
+Ograničenja tipa \textbf{nejednakosti} se prvo svode na jednakosti uvođenjem \textbf{slack varijabli}:
+\[
+g_j(\mathbf{x})\le0\ \to\ g_j(\mathbf{x})+x_{s_j}=0,\quad x_{s_j}\ge0;\qquad
+g_k(\mathbf{x})\ge0\ \to\ g_k(\mathbf{x})-x_{s_k}=0,\quad x_{s_k}\ge0 .
+\]
+Svako nejednakosno ograničenje dodaje jednu slack varijablu i jedan multiplikator.
+
+\begin{kljucno}
+$n$-dimenzionalni problem sa $s$ jednakosti i $r$ nejednakosti postaje
+\textbf{$(n+s+2r)$-dimenzionalni problem bez ograničenja}.
+\end{kljucno}
+
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+& \textbf{Kaznene funkcije} & \textbf{Eliminacija varijabli} & \textbf{Lagranžovi multiplikatori} \\ \midrule
+Tip ograničenja & $\le$ i $=$ & samo $=$ & $=$ (i $\le$ preko slack var.) \\
+Dimenzija & $n$ & $n-s$ & $n+s+2r$ \\
+Glavni problem & podešavanje $M$ & izraziti $\mathbf{x}^{II}=\mathbf{q}(\mathbf{x}^I)$ & povećanje dimenzije \\ \bottomrule
+\end{tabular}
+\end{center}
+
+%=====================================================================
+\addcontentsline{toc}{section}{Dio III -- Heuristički i metaheuristički algoritmi}
+\part*{Dio III -- Heuristički i metaheuristički algoritmi}
+%=====================================================================
+
+\pitanje{Kompleksnost problema traženja rješenja}
+
+\paragraph{Uzroci kompleksnosti} (pored osobina iz klasifikacije):
+\begin{itemize}[itemsep=1pt]
+  \item broj potencijalnih rješenja (veličina problemskog prostora) je toliki da je sistematično
+  pretraživanje praktično nemoguće;
+  \item problem je toliko kompliciran da je teško odrediti \emph{bilo kakvo} rješenje;
+  \item skup dozvoljenih vrijednosti je toliko kompliciran da je teško naći i jedno dozvoljeno rješenje.
+\end{itemize}
+
+\paragraph{Primjeri kompleksnih problema.}
+
+\textbf{SAT (Satisfiability Problem)} -- naći kombinaciju vrijednosti logičkih varijabli za koju
+logička funkcija ima vrijednost 1. Konačan broj kombinacija $\Rightarrow$ kombinatorna optimizacija
+(podklasa diskretnih problema).
+\begin{itemize}[itemsep=1pt]
+  \item 10 varijabli: $2^{10}=1024$ kombinacija -- trivijalno;
+  \item 100 varijabli: $2^{100}\approx10^{30}$; uz 1\,ms po evaluaciji treba $10^{27}$\,s $>3\cdot10^{19}$
+  godina (starost svemira $<15\cdot10^9$ god.) -- ni ubrzanje za više redova veličine ne pomaže.
+\end{itemize}
+Realni primjer: dizajn kompleksnog tehničkog sistema -- komponente se dizajniraju i testiraju
+neovisno, a SAT modelira nepoželjne interakcije pri integraciji. Kod SAT je teško definirati
+kriterij koji adekvatno evaluira kombinacije.
+
+\textbf{TSP (Traveling Salesman Problem)} -- naći stazu kroz sve čvorove (gradove) minimalne cijene.
+Za $n$ čvorova (potpun graf) ima $n!$ sekvenci; za simetrični TSP svaka se staza ponavlja $2n$ puta
+(početni čvor $\times$ smjer):
+\[
+\frac{n!}{2n}=\frac{(n-1)!}{2}.
+\]
+$n=10$: $181\,440$ staza; $n=20$: $\approx10^{16}$ staza. Manje grana $\Rightarrow$ manje staza, ali je teže
+naći \emph{valjane} staze. Ne postoji efikasan algoritam.
+
+\textbf{Diskretizirani nelinearni kontinualni problemi} -- diskretizacijom multimodalnih funkcija
+više varijabli i dinamičkih problema nastaju još veći problemski prostori.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=10cm,height=6cm,ymode=log,xlabel={$n$},ylabel={broj potencijalnih rješenja},
+  axis lines=left,legend style={font=\small,draw=none,at={(0.02,0.98)},anchor=north west},xmin=1,xmax=30,ymin=1,ymax=1e32]
+  \addplot[c3,thick,domain=1:30,samples=30]{x^3};
+  \addplot[c1,thick,domain=1:30,samples=30]{2^x};
+  \addplot[c2,thick,mark=*,mark size=1pt] coordinates{(3,1)(4,3)(5,12)(6,60)(7,360)(8,2520)(9,20160)(10,181440)(12,19958400)(14,3.1e9)(16,6.5e11)(18,1.8e14)(20,6.1e16)(22,2.6e19)(24,1.3e22)(26,7.8e24)(28,5.4e27)(30,4.4e30)};
+  \legend{$n^3$ (polinomijalno),$2^n$ (SAT),$(n-1)!/2$ (TSP)}
+\end{axis}
+\end{tikzpicture}
+\caption{Eksplozija veličine problemskog prostora (logaritamska skala).}
+\end{figure}
+
+%---------------------------------------------------------------------
+\pitanje{Heuristički i metaheuristički algoritmi}
+
+Klasični algoritmi postižu visoke performanse unutar svog domena (npr.\ gradijent za unimodalne
+funkcije), ali izvan njega performansa drastično opada ili ih je nemoguće primijeniti.
+Pojednostavljivanje modela daje rješenja optimalna za model, ali često neupotrebljiva za realni problem.
+
+\textbf{Heuristički algoritmi} nastali su kao pokušaj da se \textbf{u prihvatljivom vremenu i uz
+prihvatljive resurse} dobije \textbf{dovoljno dobro} rješenje \emph{stvarnog} problema, iako nije
+moguće (ili nije jednostavno) dokazati da je ono optimalno. Fokus je na numeričkoj performansi i
+jednostavnosti; tačnost i preciznost su u drugom planu (primjer: antivirusni skeneri).
+
+\begin{tcolorbox}[colback=gray!5,colframe=gray!60,boxrule=0.4pt,arc=2pt]
+\textbf{Definicija (heuristički algoritam).} Algoritam koji pronalazi rješenje kompleksnog problema ili
+pojednostavljenog modela kompleksnog problema, stavljajući dokazivost egzistencije, tačnosti i
+optimalnosti rješenja u drugi plan. Tokom pretraživanja vodi se neformalnim mehanizmima kao što su
+iskustvo, znanje, intuicija i sl.
+
+\smallskip
+\textbf{Definicija (metaheuristički algoritam).} Heuristički algoritam koji se može primijeniti za
+rješavanje \textbf{široke klase} problema, a čiji se mehanizam pretraživanja bazira na heuristici
+\textbf{apstrahovanoj od domena problema}. Drugim riječima, kao mehanizam pretraživanja sadrži algoritam
+koji i sam pripada klasi heurističkih algoritama.
+\end{tcolorbox}
+
+Metaheuristike su, dakle, \emph{podklasa} heurističkih algoritama -- ključna osobina je
+\textbf{neovisnost o problemu} (npr.\ SA, TS, GA, ACO, PSO, ILS, GLS).
+
+%---------------------------------------------------------------------
+\pitanje{Opća procedura heurističkog algoritma}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=6mm and 10mm,font=\small]
+  \node[draw,rounded rectangle,fill=gray!10] (st) {Start};
+  \node[blk,below=of st,minimum width=48mm] (a) {Izbor jedne ili više početnih tačaka $\mathbf{x}^0$};
+  \node[blk,below=of a,minimum width=48mm] (b) {Određivanje susjednih tačaka\\ $N(\mathbf{x},\delta)$ (operator pomaka)};
+  \node[blk,below=of b,minimum width=48mm] (c) {Evaluacija i zamjena tekućeg rješenja};
+  \node[draw,diamond,aspect=2.2,below=of c,fill=yellow!10,inner sep=1pt] (d) {Uslov zaustavljanja?};
+  \node[draw,rounded rectangle,fill=gray!10,below=of d] (k) {Kraj};
+  \draw[arr] (st) -- (a); \draw[arr] (a) -- (b); \draw[arr] (b) -- (c); \draw[arr] (c) -- (d);
+  \draw[arr] (d) -- node[right]{da} (k);
+  \draw[arr] (d.east) -- ++(1.4,0) node[below,pos=0.5]{ne} |- ($(a.south)!0.5!(b.north)$);
+\end{tikzpicture}
+\caption{Opća procedura heurističkog algoritma.}
+\end{figure}
+
+\begin{enumerate}[itemsep=1pt]
+  \item \textbf{Početne tačke} -- jedna tačka $\mathbf{x}^0\in E^n$ ili familija tačaka; izbor slučajan
+  ili uz informaciju višeg nivoa.
+  \item \textbf{Operator pomaka} $\delta$ generira skup susjednih tačaka
+  $N(\mathbf{x}^0,\delta)=\{\mathbf{x}'\in\Omega\mid\mathbf{x}'=\delta(\mathbf{x}^0)\}$. Susjedne tačke ne moraju biti
+  geometrijski blizu; može postojati više operatora (primjenjuju se sekvencijalno ili drugačije).
+  \item \textbf{Evaluacija i zamjena} -- evaluira se kriterij susjednih tačaka i mehanizmom specifičnim
+  za algoritam zamjenjuju tekuće tačke (npr.\ pomak u $\mathbf{x}'$ ako je $f(\mathbf{x}')>f(\mathbf{x}^0)$).
+  \item \textbf{Uslov zaustavljanja} -- ako je zadovoljen, tekuće rješenje je rješenje problema; inače se ciklus ponavlja.
+\end{enumerate}
+
+\textbf{Uslovi zaustavljanja:}
+\begin{itemize}[itemsep=1pt]
+  \item \emph{maksimalan broj iteracija};
+  \item \emph{mjera poboljšanja kriterija} (stagnacija ili usporavanje kroz jednu ili više iteracija) --
+  u blizini optimuma dalje poboljšanje nije moguće;
+  \item \emph{mjera napredovanja u problemskom prostoru} (veličina pomaka) -- nema smisla nastaviti ako
+  je pomak ispod preciznosti s kojom se rješenje može implementirati u stvarnosti.
+\end{itemize}
+
+\begin{kljucno}
+\textbf{Bitni elementi svakog heurističkog algoritma:}
+\begin{enumerate}[itemsep=0pt]
+  \item memorija potencijalnih rješenja (tekuće rješenje, familija ili historija),
+  \item mehanizam transformacije tekućih rješenja (operatori pomaka),
+  \item mehanizam razmatranja susjednih tačaka (koliko i kojim redom -- sve ili slučajan podskup),
+  \item mehanizam smjene potencijalnih rješenja (bezuslovno ako je bolja, ili s nekom vjerovatnoćom),
+  \item uslovi zaustavljanja algoritma.
+\end{enumerate}
+\end{kljucno}
+
+%---------------------------------------------------------------------
+\pitanje{Performansa i konvergencija heurističkog algoritma}
+
+\paragraph{Performansa.} Za razliku od klasičnih algoritama koji postavljaju stroge uslove, heuristike
+(posebno metaheuristike) se primjenjuju na probleme tipa \textbf{crne kutije}, često u prisustvu
+smetnji, i postavljaju vrlo malo uslova. \emph{U prosjeku} preko svih problema, heuristički algoritam je
+daleko bolji od bilo kojeg problemski specifičnog algoritma, ali je \emph{lošiji} od svakog
+specifičnog algoritma unutar domena tog algoritma.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm,height=5.5cm,xlabel={problemi (klase problema)},ylabel={performansa},
+  ticks=none,axis lines=left,ymin=0,ymax=1.1,
+  legend style={font=\small,draw=none,at={(1.02,0.5)},anchor=west}]
+  \addplot[c2,thick,domain=0:10,samples=150]{exp(-(x-2)^2/0.15)+0.02};
+  \addplot[c4,thick,domain=0:10,samples=150]{exp(-(x-5.5)^2/0.2)+0.02};
+  \addplot[c5,thick,domain=0:10,samples=150]{exp(-(x-8.3)^2/0.12)+0.02};
+  \addplot[c1,very thick,domain=0:10,samples=50]{0.45+0.05*sin(deg(x))};
+  \legend{specifični alg.\ A,specifični alg.\ B,specifični alg.\ C,heuristički alg.}
+\end{axis}
+\end{tikzpicture}
+\caption{Problemski specifični algoritmi imaju uske ``vrhove'' performanse, heuristički ravnomjerno dobru performansu.}
+\end{figure}
+
+\paragraph{Konvergencija.} Cilj egzaktne optimizacije zamijenjen je ciljem \textbf{približne
+optimizacije} -- traži se suboptimum dovoljno blizu globalnog optimuma. Pošto heuristike često imaju
+\textbf{slučajno ponašanje}, uvijek postoji vjerovatnoća da u konačnom broju koraka neće doći do
+$\mathbf{x}^*$ ili njegove okoline. Zato se konvergencija definira \textbf{vjerovatnosno}:
+\[
+p\big(|f(\mathbf{x}^*_k)-f^*|\le\varepsilon\big)\to1\quad\text{za }k\to\infty,\ \forall\varepsilon>0,
+\]
+gdje je $\mathbf{x}^*_k$ najbolja otkrivena tačka do $k$-te iteracije. Riječima: algoritam konvergira ka
+globalnom optimumu ako vjerovatnoća da je najbolja do sada otkrivena tačka u $\varepsilon$-okolini
+globalnog optimuma teži ka 1 kad broj iteracija teži beskonačnosti.
+
+%---------------------------------------------------------------------
+\pitanje{Klasifikacija heurističkih algoritama}
+
+Klasifikacija nije jedinstvena; predavanja koriste sljedeću:
+
+\begin{figure}[H]
+\centering
+\begin{forest}
+  for tree={draw,rounded corners=2pt,align=center,font=\footnotesize,fill=blue!5,
+            s sep=3mm,l sep=6mm,forked edge,edge={thick}},
+  [Heuristički\\algoritmi
+    [Na bazi\\enumeracije\\rješenja]
+    [Sa implicitnom\\enumeracijom rješenja
+      [Vještačke\\neuronske\\mreže (ANN)]
+      [Algoritmi sa vođenim\\pretraživanjem
+        [Evolucioni\\algoritmi
+          [Evolucione\\strategije (ES)]
+          [Genetički\\algoritmi (GA)]]
+        [SA][TS][ACO][PSO]]]
+    [Izvedeni iz\\klasičnih algoritama
+      [LS][ILS][GLS]]
+  ]
+\end{forest}
+\caption{Klasifikacija heurističkih algoritama (SA -- simulirano hlađenje, TS -- tabu pretraživanje,
+ACO -- mravlje kolonije, PSO -- roj čestica, LS/ILS/GLS -- jednostavno/ponavljano/vođeno lokalno pretraživanje).}
+\end{figure}
+
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{Algoritmi na bazi enumeracije rješenja} -- koriste različite tehnike enumeracije
+  (pobrojavanja) potencijalnih rješenja da bi pronašli što bolje.
+  \item \textbf{Algoritmi sa implicitnom enumeracijom} -- ne pobrojavaju rješenja eksplicitno, nego ih
+  generiraju drugim mehanizmima. Uglavnom metaheuristike. Uključuju \textbf{ANN} (oponašaju nervni
+  sistem sa određenim izomorfizmom) i \textbf{algoritme sa vođenim pretraživanjem}: evolucione (ES, GA),
+  SA, TS, ACO, PSO.
+  \item \textbf{Algoritmi izvedeni iz klasičnih algoritama} -- modifikacije/generalizacije klasičnih
+  algoritama radi bolje performanse na kompleksnim problemima ili primjene na klase problema za koje
+  klasični nisu pogodni: LS, ILS, GLS.
+\end{itemize}
+
+%---------------------------------------------------------------------
+\pitanje{Jednostavno lokalno pretraživanje}
+
+Vrlo jednostavan heuristički algoritam; značajan jer većina heuristika koristi neku formu lokalnog
+pretraživanja ili je nastala njegovom modifikacijom.
+
+\begin{algorithm}[H]
+\caption{Jednostavno lokalno pretraživanje}
+\begin{algorithmic}
+\State $\mathbf{x}\gets\mathbf{x}^0$;\quad $v\gets f(\mathbf{x})$
+\Repeat
+  \State $\Omega'\gets\emptyset$
+  \Repeat
+    \State izabrati $\mathbf{x}'\in N(\mathbf{x},\delta)$;\quad $v'\gets f(\mathbf{x}')$
+    \If{$v'\,\rho\,v$} \State uvrstiti $\mathbf{x}'$ u $\Omega'$ \EndIf
+  \Until{ZavršenoPretraživanjeOkoline($\mathbf{x}$)}
+  \State $\mathbf{x}\gets$ IzborNovogRješenja($\Omega'$)
+\Until{UslovZaustavljanja()}
+\end{algorithmic}
+\end{algorithm}
+
+Početna tačka se bira slučajno ili heuristikom. U svakoj iteraciji se evaluiraju tačke iz okoline
+$N(\mathbf{x},\delta)$; bolje od tekuće ulaze u $\Omega'$ i iz njih se bira novo tekuće rješenje.
+Algoritam se najčešće zaustavlja kad nijedna tačka iz okoline ne poboljšava kriterij.
+
+\textbf{Dvije varijante} (prema uslovu završetka pretraživanja okoline):
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{najstrmiji uspon/pad} (\emph{steepest ascent/descent}) -- ispitaju se \emph{sve} tačke okoline, bira se najbolja;
+  \item \textbf{pohlepni algoritam} (\emph{greedy}) -- staje se čim se nađe \emph{prva} bolja tačka.
+\end{itemize}
+Obje mogu pretraživati okolinu sistematično (zadanim redoslijedom) ili slučajno.
+
+\textbf{Okolina} ovisi o reprezentaciji rješenja i izboru operatora $\delta$:
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.3\textwidth}\centering
+\begin{tikzpicture}[scale=0.55]
+  \foreach \i in {0,...,4} \foreach \j in {0,...,4} \fill[gray!50] (\i,\j) circle (2pt);
+  \foreach \i in {1,2,3} \foreach \j in {1,2,3} \fill[c1] (\i,\j) circle (3pt);
+  \fill[c2] (2,2) circle (4.5pt);
+  \draw[c1,dashed] (0.6,0.6) rectangle (3.4,3.4);
+\end{tikzpicture}
+\caption{Euklidski susjedi na mreži (diskretizirani gradijent).}
+\end{subfigure}\hfill
+\begin{subfigure}{0.33\textwidth}\centering
+\begin{tikzpicture}[font=\footnotesize]
+  \matrix[matrix of nodes,nodes={draw,minimum size=4.5mm,inner sep=0},column sep=-\pgflinewidth,row sep=1.2mm] (m) {
+    |[fill=red!15]|1 & 0 & 1 & 1 & 0 \\
+    |[fill=blue!25]|0 & 0 & 1 & 1 & 0 \\
+    1 & |[fill=blue!25]|1 & 1 & 1 & 0 \\
+    1 & 0 & |[fill=blue!25]|0 & 1 & 0 \\
+    |[draw=none]|\vdots &|[draw=none]|&|[draw=none]|&|[draw=none]|&|[draw=none]| \\
+  };
+  \node[left=1mm of m-1-1] {$\mathbf{x}$};
+\end{tikzpicture}
+\caption{Binarni string: susjed = inverzija jednog bita.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.33\textwidth}\centering
+\begin{tikzpicture}[scale=0.55,every node/.style={circle,fill=black,inner sep=1.3pt}]
+  \node (a) at (0,0) {}; \node (b) at (2,0.3) {}; \node (c) at (3,2) {}; \node (d) at (1.5,3) {}; \node (e) at (-0.3,2) {};
+  \draw[thick] (a)--(b)--(d)--(c)--(e)--(a);
+  \begin{scope}[xshift=4.3cm]
+  \node (a) at (0,0) {}; \node (b) at (2,0.3) {}; \node (c) at (3,2) {}; \node (d) at (1.5,3) {}; \node (e) at (-0.3,2) {};
+  \draw[thick,c3] (a)--(b)--(c)--(d)--(e)--(a);
+  \end{scope}
+  \draw[->,thick] (3.3,1.3) -- (4.0,1.3);
+\end{tikzpicture}
+\caption{TSP: susjedna tura (zamjena redoslijeda dva grada).}
+\end{subfigure}
+\caption{Različite definicije okoline tekućeg rješenja.}
+\end{figure}
+
+\textbf{Primjer.} $\min f(\mathbf{x})=x_1^2+x_2^2$, $\mathbf{x}^0=[1{,}5;\,-1]$, korak $0{,}5$, okolina = 8 susjeda na mreži
+(najstrmiji pad):
+\[
+[1{,}5;-1]\ (3{,}25)\ \to\ [1;-0{,}5]\ (1{,}25)\ \to\ [0{,}5;0]\ (0{,}25)\ \to\ [0;0]\ (0).
+\]
+U $[0;0]$ nijedan susjed ne poboljšava kriterij $\Rightarrow$ kraj, $\mathbf{x}_{\min}=[0;0]$.
+
+\begin{napomena}
+Lokalno pretraživanje \textbf{lako zapada u lokalne ekstremume i ne može iz njih izaći} -- nije pogodno za
+globalnu optimizaciju. Najjednostavnija popravka (višestruko pokretanje iz slučajnih tačaka) je
+ujedno najmanje efikasna, jer prostor može imati ogroman broj lokalnih ekstremuma. Bolje modifikacije
+uvode heuristiku višeg nivoa (ILS, GLS) -- one su metaheuristike.
+\end{napomena}
+
+%---------------------------------------------------------------------
+\pitanje{Ponavljano lokalno pretraživanje}
+
+\textbf{ILS -- Iterated Local Search.} Ideja: umjesto ponovnog pokretanja iz slučajnih tačaka,
+\textbf{perturbira se najbolje pronađeno rješenje} i iz te tačke pokreće novo lokalno pretraživanje.
+
+\begin{algorithm}[H]
+\caption{Ponavljano lokalno pretraživanje}
+\begin{algorithmic}
+\State $\mathbf{x}^*\gets LS(\mathbf{x}^0)$
+\Repeat
+  \State $\mathbf{x}'\gets$ Perturbacija$(\mathbf{x}^*,\Omega^{m})$
+  \State $\mathbf{x}'^*\gets LS(\mathbf{x}')$
+  \State $\mathbf{x}^*\gets$ UslovPrihvatanja$(\mathbf{x}^*,\mathbf{x}'^*,\Omega^{m})$
+  \State $\Omega^{m}\gets$ AžuriranjeMemorije$(\mathbf{x}^*,\mathbf{x}'^*,\Omega^{m})$
+\Until{UslovZaustavljanja()}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{enumerate}[itemsep=1pt]
+  \item Lokalno pretraživanje iz $\mathbf{x}^0$ daje $\mathbf{x}^*$ (u najgorem slučaju lokalni optimum).
+  \item \textbf{Perturbacija} -- heuristički postupak koji na osnovu tekućeg najboljeg rješenja i historije
+  prethodnih perturbacija (memorija $\Omega^m$) generira novu početnu tačku $\mathbf{x}'$, tako da se
+  izbjegne da novo LS ponovo nađe $\mathbf{x}'^*=\mathbf{x}^*$.
+  \item LS iz $\mathbf{x}'$ daje $\mathbf{x}'^*$.
+  \item \textbf{Uslov prihvatanja} odlučuje (na osnovu $\mathbf{x}'^*$, $\mathbf{x}^*$ i historije) da li $\mathbf{x}'^*$
+  postaje tekuće najbolje.
+\end{enumerate}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm,height=5cm,xlabel={$x$},ylabel={$f(x)$},ticks=none,axis lines=left,ymin=0,ymax=7.5]
+  \addplot[c1,thick,domain=0:10,samples=200]{3+1.6*sin(deg(2*x))+0.25*x};
+  % x* local max near x=0.785 -> f=3+1.6+0.196=4.8 ; next max near 3.93 -> 3+1.6+0.98=5.58
+  \addplot[only marks,c4,mark=*] coordinates{(0.79,4.80)};
+  \node[c4,above] at (axis cs:0.79,4.85) {$\mathbf{x}^*$};
+  \addplot[only marks,black,mark=square*] coordinates{(2.6,2.21)};
+  \node[below] at (axis cs:2.6,2.15) {$\mathbf{x}'$};
+  \draw[->,thick,dashed,c5] (axis cs:0.9,4.6) to[bend left=30] node[above right,font=\small]{perturbacija} (axis cs:2.5,2.3);
+  \draw[->,thick,c3] (axis cs:2.7,2.4) to[bend right=25] node[right,font=\small]{LS} (axis cs:3.85,5.45);
+  \addplot[only marks,c2,mark=*] coordinates{(3.93,5.58)};
+  \node[c2,above] at (axis cs:3.93,5.65) {$\mathbf{x}'^*$};
+\end{axis}
+\end{tikzpicture}
+\caption{ILS: perturbacija izbacuje pretraživanje iz lokalnog optimuma $\mathbf{x}^*$, a novo LS nalazi bolji $\mathbf{x}'^*$.}
+\end{figure}
+
+\textbf{Najjednostavnija varijanta}: bez memorije, perturbacija = slučajna modifikacija tekućeg
+najboljeg, prihvatanje samo ako je novo rješenje bolje. Složenije varijante u svaki korak ugrađuju
+složenu heuristiku ili čak zaseban heuristički algoritam; umjesto LS se može koristiti i neki drugi
+heuristički ili klasični algoritam.
+
+%---------------------------------------------------------------------
+\pitanje{Vođeno lokalno pretraživanje}
+
+\textbf{GLS -- Guided Local Search} -- metaheuristika nastala iz metoda baziranog na neuronskim mrežama
+(GENET). Ideja: unaprijed se definira \textbf{skup svojstava} koja bi dobro rješenje trebalo posjedovati.
+Kad LS nađe lokalni ekstremum, kriterij se \textbf{modificira kaznom} po svojstvu koje najviše odstupa;
+postupak se ponavlja, a utjecaj pojedine kazne se vremenom umanjuje.
+
+\textbf{Uvećani kriterij} (maksimizacija):
+\[
+f_a(\mathbf{x})=f(\mathbf{x})-\lambda\sum_{i=1}^{r}p_i\,I_i(\mathbf{x}),\qquad
+I_i(\mathbf{x})=\begin{cases}0,&\text{svojstvo $i$ je sadržano u rješenju}\\1,&\text{svojstvo $i$ nije sadržano}\end{cases}
+\]
+\begin{itemize}[itemsep=1pt]
+  \item $p_i$ -- faktor kazne $i$-tog svojstva, početno 0, povećava se za 1 svaki put kad se kazni to svojstvo;
+  \item $\lambda$ -- podešava jačinu utjecaja kazne;
+  \item $c_i$ -- ``cijena'' (važnost) $i$-tog svojstva.
+\end{itemize}
+
+\begin{algorithm}[H]
+\caption{Vođeno lokalno pretraživanje}
+\begin{algorithmic}
+\State $\mathbf{x}\gets\mathbf{x}^0$;\quad $p_i\gets0$
+\Repeat
+  \State $\mathbf{x}'^*\gets LS(\mathbf{x})$ za kriterij $f_a$
+  \State $\mathbf{x}^*\gets$ AžuriranjeRješenja$(\mathbf{x}'^*)$ za kriterij $f$ \Comment{pamti se najbolje po \emph{stvarnom} $f$}
+  \State $u_i\gets I_i(\mathbf{x}'^*)\cdot\dfrac{c_i}{1+p_i}$ \Comment{korisnost kažnjavanja svojstva $i$}
+  \State $u_{\max}\gets\max_i(u_i)$
+  \State $p_i\gets p_i+1$ za $u_i=u_{\max}$
+  \State $\mathbf{x}\gets\mathbf{x}'^*$
+\Until{UslovZaustavljanja()}
+\end{algorithmic}
+\end{algorithm}
+
+U prvom prolazu $f_a=f$ (svi $p_i=0$). Kažnjava se svojstvo sa maksimalnim $u_i$ -- ono koje rješenje
+ne posjeduje, ima visoku cijenu i do sada je malo kažnjavano (član $1+p_i$ u nazivniku umanjuje
+ponovno kažnjavanje istog svojstva). Tako se pretraživanje \textbf{premješta u drugi dio prostora}
+koji bolje zadovoljava kažnjeno svojstvo, a postepenim umanjenjem utjecaja kazne omogućen je i
+povratak. Tokom cijelog algoritma čuva se najbolje rješenje po \textbf{stvarnom} (ne uvećanom) kriteriju.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm,height=5cm,xlabel={$x$},ticks=none,axis lines=left,
+  legend style={font=\small,draw=none,at={(1.0,1.0)},anchor=north east}]
+  \addplot[c1,thick,domain=0:10,samples=200]{3*exp(-(x-2.5)^2/1.2)+4*exp(-(x-7)^2/1.5)};
+  \addplot[c2,thick,dashed,domain=0:10,samples=200]{3*exp(-(x-2.5)^2/1.2)+4*exp(-(x-7)^2/1.5)-2.5*exp(-(x-2.5)^2/2)};
+  \legend{$f(x)$,$f_a(x)$ nakon kazne}
+  \addplot[only marks,c4,mark=*] coordinates{(2.5,3)};
+  \node[c4,above,font=\small] at (axis cs:2.5,3.05) {lokalni opt.\ (kažnjen)};
+  \draw[->,thick,c3] (axis cs:3.0,0.9) to[bend right=20] node[below,font=\small]{LS na $f_a$} (axis cs:6.6,3.7);
+\end{axis}
+\end{tikzpicture}
+\caption{GLS: kazna ``zatrpava'' pronađeni lokalni optimum pa LS na $f_a$ odlazi u drugi dio prostora.}
+\end{figure}
+
+\begin{napomena}
+Ključ efikasnosti GLS je \textbf{izbor svojstava} rješenja -- za to je potrebna heuristika i poznavanje
+osobina ``dobrog'' rješenja.
+\end{napomena}
+
+%=====================================================================
+\addcontentsline{toc}{section}{Dio IV -- Tabu pretraživanje}
+\part*{Dio IV -- Tabu pretraživanje}
+%=====================================================================
+
+\pitanje{Vrste memorije kod tabu pretraživanja i osnovna ideja tabu pretraživanja}
+
+\paragraph{Motivacija.} Teorija kompleksnosti (1970-te) je pokazala da je mala šansa za efikasne
+egzaktne metode za većinu praktičnih kompleksnih problema. Lokalno pretraživanje je najkorištenija
+heuristika, ali zapada u lokalne ekstremume (ILS to pokušava riješiti ponavljanjem, GLS usmjeravanjem).
+
+\paragraph{Osnovna ideja (Fred Glover, 1986).} \textbf{Tabu pretraživanje (TS)} omogućava lokalnom
+pretraživanju da se \textbf{pomjeri i u smjeru koji ne poboljšava kriterij} kada nijedna tačka iz okoline
+ne dovodi do poboljšanja -- tako može napustiti lokalni ekstremum. Da bi se spriječilo vraćanje u
+prethodno posjećena rješenja (kruženje), koristi se \textbf{kratkotrajna memorija -- tabu lista}. Nijedna
+tačka iz okoline koja je u tabu listi nije prihvatljiva kao novo rješenje.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=11cm,height=5cm,xlabel={$x$},ylabel={$f(x)$},ticks=none,axis lines=left,ymin=0]
+  \addplot[c1,thick,domain=0:10,samples=200]{3*exp(-(x-2.5)^2/1.2)+4.5*exp(-(x-7)^2/1.5)+0.3};
+  \addplot[only marks,c3,mark=*,mark size=1.8pt] coordinates{(1,1.21)(1.5,1.98)(2,2.81)(2.5,3.3)};
+  \addplot[only marks,c2,mark=*,mark size=1.8pt] coordinates{(3,2.71)(3.5,1.37)(4,0.47)(4.5,0.53)};
+  \addplot[only marks,c3,mark=*,mark size=1.8pt] coordinates{(5,1.42)(5.5,2.75)(6,3.78)(6.5,4.7)(7,4.8)};
+  \node[font=\small,c2,align=center] at (axis cs:4.0,2.8) {pomaci u lošije tačke\\(povratak zabranjen tabuom)};
+  \node[font=\small,above] at (axis cs:2.5,3.35) {lok.\ max};
+  \node[font=\small,above] at (axis cs:7,4.85) {glob.\ max};
+\end{axis}
+\end{tikzpicture}
+\caption{TS može ``preći dolinu'': kad nema boljeg susjeda, ide u najboljeg dozvoljenog (iako lošijeg), a tabu lista sprječava vraćanje.}
+\end{figure}
+
+\paragraph{Vrste memorije u TS.}
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lXX@{}}
+\toprule
+\textbf{Memorija} & \textbf{Šta pamti} & \textbf{Svrha} \\ \midrule
+\textbf{Kratkoročna} (tabu lista $T$) & nedavno posjećena rješenja, pomake ili njihove karakteristike & sprječava vraćanje u prethodno posjećene tačke (kruženje) \\
+\textbf{Srednjeg trajanja} (lista $I$) & koliko iteracija je komponenta neprekidno nepromijenjena u tekućem rješenju & \textbf{intenziviranje} -- fokus na obećavajuće oblasti \\
+\textbf{Dugoročna} (lista $D$) & ukupna frekvencija pojave/promjene komponenti kroz cijelo izvršavanje & \textbf{diverzifikacija} -- usmjeravanje u neistražene dijelove prostora \\ \bottomrule
+\end{tabularx}
+\end{center}
+
+Dva osnovna elementa heuristike TS su definicija \textbf{prostora pretraživanja} (skup svih tačaka koje
+se mogu posjetiti -- često je korisno dozvoliti i tačke izvan $\Omega$) i \textbf{strukture okoline}
+tekućeg rješenja.
+
+%---------------------------------------------------------------------
+\pitanje{Tabu lista}
+
+\textbf{Tabu} je potencijalno rješenje, neka njegova karakteristika ili pomak koji vodi u novo
+rješenje, a koji \textbf{trenutno nije dozvoljen}. Tabui se pohranjuju u \textbf{tabu listu}, koja se
+neprekidno osvježava -- to je osnovni element po kome se TS razlikuje od LS. Proglašavanjem tačaka
+tabuom omogućava se udaljavanje od trenutno posjećenog dijela prostora.
+
+\textbf{Šta se pohranjuje:}
+\begin{itemize}[itemsep=1pt]
+  \item \emph{cijela posjećena rješenja} -- veliki zahtjevi za memorijom i vremenom, rijetko se koristi;
+  \item \emph{posljednje transformacije (pomaci)} -- zabranjuju se obrnute transformacije koje bi vratile pretraživanje;
+  \item \emph{ključne karakteristike} prethodnih rješenja ili pomaka;
+  \item uz tabu se može pamtiti i \emph{rok trajanja} (\emph{tenure}), koji se smanjuje svake iteracije;
+  po isteku tabu se uklanja.
+\end{itemize}
+
+\textbf{Implementacija:} standardno \textbf{cirkularna lista fiksne dužine} i fiksnog trajanja tabua
+(jednostavno), ali se zbog fiksne dužine pretraživanje nakon nekog broja iteracija može vratiti u
+posjećene tačke -- zato se predlažu liste \textbf{promjenljive dužine} ili promjenljivo trajanje tabua.
+Ponekad se koristi i \textbf{više tabu lista} istovremeno.
+
+\paragraph{Primjer -- binarni problem (npr.\ SAT).} $\mathbf{x}\in\{0,1\}^n$, okolina = svi vektori koji se
+razlikuju u jednoj poziciji. Tabu lista $T=[t_1,\dots,t_n]$, inicijalno nule. Kad se promijeni $x_j$,
+postavi se $t_j=M$; ostali pozitivni $t_i$ se umanjuju za 1. Dok je $t_j\ne0$, $x_j$ se ne smije mijenjati.
+
+Neka je $M=5$, $\mathbf{x}=[1,0,1,1,0,0,1,0]$, $T=[0,2,0,3,0,0,1,4]$ i novo rješenje
+$\mathbf{x}=[1,0,1,1,\mathbf{1},0,1,0]$ (promijenjena pozicija 5):
+
+\begin{center}
+\begin{tikzpicture}[font=\small]
+  \node[anchor=east] at (-0.2,1.2) {$T_{\text{staro}}$};
+  \node[anchor=east] at (-0.2,0) {$T_{\text{novo}}$};
+  \foreach \v [count=\i] in {0,2,0,3,0,0,1,4} \node[draw,minimum size=6.5mm] at (0.7*\i,1.2) {\v};
+  \foreach \v [count=\i] in {0,1,0,2,5,0,0,3}{
+     \ifnum\i=5 \node[draw,minimum size=6.5mm,fill=red!25] at (0.7*\i,0) {\v};
+     \else \node[draw,minimum size=6.5mm] at (0.7*\i,0) {\v}; \fi }
+  \foreach \i in {1,...,8} \node[gray,font=\scriptsize] at (0.7*\i,1.75) {\i};
+  \node[anchor=west,align=left,font=\footnotesize] at (6.3,0.6) {promijenjena pozicija $\to M=5$\\ostali pozitivni brojači $-1$};
+\end{tikzpicture}
+\end{center}
+
+\begin{napomena}
+U skripti je kao rezultat naveden $T=[0,2,0,3,5,0,1,4]$, iako tekst pravila kaže da se ostali
+pozitivni brojači umanjuju za 1 (što daje $T=[0,1,0,2,5,0,0,3]$). Na ispitu primijeniti pravilo i,
+po potrebi, napomenuti konvenciju.
+\end{napomena}
+
+%---------------------------------------------------------------------
+\pitanje{Dozvoljena okolina kod tabu pretraživanja i kriterij aspiracije}
+
+\paragraph{Dozvoljena okolina.} Operator pomaka daje okolinu $N(\mathbf{x},\delta)=\{\mathbf{x}'\in\Omega\mid\mathbf{x}'=\delta(\mathbf{x})\}$.
+Ako je $T(\mathbf{x})$ tabu lista u tački $\mathbf{x}$, \textbf{dozvoljena okolina} je
+\[
+\tilde N(\mathbf{x},\delta)=N(\mathbf{x},\delta)\setminus T(\mathbf{x}),
+\]
+i pomak je dozvoljen samo u tačke iz ove sužene okoline.
+
+\textbf{Primjer.} $\mathbf{x}=[1,0,1,1,1,0,1,0]$, $T=[0,2,0,3,5,0,1,4]$. Okolinu čine $\mathbf{x}_1,\dots,\mathbf{x}_8$
+(svaki $\mathbf{x}_j$ ima invertovan $j$-ti bit). Pozicije sa $t_j\neq0$ su 2, 4, 5, 7, 8, pa su
+$\mathbf{x}_2,\mathbf{x}_4,\mathbf{x}_5,\mathbf{x}_7,\mathbf{x}_8$ tabu. Dozvoljena okolina: $\tilde N=\{\mathbf{x}_1,\mathbf{x}_3,\mathbf{x}_6\}$.
+
+\begin{center}
+\begin{tikzpicture}[font=\small]
+  \foreach \v [count=\i] in {0,2,0,3,5,0,1,4}{
+    \ifnum\v=0 \node[draw,minimum size=6.5mm,fill=green!20] at (0.8*\i,0) {\v};
+    \else \node[draw,minimum size=6.5mm,fill=red!20] at (0.8*\i,0) {\v}; \fi
+    \ifnum\v=0 \node[green!40!black] at (0.8*\i,-0.65) {$\mathbf{x}_{\i}$ \checkmark};
+    \else \node[red!70!black] at (0.8*\i,-0.65) {$\mathbf{x}_{\i}$ $\times$}; \fi }
+  \node[anchor=east] at (0.3,0) {$T=$};
+\end{tikzpicture}
+\end{center}
+
+\paragraph{Kriterij aspiracije.} Djelovanje tabua je često \textbf{prenaglašeno} -- sprječava i poželjne
+pomake kada nema opasnosti od zapadanja u lokalni ekstremum, što dovodi do stagnacije. Zato se uvodi
+\textbf{kriterij aspiracije} -- uslov pod kojim se pretraživanje \emph{ipak smije} pomaknuti u tabu tačku.
+
+Najčešći (u gotovo svim implementacijama): \textbf{tabu pomak se dozvoljava ako vodi do rješenja boljeg od
+trenutno najboljeg pronađenog}. Logika: takva tačka sigurno nije ranije posjećena (inače najbolje
+rješenje ne bi bilo lošije od nje), pa nema opasnosti od kruženja.
+
+%---------------------------------------------------------------------
+\pitanje{Osnovni algoritam tabu pretraživanja}
+
+U svakoj iteraciji bira se tačka iz \textbf{dozvoljene okoline} koja daje \textbf{najveće poboljšanje}
+kriterija (odnosno najmanje pogoršanje ako poboljšanja nema).
+
+\begin{algorithm}[H]
+\caption{Tabu pretraživanje}
+\begin{algorithmic}
+\State $\mathbf{x}\gets\mathbf{x}^0$;\quad $v\gets f(\mathbf{x})$;\quad $T\gets\emptyset$
+\Repeat
+  \State $\Omega'\gets\emptyset$
+  \Repeat
+    \State $\tilde N(\mathbf{x},\delta)=N(\mathbf{x},\delta)\setminus T$
+    \State izabrati $\mathbf{x}'\in\tilde N(\mathbf{x},\delta)$;\quad $v'\gets f(\mathbf{x}')$
+    \If{$v'\,\rho\,v$} \State uvrstiti $\mathbf{x}'$ u $\Omega'$ \EndIf
+  \Until{ZavršenoPretraživanjeOkoline($\mathbf{x}$)}
+  \State $\mathbf{x}\gets$ IzborNovogRješenja($\Omega'$)
+  \State $T\gets$ AžuriranjeTabuListe($\mathbf{x},\Omega'$)
+\Until{UslovZaustavljanja()}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=5mm,font=\small]
+  \node[draw,rounded rectangle,fill=gray!10] (s) {Start};
+  \node[blk,below=of s,minimum width=55mm] (a) {$\mathbf{x}\gets\mathbf{x}^0$, $T\gets\emptyset$};
+  \node[blk,below=of a,minimum width=55mm] (b) {Generiši $N(\mathbf{x},\delta)$, ukloni tabu\\ $\Rightarrow\tilde N(\mathbf{x},\delta)$ (+ aspiracija)};
+  \node[blk,below=of b,minimum width=55mm] (c) {Izaberi najbolju $\mathbf{x}'\in\tilde N$, $\mathbf{x}\gets\mathbf{x}'$\\ ažuriraj najbolje $\mathbf{x}^*$};
+  \node[blk,below=of c,minimum width=55mm] (d) {Ažuriraj tabu listu $T$};
+  \node[draw,diamond,aspect=2.2,below=of d,fill=yellow!10,inner sep=1pt] (e) {Stop?};
+  \node[draw,rounded rectangle,fill=gray!10,below=of e] (k) {Kraj ($\mathbf{x}^*$)};
+  \draw[arr] (s)--(a); \draw[arr] (a)--(b); \draw[arr] (b)--(c); \draw[arr] (c)--(d); \draw[arr] (d)--(e);
+  \draw[arr] (e)--node[right]{da}(k);
+  \draw[arr] (e.east) -- ++(1.6,0) node[below,pos=0.5]{ne} |- (b.east);
+\end{tikzpicture}
+\caption{Dijagram toka osnovnog TS.}
+\end{figure}
+
+Početna tačka se bira slučajno ili heuristikom; tabu lista je inicijalno prazna. U unutrašnjem ciklusu se
+evaluiraju tačke iz dozvoljene okoline, iz kandidata $\Omega'$ se bira novo tekuće rješenje i u skladu s
+njim ažurira tabu lista. Za razliku od LS, algoritam ne staje u lokalnom optimumu, pa se najbolje
+pronađeno rješenje $\mathbf{x}^*$ pamti posebno.
+
+%---------------------------------------------------------------------
+\pitanje{Modifikacije tabu pretraživanja}
+
+Standardni TS pretražuje \textbf{sve} tačke dozvoljene okoline, a evaluacija kriterija je često
+najzahtjevniji dio algoritma. Modifikacije:
+
+\begin{enumerate}[itemsep=2pt]
+  \item \textbf{Slučajno pretraživanje podskupa dozvoljene okoline} (slično evolucionoj strategiji
+  ES$(1,\lambda)$).
+  \begin{itemize}[itemsep=0pt]
+    \item[$+$] manje evaluacija kriterija;
+    \item[$+$] unesena slučajnost dodatno smanjuje vjerovatnoću zapadanja u lokalne ekstremume, što
+    omogućava jednostavnije i \textbf{kraće tabu liste};
+    \item[$-$] manja efikasnost pretraživanja -- slučajni podskup ne mora sadržavati najbolju tačku okoline.
+  \end{itemize}
+  \item \textbf{Heurističko definiranje dozvoljene okoline} -- problemski specifično, okolina se
+  ``pametno'' sužava na obećavajuće pomake.
+\end{enumerate}
+
+Pored toga, efikasnost TS se povećava dodatnim mehanizmima: \textbf{intenziviranjem} (pitanje 31) i
+\textbf{diverzifikacijom} (pitanje 30) pretraživanja, te varijantama tabu liste (promjenljiva dužina,
+promjenljivo trajanje, više lista) i kriterija aspiracije.
+
+%---------------------------------------------------------------------
+\pitanje{Diverzifikacija tabu pretraživanja}
+
+\textbf{Problem:} svi pristupi na bazi LS se gotovo uvijek ograniče na jedan dio problemskog prostora, pa
+algoritam možda nikad ne nađe bolje tačke u drugom dijelu.
+
+\textbf{Diverzifikacija} pokušava \textbf{otkloniti pretraživanje iz jednog dijela prostora i prenijeti ga
+u prethodno neistraženi dio}. Koristi \textbf{dugoročnu memoriju} -- za svaku komponentu $x_j$ brojač
+\[
+D=[d_1,d_2,\dots,d_n],
+\]
+koji bilježi ukupan broj iteracija u kojima je komponenta bila prisutna u rješenju (inkrementira se pri
+svakoj modifikaciji komponente) -- tj.\ \emph{frekvencijsku} informaciju kroz cijelu historiju.
+
+\textbf{Dvije tehnike:}
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{Diverzifikacija restartanjem} -- u trenutno najbolje rješenje se ``ubacuju'' komponente
+  koje su \textbf{rjeđe zastupljene} u dugoročnoj memoriji; pretraživanje se nastavlja od tako dobivene
+  tačke (dio komponenti od najboljeg rješenja, dio neistražen).
+  \item \textbf{Kontinuirana diverzifikacija} -- u kriterij se uključuje član ovisan o
+  \textbf{frekvenciji} pojave komponenti (npr.\ kazna za često korištene), čime se pomaci kontinuirano
+  usmjeravaju ka manje istraženim dijelovima prostora.
+\end{itemize}
+
+%---------------------------------------------------------------------
+\pitanje{Intenziviranje tabu pretraživanja}
+
+Ideja dolazi iz \textbf{ljudskog heurističkog pristupa}: čovjek se pri pretraživanju fokusira na
+oblasti koje \textbf{više obećavaju}.
+
+Realizira se \textbf{memorijom srednjeg trajanja}, u koju se pohranjuju komponente tekućih rješenja.
+Za svaku komponentu vodi se brojač:
+\[
+I=[i_1,i_2,\dots,i_n],
+\]
+gdje $i_j$ broji iteracije tokom kojih je komponenta $x_j$ \textbf{neprekidno nepromijenjena}; pri svakoj
+promjeni $x_j$ brojač se resetuje na 0.
+
+Kada neka komponenta ostane neprekidno prisutna kroz zadani broj iteracija (parametar algoritma),
+njena vrijednost se \textbf{privremeno fiksira}, a pretraživanje se nastavlja po preostalim komponentama.
+Time se privremeno \textbf{smanjuje dimenzionalnost} pretraživanog prostora i intenzivno pretražuje
+dio prostora sa zajedničkom fiksiranom vrijednošću te komponente -- što može ubrzati pretraživanje.
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+& \textbf{Intenziviranje} & \textbf{Diverzifikacija} \\ \midrule
+memorija & srednjeg trajanja ($I$) & dugoročna ($D$) \\
+brojač & neprekidno trajanje bez promjene (reset na 0) & ukupna frekvencija (bez reseta) \\
+akcija & fiksira ``stabilne'' komponente & ubacuje rijetke komponente / kažnjava česte \\
+efekat & dublje pretraživanje obećavajuće oblasti & premještanje u neistražene oblasti \\ \bottomrule
+\end{tabular}
+\end{center}
+
+%=====================================================================
+\addcontentsline{toc}{section}{Dio V -- Simulirano hlađenje}
+\part*{Dio V -- Simulirano hlađenje}
+%=====================================================================
+
+\pitanje{Proces hlađenja materijala}
+
+Algoritam je inspiriran \textbf{statističkom mehanikom} i termičkim kretanjem čestica. Čvrsta materija
+koja formira kristalnu rešetku zagrije se do otapanja, a zatim \textbf{polako hladi} kako bi se dobila
+što pravilnija kristalna rešetka \textbf{bez defekata} (stanje minimalne energije). Prebrzo hlađenje
+``zamrzne'' defekte -- materijal ostaje u stanju više energije (analogija: lokalni minimum).
+
+Statistička mehanika opisuje sisteme sa ogromnim brojem varijabli, gdje se ne može odrediti tačno
+stanje, nego \emph{vjerovatno} ponašanje. Vjerovatnoća da se sistem na temperaturi $T$ nađe u stanju $k$
+sa energijom $E_k$ proporcionalna je \textbf{Boltzmannovom faktoru}:
+\[
+e^{-\frac{E_k}{k_B T}},
+\]
+gdje je $k_B$ Boltzmannova konstanta.
+\begin{itemize}[itemsep=1pt]
+  \item Što je $T$ veća, veća je vjerovatnoća i za stanja više energije (intenzivnije slučajno termičko kretanje).
+  \item Materija teži stanjima minimalne energije (ona su najvjerovatnija), ali se zbog termičkog
+  kretanja može naći i u drugim stanjima.
+  \item Hlađenjem ta vjerovatnoća opada; pri $T=0$ sistem više ne mijenja stanje i nalazi se u stanju
+  minimalne energije.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{subfigure}{0.48\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=7cm,height=5cm,xlabel={energija stanja $E$},ylabel={$e^{-E/(k_BT)}$},axis lines=left,ytick=\empty,xtick=\empty,
+  legend style={font=\small,draw=none},ymin=0,ymax=1.05]
+  \addplot[c2,thick,domain=0:5,samples=60]{exp(-x/3)};
+  \addplot[c4,thick,domain=0:5,samples=60]{exp(-x/1)};
+  \addplot[c1,thick,domain=0:5,samples=60]{exp(-x/0.3)};
+  \legend{visoka $T$,srednja $T$,niska $T$}
+\end{axis}
+\end{tikzpicture}
+\caption{Boltzmannov faktor: na niskoj $T$ samo niskoenergetska stanja su vjerovatna.}
+\end{subfigure}\hfill
+\begin{subfigure}{0.48\textwidth}\centering
+\begin{tikzpicture}
+\begin{axis}[width=7cm,height=5cm,xlabel={vrijeme (hlađenje)},ylabel={energija},axis lines=left,ticks=none]
+  \addplot[c1,thin,domain=0:10,samples=300]{5*exp(-x/3)+1+ (1.2*exp(-x/3.5))*sin(deg(17*x))*cos(deg(7*x))};
+  \addplot[c2,dashed,thick,domain=0:10]{1};
+  \node[c2,font=\small,above] at (axis cs:7.5,1) {$E_{\min}$};
+\end{axis}
+\end{tikzpicture}
+\caption{Energija pri hlađenju: fluktuacije se smanjuju, sistem se smiruje u minimumu.}
+\end{subfigure}
+\caption{Fizikalna osnova simuliranog hlađenja.}
+\end{figure}
+
+%---------------------------------------------------------------------
+\pitanje{Simulirano hlađenje}
+
+\textbf{Simulirano hlađenje (SA -- Simulated Annealing)}, Kirkpatrick, Gelatt i Vecchi, 1983 (zove se i
+simulirano taljenje/kaljenje) -- metaheuristički algoritam lokalnog pretraživanja koji često uspijeva
+\textbf{izbjeći lokalne ekstremume}. Popularan zbog jednostavnosti implementacije i svojstava konvergencije.
+Najčešće se primjenjuje na diskretne probleme, ali može i na kontinualne.
+
+\textbf{Analogija:}
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Fizikalni sistem} & \textbf{Optimizacijski problem} \\ \midrule
+stanje sistema & potencijalno rješenje $\mathbf{x}$ \\
+energija $E$ & kriterij $f(\mathbf{x})$ \\
+temperatura $T$ & parametar $t_k$ (kontrolni parametar) \\
+promjena stanja (termičko kretanje) & pomak u susjednu tačku $\mathbf{x}'\in N(\mathbf{x},\delta)$ \\
+stanje minimalne energije (kristal) & globalni optimum \\
+prebrzo hlađenje (defekti) & zapadanje u lokalni optimum \\ \bottomrule
+\end{tabular}
+\end{center}
+
+\textbf{Mehanizam:} u svakoj iteraciji generira se $\mathbf{x}'=\delta(\mathbf{x})$ iz okoline tekućeg rješenja.
+Ako je bolje -- \textbf{bezuslovno se prihvata}. Ako je lošije -- \textbf{prihvata se s nekom vjerovatnoćom}
+(što omogućava napuštanje lokalnog ekstremuma):
+\[
+p_a=\begin{cases}
+e^{-\frac{|f(\mathbf{x}')-f(\mathbf{x})|}{t_k}}, & f(\mathbf{x})\,\rho\,f(\mathbf{x}')\ \ (\text{novo rješenje je lošije})\\[4pt]
+1, & \text{inače}
+\end{cases}
+\qquad t_k>0,\ \ \lim_{k\to\infty}t_k=0 .
+\]
+\begin{itemize}[itemsep=1pt]
+  \item Visoka temperatura -- lošija rješenja se lako prihvataju: algoritam se ponaša kao
+  \textbf{slučajno pretraživanje} (istraživanje).
+  \item Kako temperatura opada -- algoritam postepeno postaje \textbf{lokalno pretraživanje} koje ide u
+  smjeru poboljšanja (eksploatacija).
+  \item Manje pogoršanje $|\Delta f|$ $\Rightarrow$ veća vjerovatnoća prihvatanja.
+\end{itemize}
+
+Ako se $t_k$ smanjuje dovoljno sporo, sistem dostiže ravnotežu za svaku temperaturu, a ravnotežna
+stanja slijede \textbf{Boltzmannovu distribuciju}:
+\[
+p(\mathbf{x}\mid t_k)=\frac{e^{-f(\mathbf{x})/t_k}}{\sum_{\mathbf{y}\in\Omega}e^{-f(\mathbf{y})/t_k}} .
+\]
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=9cm,height=5cm,xlabel={pogoršanje $|\Delta f|$},ylabel={$p_a$},axis lines=left,ymin=0,ymax=1.05,
+  legend style={font=\small,draw=none,at={(1.02,0.5)},anchor=west}]
+  \addplot[c2,thick,domain=0:10,samples=60]{exp(-x/10)};
+  \addplot[c4,thick,domain=0:10,samples=60]{exp(-x/3)};
+  \addplot[c3,thick,domain=0:10,samples=60]{exp(-x/1)};
+  \addplot[c1,thick,domain=0:10,samples=60]{exp(-x/0.3)};
+  \legend{$t=10$,$t=3$,$t=1$,$t=0{,}3$}
+\end{axis}
+\end{tikzpicture}
+\caption{Vjerovatnoća prihvatanja lošijeg rješenja u ovisnosti od pogoršanja i temperature.}
+\end{figure}
+
+%---------------------------------------------------------------------
+\pitanje{Osnovni algoritam simuliranog hlađenja}
+
+\begin{algorithm}[H]
+\caption{Simulirano hlađenje}
+\begin{algorithmic}
+\State $\mathbf{x}\gets\mathbf{x}^0$;\quad $v\gets f(\mathbf{x})$;\quad $k\gets0$;\quad $t_k\gets t_0$;\quad usvojiti $M$
+\Repeat \Comment{vanjski ciklus -- temperature}
+  \State $m\gets0$
+  \Repeat \Comment{unutrašnji ciklus pri temperaturi $t_k$}
+    \State izabrati $\mathbf{x}'\in N(\mathbf{x},\delta)$;\quad $v'\gets f(\mathbf{x}')$
+    \State odrediti $p_a(\mathbf{x}')$
+    \State $r\gets\text{rand}(0,1)$ \Comment{uniformna raspodjela}
+    \If{$r<p_a(\mathbf{x}')$} \State $\mathbf{x}\gets\mathbf{x}'$ \EndIf
+    \State $m\gets m+1$
+  \Until{$m=M$}
+  \State $k\gets k+1$
+  \State $t_k\gets$ Hlađenje$(t_k,k)$
+\Until{UslovZaustavljanja()}
+\end{algorithmic}
+\end{algorithm}
+
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{Parametri}: početna temperatura $t_0$ i broj iteracija $M$ pri svakoj temperaturi.
+  \item \textbf{Unutrašnji ciklus}: $M$ puta se bira slučajni susjed $\mathbf{x}'$, računa $p_a$ i generira
+  $r\sim U(0,1)$; ako je $r<p_a$, $\mathbf{x}'$ postaje tekuće rješenje. Bolja tačka se \emph{uvijek} prihvata
+  ($p_a=1$), a lošija s vjerovatnoćom koja je veća pri višoj temperaturi.
+  \item \textbf{Vanjski ciklus}: nakon unutrašnjeg ciklusa temperatura se smanjuje funkcijom hlađenja.
+  \item \textbf{Uslovi zaustavljanja}: uobičajeni (broj iteracija, stagnacija\ldots) i dodatno --
+  \textbf{temperatura padne ispod neke minimalne vrijednosti}.
+  \item Ukupan broj evaluacija kriterija: $M\cdot K$, gdje je $K$ broj iteracija vanjskog ciklusa.
+\end{itemize}
+
+\begin{napomena}
+Za razliku od TS (koji bira najbolju tačku iz okoline), SA u svakom koraku razmatra \textbf{jednu slučajnu}
+susjednu tačku i odlučuje vjerovatnosno. U praksi se uz tekuće pamti i najbolje do sada nađeno rješenje.
+\end{napomena}
+
+%---------------------------------------------------------------------
+\pitanje{Mehanizam hlađenja kod simuliranog hlađenja}
+
+Performansa SA \textbf{izrazito ovisi} o mehanizmu hlađenja (umanjenja temperature). On je u potpunosti
+definiran sa:
+\begin{enumerate}[itemsep=0pt]
+  \item početnom vrijednošću temperature,
+  \item krajnjom vrijednošću temperature,
+  \item funkcijom umanjenja temperature,
+  \item brojem iteracija pri određenoj temperaturi,
+  \item uslovom zaustavljanja.
+\end{enumerate}
+
+\textbf{Vrste mehanizama:}
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{statički} -- potpuno specificirani prije izvršavanja i ne mijenjaju se;
+  \item \textbf{adaptivni} -- brzinu umanjenja prilagođavaju informacijama dobivenim tokom izvršavanja
+  (u pravilu heuristički).
+\end{itemize}
+
+\paragraph{Početna temperatura} -- dovoljno visoka da se u početku prihvataju i lošija rješenja, ali ne
+toliko visoka da algoritam postane potpuno slučajno pretraživanje.
+
+\paragraph{Krajnja temperatura} -- često se dozvoljava pad do 0, ali je to kod geometrijskog hlađenja
+nepogodno (jako dugo izvršavanje), pa se u praksi usvaja neka konačno mala vrijednost.
+
+\paragraph{Funkcija umanjenja temperature} -- idealno bi se pretraživanje stabiliziralo na svakoj
+temperaturi, ali za to treba broj iteracija koji \emph{eksponencijalno} ovisi o dimenzionalnosti problema.
+Osnovne forme:
+\begin{itemize}[itemsep=1pt]
+  \item \textbf{linearna}: $t_{k+1}=t_k-\Delta_k$ (najčešće $\Delta_k$ konstantno);
+  \item \textbf{geometrijska}: $t_{k+1}=\alpha_k\,t_k$, $\alpha_k<1$ (najčešće konstantno, npr.\ $0{,}95$);
+  \item \textbf{jedna iteracija po temperaturi, vrlo sporo hlađenje}: $t_{k+1}=\dfrac{t_k}{1+\beta t_k}$,
+  $\beta$ mali pozitivan broj -- što je temperatura niža, to se sporije smanjuje.
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=12cm,height=6cm,xlabel={iteracija $k$},ylabel={temperatura $t_k$},axis lines=left,
+  xmin=0,xmax=100,ymin=0,ymax=105,legend style={font=\small,draw=none,at={(1.0,1.0)},anchor=north east}]
+  \addplot[c1,thick,domain=0:100,samples=101]{max(100-x,0)};
+  \addplot[c2,thick,domain=0:100,samples=101]{100*0.95^x};
+  \addplot[c3,thick,domain=0:100,samples=101]{100/(1+0.002*100*x)};
+  \legend{linearna ($\Delta=1$),geometrijska ($\alpha=0{,}95$),$t_k/(1+\beta t_k)$ ($\beta=0{,}002$)}
+\end{axis}
+\end{tikzpicture}
+\caption{Funkcije umanjenja temperature za $t_0=100$. (Zatvorena forma treće: $t_k=t_0/(1+\beta t_0 k)$.)}
+\end{figure}
+
+\paragraph{Broj iteracija pri jednoj temperaturi.} Obično \textbf{konstantan} ($M$). Alternativa: samo
+jedna iteracija po temperaturi uz vrlo sporo hlađenje (treća formula). Broj iteracija se može i
+\textbf{adaptirati}: važnije je provesti \textbf{više iteracija na nižim temperaturama} (da se da šansa
+sistematičnom pretraživanju oko dobrih rješenja), dok na višim može biti manje.
+
+\begin{kljucno}
+SA tokom izvođenja mijenja karakter: od \textbf{slučajnog pretraživanja} (visoka $T$) do
+\textbf{pretraživanja sa najvećim poboljšanjem kriterija} (niska $T$). Prebrzo hlađenje $\Rightarrow$
+zapadanje u lokalni optimum (``defekti''); presporo $\Rightarrow$ predugo izvršavanje.
+\end{kljucno}
+
+\end{document}

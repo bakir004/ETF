@@ -1,0 +1,97 @@
+\chapter{Šalabahter formula (za ponavljanje)}\label{ch:salabahter}
+
+\begin{multicols}{2}
+\small
+\textbf{\color{teorija}Lokacija i varijabilnost} (\ref{sec:lokacija}, \ref{sec:varijabilnost})\\
+$\bar x=\frac1n\sum x_i$; \ trimmed: odbaci $p$ s oba kraja\\
+$\bar x_w=\sum w_ix_i/\sum w_i$\\
+$s^2=\frac{\sum(x_i-\bar x)^2}{n-1}$, \ $s=\sqrt{s^2}$\\
+MAD $=\operatorname{median}|x_i-m|$\\
+IQR $=Q_3-Q_1$; outlier: $<Q_1-1.5\,$IQR ili $>Q_3+1.5\,$IQR\\
+Desna asimetrija: mean $>$ median, skew $>0$\\
+Skew: $|s|<0.5$ sim., $0.5$--$1$ umjereno, $>1$ jako
+
+\medskip
+\textbf{\color{teorija}Korelacija} (\ref{sec:korelacija})\\
+$r_{A,B}=\frac{\sum(a_i-\bar A)(b_i-\bar B)}{n\sigma_A\sigma_B}\in[-1,1]$\\
+$\chi^2=\sum\frac{(o-e)^2}{e}$, \ $e_{ij}=\frac{\text{red}_i\cdot\text{kol}_j}{N}$, \ df $=(n-1)(m-1)$
+
+\medskip
+\textbf{\color{teorija}Normalizacija} (\ref{sec:transformacija})\\
+min-max: $\frac{v-\min}{\max-\min}$ \ (najosjetljivija na outliere)\\
+z-score: $\frac{v-\bar A}{\sigma_A}$\\
+decimalno: $v/10^j$, $\max|v'|<1$
+
+\medskip
+\textbf{\color{teorija}Stablo} (\ref{sec:mjere})\\
+$\operatorname{Info}(D)=-\sum p_i\log_2p_i$\\
+$\operatorname{Info}_A(D)=\sum\frac{|D_j|}{|D|}\operatorname{Info}(D_j)$\\
+$\operatorname{Gain}=\operatorname{Info}(D)-\operatorname{Info}_A(D)$ \ (ID3)\\
+$\operatorname{SplitInfo}=-\sum\frac{|D_j|}{|D|}\log_2\frac{|D_j|}{|D|}$\\
+$\operatorname{GainRatio}=\operatorname{Gain}/\operatorname{SplitInfo}$ \ (C4.5)\\
+$\operatorname{Gini}=1-\sum p_i^2$ \ (CART, binarno, $2^v-2$ podjela)\\
+Korisno: $I(1,1)=1$, $I(3,1)=0.811$, $I(2,1)\approx0.918$, $\log_2 3\approx1.585$
+
+\medskip
+\textbf{\color{teorija}Pravila} (\ref{sec:pravila})\\
+acc $=n_\text{correct}/n_\text{covers}$, \ cov $=n_\text{covers}/|D|$
+
+\medskip
+\textbf{\color{teorija}Metrike} (\ref{sec:metrike})\\
+Acc $=\frac{TP+TN}{P+N}$, \ Err $=\frac{FP+FN}{P+N}$\\
+Recall=TPR=Sens $=\frac{TP}{TP+FN}$\\
+Spec=TNR $=\frac{TN}{TN+FP}$, \ FPR $=\frac{FP}{FP+TN}$\\
+Prec $=\frac{TP}{TP+FP}$, \ NPV $=\frac{TN}{TN+FN}$\\
+$F_1=\frac{2PR}{P+R}$, \ $F_\beta=\frac{(1+\beta^2)PR}{\beta^2P+R}$\\
+Kappa: slaganje korigovano za slučajnost (samo namjena)\\
+FP = greška tipa I, FN = greška tipa II\\
+Trošak $=C_{FN}\cdot FN+C_{FP}\cdot FP$
+
+\medskip
+\textbf{\color{teorija}ROC} (\ref{sec:roc})\\
+x = FPR, y = TPR; bliže gornjem lijevom uglu = bolje; AUC 0.5 slučajno, 1 savršeno
+
+\medskip
+\textbf{\color{teorija}Validacija} (\ref{sec:cv})\\
+k-fold: $k$ treniranja, test $n/k$, trening $n-n/k$\\
+LOO: $k=n$ \quad Bootstrap: 63.2\% / 36.8\%\\
+err $=0.632\,$err$_\text{test}+0.368\,$err$_\text{train}$\\
+Grid: $\prod|\text{vrij.}|\cdot k$; \ Random: n\_iter $\cdot k$; \ Nested: $k_o k_i n$
+
+\medskip
+\textbf{\color{teorija}Ansambli} (\ref{sec:bagging})\\
+Bagging: paralelno, svaki model svoj bootstrap uzorak, glasanje $\downarrow$varijansa\\
+Boosting: sekvencijalno, pogrešne $\uparrow$težina, popravlja greške $\downarrow$bias\\
+RF: bootstrap + slučajni podskup atributa po čvoru
+
+\medskip
+\textbf{\color{teorija}Distance} (\ref{sec:distance})\\
+Euklid $\sqrt{\sum(x_i-y_i)^2}$, \ Manhattan $\sum|x_i-y_i|$\\
+Hamming: \# različitih atributa; prije k-NN \textbf{min-max}
+
+\medskip
+\textbf{\color{teorija}SMOTE} (\ref{sec:smote})\\
+$x_\text{novo}=x+\lambda(x_{nn}-x)$, \ $\lambda\in[0,1)$
+\end{multicols}
+
+\section*{Brzi pregled: ,,koje je tačno?``}
+\begin{center}\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X}
+\toprule
+\textbf{Tačno} & \textbf{Netačno (česte zamke)}\\ \midrule
+Gain ratio za atribute s mnogo kategorija & ,,Veća dubina stabla uvijek povećava testnu tačnost``\\
+Recall je bitan kad treba uhvatiti sve pozitivne (smanjiti FN) & ,,Specifičnost je važna za smanjenje FN`` (ona je za FP)\\
+Preciznost je bitna kad treba smanjiti FP & ,,Tačnost uvijek daje dobar uvid``\\
+CV se koristi za detekciju overfittinga & ,,Holdout je pouzdaniji od CV``\\
+Manji skup $\Rightarrow$ više foldova & ,,Veći skup $\Rightarrow$ više foldova``\\
+Boosting smanjuje bias, može overfitovati & ,,Boosting koristi voting paralelnih modela`` (to je bagging)\\
+RF: bootstrap + slučajni podskup atributa, manje overfittinga & ,,RF je interpretabilniji od jednog stabla``\\
+Random Search za mnogo dimenzija / različitu važnost & ,,Manual search je automatska heuristika``\\
+Hiperparametri se postavljaju prije treniranja & ,,Hiperparametri se uče iz podataka``\\
+Pearson: numerički, $[-1,1]$, jačina i smjer & ,,Pearson je u $[0,1]$`` / ,,za kategoričke``\\
+$\chi^2$: kategorički; distribucija klase po grupama & ,,$\chi^2$ mjeri linearnu korelaciju numeričkih``\\
+min-max je najosjetljiviji na outliere & ,,Nijedna transformacija nije osjetljiva``\\
+Random oversampling $\Rightarrow$ rizik overfittinga; undersampling $\Rightarrow$ gubitak informacija & \\
+k-NN: normalizirati atribut s najvećim rasponom & ,,Hamming direktno na kontinuirane numeričke``\\ \bottomrule
+\end{tabularx}
+\end{center}

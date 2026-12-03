@@ -1,0 +1,99 @@
+% ============================================================
+\section{Indeks pojmova (abecedno) $\rightarrow$ stranica originala}
+% ============================================================
+\small
+\renewcommand{\arraystretch}{1.1}
+\begin{longtable}{@{}p{0.27\linewidth}p{0.58\linewidth}r@{}}
+\toprule
+\textbf{Pojam} & \textbf{Ukratko} & \textbf{Str.}\\
+\midrule\endhead
+ABI & ISA (korisnički) + sistemski pozivi + format izvršne datoteke & 3--4, 7\\
+Alokator (VMM) & dodjela i dijeljenje resursa među VM, čuva vrijednosti u sjeni & 75\\
+API & interfejs na nivou izvornog koda (biblioteke) & 4, 7\\
+ART & Android Runtime, statički binarni translator .dex; od 7.0 i JIT & 70\\
+Binarna translacija & generisanje domaćinskog koda za gostujuće instrukcije & 11, 22--25\\
+Code cache / kodni keš & memorija za prevedene blokove; LRU, FIFO, flush & 36, 44--46\\
+Code morphing & Transmeta Crusoe, VMM u skrivenoj memoriji & 9, 12\\
+CIL / MSIL / CLI & .NET virtualna arhitektura; zajedničke instrukcije za tipove, JIT & 68--69\\
+Dalvik & troadresna (registarska) VM za Android, .dex, dx alat & 69--70\\
+DAS / NAS / SAN & direktno / datoteke preko mreže / blokovi preko mreže & 93\\
+Dinamička BT & interpretiraj i usput prevodi osnovne blokove & 25--30\\
+Dinamička binarna optimizacija & HP Dynamo, isti ISA, brže sekvence & 11\\
+Direktno poravnato interpr. & u međukodu adresa rutine umjesto opkoda & 17--18\\
+Dispečer (VMM) & ulazna tačka VMM-a za sve prekide & 75\\
+Emulacija & oponašanje jednog ISA na drugom & 9, 13\\
+Emulacijski menadžer (EM) & upravlja interpretiranjem/prevođenjem i SPC$\to$TPC tabelom & 26--28\\
+Emulator izuzetaka / OS poziva & komponente procesne VM & 36\\
+EPT & Extended Page Table -- 2.\ nivo tablica stranica u hardveru & 87\\
+Fibre Channel & mrežno povezivanje diskova, visoke performanse, SNS & 95\\
+Funkcionalna kompatibilnost & isti rezultati (bez obzira na brzinu) & 34\\
+Garbage collection & markiraj-počisti, sabijajući, kopirajući, generacijski & 67--68\\
+GRE & tunel bez sigurnosti i kontrole protoka & 99\\
+Hibridna virtualizacija & pretraga i zamjena kritičnih instrukcija skokom u VMM & 77--78\\
+Hipervizor tip 1 / tip 2 & na golom hardveru / na domaćinskom OS & 73, 82\\
+HLL VM & VM za bytecode jezika visokog nivoa & 11--12, 49\\
+HotSpot / JIT & kompilacija metoda pri pozivu / optimizacija vrućih metoda & 65\\
+In-band / out-of-band & virtualizacija na putu podataka / serveri metapodataka & 98\\
+Indirektni skok (problem) & izračunata adresa je izvorni PC & 25, 28\\
+Interpreteri (VMM) & emuliraju privilegovane instr.\ koje ne mijenjaju resurse & 76\\
+invokevirtual & poziv virtualnog metoda, 8 koraka & 63\\
+IPSec / IKE & sigurnost na L3 / razmjena ključeva & 100\\
+ISA & instrukcijski skup; sistemski $\supset$ korisnički & 3--4\\
+iSCSI / iSNS & SCSI preko TCP/IP / otkrivanje uređaja & 95\\
+Izomorfizam & mapiranje stanja i operacija gosta na domaćina & 6\\
+JNI & Java Native Interface, native stack & 64--65\\
+JVM & Java VM: registri, stek, heap, instrukcije, sigurnost & 51--68\\
+Kodizajnirana VM & poseban ISA + skriveni VMM (Transmeta) & 9\\
+Kompatibilnost iznutra / spolja & za sve ulaze / za definisan podskup & 34--35\\
+Kopija u sjeni & VMM čuva vrijednost koju gost misli da je postavio & 73--75\\
+LBA & logička adresa bloka & 94--95\\
+Loop uređaj & datoteka sa FS montirana kao disk (\code{losetup}) & 92--93\\
+LUN & Logical Unit Number (SCSI logička jedinica) & 94--95\\
+LVM & Linux Logical Volume Manager (host-bazirana virtualizacija) & 96--97\\
+Magični broj (CPython) & opkod $<$ 90 nema argument & 70\\
+Mapiranje memorije (3 slučaja) & gost $\le$ / $>$ / $=$ domaćin & 37--38\\
+OpenVPN & SSL/TLS, TUN/TAP, LZO, NAT & 99--100\\
+Osjetljive instrukcije (x86) & IN/OUT, POPF/PUSHF, SGDT\dots ne izazivaju trap & 78\\
+Osnovni blok & kod do prvog skoka/poziva/povratka & 25\\
+P-kod & UCSD Pascal stek mašina & 50\\
+Paravirtualizacija & izmijenjen gostujući OS zove domaćina & 10, 77\\
+Poravnato (threaded) interpr. & dekodiranje sljedeće instr.\ kopirano u svaku rutinu & 14--15\\
+Poziciono ovisno interpr. & adresa rutine = opkod $\times$ 256 & 15--16\\
+PPTP & PPP u IP, TCP za upravljanje + GRE & 100\\
+Precizan prekid & sve prije izvršeno, ništa poslije & 41\\
+Predekodiranje & instrukcije raspakovane u strukturu (međukod), SPC/TPC & 16--17\\
+Prirodni VM sistem & VMM na golom hardveru (IBM VM/370) & 8, 73--76\\
+Procesna VM & izvršava jedan gostujući proces, nije perzistentna & 10--12, 34\\
+Pseudo-samomodifikujući kod & lažna detekcija zbog miješanja koda i podataka & 40\\
+Realistična memorija & adrese koje gostujući OS misli da su fizičke & 79\\
+Regionalna alokacija & najkorišteniji registri gosta u registrima domaćina & 30\\
+Samomodifikujući kod & program mijenja svoje instrukcije & 29, 39--41\\
+Samoreferencirajući kod & program čita svoje instrukcije & 29, 39\\
+Sandbox / SecurityManager & zaštita u JVM & 51, 65--67\\
+SCSI & klijent/server protokol za blokove; LUN, LV & 94\\
+Shadow stack & povratne adrese u oba formata & 29\\
+Side table & inverzna translacija TPC$\to$SPC za izuzetke & 42--43\\
+Sistemska VM & oponaša hardver, cijeli gostujući OS, perzistentna & 7--10, 72\\
+Softversko predviđanje skokova & prvo provjeri česte ciljeve indirektnog skoka & 28\\
+SPC $\to$ TPC tabela & mapiranje izvornog na odredišni PC & 25--26\\
+Tablica stranica u sjeni & stvarno mapiranje koje održava VMM & 79--80, 89\\
+Tunelovanje & enkapsulacija paketa dodatnim zaglavljem & 99\\
+U/I presretanje (3 mjesta) & sistemski poziv / drajver / U/I instrukcija & 80--81\\
+U/I uređaji (5 kategorija) & dodijeljeni, particionirani, dijeljeni, spooled, nepostojeći & 81--82\\
+Ugošćena VM & VMM na postojećem OS (korisnički / dualni režim) & 10, 77\\
+Uvezivanje blokova & skok u EM zamijeni direktnim skokom u blok & 28\\
+v86 & Virtual 8086 režim (bit VM u EFLAGS) & 84--85\\
+Virtualizacija & ekvivalentno ponašanje jedne platforme na drugoj & 6\\
+Virtualni desktop & više skupova prozora, vidljiv jedan & 92\\
+VLAN / VRF & L2 grupa portova / L3 više tablica rutiranja & 101\\
+VMCS & 4\,KB struktura stanja VM (stanje, kontrola, izlazne info) & 86\\
+VMware & hipervizor tip 2: VMDriver, VMMonitor, VMApp & 82--83\\
+VMX root / non-root & režim VMM-a / režim gosta (VT-x) & 85\\
+VT-x / VT-d & HW virtualizacija CPU / U/I (DMA i interapt remap) & 85--88\\
+Wabi & SUN Windows ABI na Unixu, dinamička BT & 46\\
+Wine & preusmjerenje sistemskih poziva, samo x86 & 11, 46\\
+WoW64 & 32-bit Windows na 64-bit; SysWOW64, WoW6432Node & 47--48\\
+Zygote & proces od kog se forkuju nove Dalvik VM & 69--70\\
+\bottomrule
+\end{longtable}
+\normalsize

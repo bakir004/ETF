@@ -1,0 +1,35 @@
+# OS / editor
+.DS_Store
+
+# Python
+.venv/
+.venv-*/
+venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+/SemestarVI/VI/LV1/bin/
+/SemestarVI/VI/LV1/include/
+/SemestarVI/VI/LV1/lib/
+/SemestarVI/VI/LV1/share/
+/SemestarVI/VI/LV1/pyvenv.cfg
+
+# JS / build output
+node_modules/
+.next/
+build/
+build-perf/
+
+# LaTeX build output
+*.aux
+*.log
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Separate repos already on GitHub
+/naucni/spectral/
+/SemestarVII/PRS/
+/SemestarVII/NASP/
+/SemestarVII/MU/projekat/
+/SemestarVII/TokenBucket-LeakyBucket/

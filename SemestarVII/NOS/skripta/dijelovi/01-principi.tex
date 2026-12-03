@@ -1,0 +1,136 @@
+% ============================================================
+\section{Principi virtualizacije}
+% ============================================================
+\begin{brief}{Brief: Principi virtualizacije}{3--12}
+\textbf{O čemu je:} uvodno, „mapa terena“ za cijeli predmet. Definiše interfejse (ISA, ABI, API),
+šta je virtualizacija, i daje \textbf{dvije osnovne podjele VM}: \emph{sistemske} vs.\ \emph{procesne},
+pa svaku dalje dijeli po tome koliko se razlikuju ISA/OS gosta i domaćina.
+\begin{itemize}
+  \item Interfejsi i apstrakcija \str{3--4}; nedostaci standardnih interfejsa \str{5--6}
+  \item Definicija virtualizacije, izomorfizam \str{6}; ko vidi koji interfejs \str{6--7}
+  \item Sistemske VM: smještaj u privilegijama (3 načina) \str{8}; po razlici ISA (5 tehnika) \str{9--10}
+  \item Procesne VM \str{10--12}
+  \item \textbf{Tabela izbora tehnike} \str{12} -- najkorisnija stvar u poglavlju za ispit
+\end{itemize}
+\end{brief}
+
+\subsection{Apstrakcija i interfejsi \secstr{3--5}}
+OS upravlja \textbf{resursima} (hardverskim: CPU, memorija, uređaji; softverskim: datoteke, procesi,
+sinhronizacijske jedinice, drajveri). Složen sistem se razumije kroz \pojam{apstrakciju} -- pojednostavljeni
+model (datoteka = apstrakcija razbacanih sektora; sektor = apstrakcija modulisanog signala).
+Nivoe apstrakcije razdvajaju \pojam{interfejsi}:
+
+\par\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{ISA} & instrukcijski skup procesora. \emph{Sistemski ISA} $\supset$ \emph{korisnički ISA} (sistemski dodaje privilegovane instrukcije). Npr.\ i386.\\
+\textbf{Sistemski pozivi} & ulaz u jezgro OS.\\
+\textbf{ABI} & korisnički ISA + sistemski pozivi + format izvršne datoteke. Npr.\ EXE/DLL format + konvencije poziva u Windowsu. \emph{Za pokretanje binarnog programa treba kompatibilan ABI.}\\
+\textbf{API} & na nivou \emph{izvornog koda} (biblioteke). Npr.\ POSIX za C, HTML5. Isti API + različit ABI $\Rightarrow$ rekompajliranje.\\
+\bottomrule
+\end{tabularx}
+
+\begin{intuicija}
+Jedna ISA može imati više ABI-ja (na i386: Windows, DOS, Linux, OS/2, BeOS). Windows i Linux se mogu
+instalirati na isti PC (isti ISA), ali Windows program ne radi na Linuxu (različit ABI).
+\end{intuicija}
+
+\textbf{Nedostaci standardnih interfejsa} \str{5}: softver za jedan ISA/ABI ne radi na drugom; binarni programi
+se prave za „najslabiju“ platformu (npr.\ manje SIMD registara na P4 nego na i7); kompatibilnost koči inovacije
+(3 bita za registar u instrukciji $\Rightarrow$ zauvijek 8 registara). Radikalno nove arhitekture rijetko uspiju.
+
+\subsection{Šta je virtualizacija \secstr{6--7}}
+\pojam{Virtualizacija} = postizanje \emph{ekvivalentnog} (ne identičnog) ponašanja jedne platforme na drugoj.
+Formalno: \textbf{izomorfizam} između gosta i domaćina -- ako operacija na gostu prevodi stanje $S_i \to S_j$,
+na domaćinu postoji ekvivalentna operacija koja prevodi $S_i' \to S_j'$ (stanje gosta je mapirano u stanje domaćina).
+Primjer: tekstualni ekran gosta prikazan u prozoru grafičkog domaćina -- nije isto, ali je ekvivalentno.
+
+VM = domaćinska platforma + \textbf{virtualizacijski softver}. Šta je „mašina“ zavisi od toga ko gleda \str{6--7}:
+\begin{itemize}
+  \item \textbf{autori OS} $\to$ goli hardver, cijeli ISA uključujući privilegovane instrukcije $\Rightarrow$ \textbf{ISA};
+  \item \textbf{autori kompajlera} $\to$ neprivilegovane instrukcije + sistemski pozivi + format izvršnog programa $\Rightarrow$ \textbf{ABI};
+  \item \textbf{autori aplikacija} $\to$ neprivilegovane instrukcije + bibliotečni pozivi $\Rightarrow$ \textbf{API}.
+\end{itemize}
+
+\subsection{Sistemske virtualne mašine (pregled) \secstr{7--10}}
+Cilj: oponašati \textbf{hardver} gosta; na VM se instalira cijeli gostujući OS. VM je \textbf{perzistentna}
+(živi dok je ne ugasimo, gostujući programi se pokreću unutar nje) \str{10}.
+
+\subsubsection{Po smještaju u zoni privilegija \str{8}}
+\begin{enumerate}
+  \item \textbf{Prirodni VM sistem} (IBM VM/360): VMM na golom hardveru, najprivilegovaniji; gostujući OS-ovi
+        u korisničkom režimu; pristup hardveru $\to$ interapt $\to$ VMM mapira (npr.\ sektor diska).
+        Dobro za servere (pad jedne funkcije ne ruši ostale).
+  \item \textbf{VMM kao obična aplikacija} na domaćinskom OS: pristup hardveru gosta $\to$ sistemski poziv domaćinu. Sigurno, ali sporo.
+  \item \textbf{Hibridno} (VMware): poseban \emph{drajver} u privilegovanom režimu domaćina + ostatak u korisničkom procesu; manje skokova korisnički$\leftrightarrow$sistemski.
+\end{enumerate}
+
+\subsubsection{Po razlici ISA gosta i domaćina \str{9--10}}
+\begin{itemize}
+  \item \textbf{ISA potpuno različite $\Rightarrow$ emulacija}: instrukcija po instrukcija + emulacija kompletnog
+        periferijskog sistema; neizmijenjen gostujući OS. Sporo. (Bochs, DOSBox, QEMU, MAME, Warajevo, VICE)
+  \item \textbf{ISA kompatibilne}: neprivilegovane instrukcije idu prirodnom brzinom, problem su privilegovane. Četiri rješenja:
+  \begin{enumerate}
+    \item \textbf{Hardverska implementacija}: VMM na golom hardveru, gosti s manjim privilegijama; VMM presreće sve
+          što dira hardver. Najefikasnije. \emph{Uslov:} izvršavanje privilegovane instrukcije bez privilegija
+          \textbf{uvijek izaziva interapt} (ne ignoriše se). Može i hibridno, preko drajvera na postojećem OS.
+    \item \textbf{Kodizajnirana VM} (Transmeta Crusoe): poseban ISA, VMM u \emph{skrivenoj memoriji},
+          binarni prevodilac prevodi gostujući ISA u domaćinski (\emph{code morphing}).
+    \item \textbf{Ugošćena VM}: VMM na postojećem OS; analizom koda \emph{u hodu} nalazi privilegovane instrukcije
+          koje bi domaćin ignorisao i zamjenjuje ih.
+    \item \textbf{Paravirtualizacija}: izmjene se rade \emph{statički, jednom za svagda} -- instalira se
+          \textbf{izmijenjen} gostujući OS koji zove domaćinske pozive (NTVDM: MS-DOS u Windows XP).
+  \end{enumerate}
+\end{itemize}
+
+\subsection{Procesne virtualne mašine (pregled) \secstr{10--12}}
+Izvršava \textbf{jedan proces} gosta; \textbf{nije perzistentna} (nastaje i nestaje s procesom). Ne treba oponašati
+privilegovane instrukcije, ali treba više posla oko \textbf{ABI} (reimplementacija sistemskih poziva).
+Prozor gostujuće aplikacije izgleda kao i ostali prozori domaćina.
+\begin{itemize}
+  \item \textbf{Različit ISA}: \emph{emulacija interpretiranjem} (uz provjeru je li poziv potprograma sistemski poziv; Wabi)
+        ili \emph{binarna translacija} (brže, manje pouzdano).
+  \item \textbf{Isti ISA, isti OS}: \emph{standardni virtualni adresni prostor procesa} (multitasking -- i to je virtualizacija!);
+        \emph{dinamička binarna optimizacija} (HP Dynamo: program za 486 na P4 -- zamjena sporih sekvenci bržim, npr.\ CMOV, SIMD).
+  \item \textbf{Isti ISA, različit OS}: ugošćena VM / paravirtualizacija (traže kopiju gostujućeg OS -- nepraktično/nelegalno) ili
+        \textbf{preusmjerenje sistemskih poziva}: loader za gostujući binarni format + preusmjeravanje poziva (Wine, WoW64).
+  \item \textbf{HLL VM}: gostujući ISA nije stvarni procesor (Java .class, .NET MSIL, Python, Dalvik). ISA dizajniran za
+        kompaktnost i laku BT; OS se zove kroz standardne biblioteke. Prednost: jedno kompajliranje, sve platforme.
+\end{itemize}
+VM se mogu \textbf{kombinovati}: .class $\to$ JVM $\to$ Linux $\to$ VMware $\to$ Windows $\to$ Transmeta code morphing \str{12}.
+
+\subsection{Tabela izbora metode virtualizacije \secstr{12}}
+\begin{ispit}
+Ovo je „ključ“ cijelog poglavlja: za kombinaciju (ISA, OS, vrsta VM) daje tehniku i primjer.
+\end{ispit}
+\small
+\begin{longtable}{@{}llllp{0.22\linewidth}@{}}
+\toprule
+\textbf{ISA} & \textbf{OS} & \textbf{Vrsta} & \textbf{Tehnika} & \textbf{Primjeri}\\
+\midrule\endhead
+isti & isti & procesna & multitasking & upravljanje procesima\\
+ & & & dinamičke popravke koda & HP Dynamo\\
+\midrule
+isti & isti/različit & sistemska & hardverska virtualizacija & Microsoft Hyper-V\\
+ & & & popravka kritičnih instrukcija & VMware\\
+ & & & paravirtualizacija & Windows 10 WoW64\\
+\midrule
+isti & različit & procesna & loader + promjena sistemskih poziva & Wine, OS/2 for WinNT\\
+ & & & kompatibilnost izvornog koda & Cygwin, Qt, wxWidgets\\
+ & & & paravirtualizacija & NTVDM\\
+\midrule
+različit & isti & procesna & emulacija interpretiranjem; BT & WABI\\
+različit & isti & sistemska & emulacija interpretiranjem; BT & QEMU, Bochs\\
+različit & različit & procesna & emulacija interpretiranjem; BT & NTVDM za DEC Alpha\\
+različit & različit & sistemska & emulacija interpr.; BT; komp.\ izv.\ koda & QEMU, Bochs, DOSBox; Cygwin, Qt\\
+\midrule
+isti & domaćin bez OS & sistemska & HW virtualizacija, hipervizor tip 1 & IBM VM/370\\
+ & & & dual boot & Windows+Linux+DOS\\
+različit & domaćin bez OS & sistemska & baremetal emulacija & Baremetal ZX\\
+ & & & code morphing & Transmeta Crusoe\\
+\midrule
+različit & gost bez OS & procesna & emulacija interpretiranjem & JVM 1.0, UCSD P-code\\
+ & & & binarna translacija & JVM, Dalvik, .NET CIL\\
+\bottomrule
+\end{longtable}
+\normalsize
+\clearpage

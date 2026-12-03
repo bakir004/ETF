@@ -1,0 +1,1171 @@
+\chapter{Teoretske osnove}
+
+Kako se spektralna teorija grafova bavi proučavanjem svojstvenih vrijednosti matrica vezanih za grafove, u nastavku su navedene potrebne definicije osnovnih pojmova teorije grafova i linearne algebre.
+
+\section{Osnove linearne algebre}
+
+\begin{definition}
+Vektor je uređena lista elemenata iz nekog skupa, najčešće skupa realnih ili kompleksnih brojeva. 
+Ako vektor ima \(n\) komponenti, tada se može zapisati kao
+\begin{equation}
+    \mathbf{x} = (x_1, x_2, \ldots, x_n).
+\end{equation}
+\end{definition}
+\begin{definition}
+Matrica je pravougaona tabela elemenata raspoređenih u redove i kolone. 
+Matrica sa \(m\) redova i \(n\) kolona naziva se matrica dimenzije \(m \times n\) i zapisuje se kao
+\begin{equation}
+    \mathbf{A} =
+    \begin{bmatrix}
+        a_{11} & a_{12} & \cdots & a_{1n} \\
+        a_{21} & a_{22} & \cdots & a_{2n} \\
+        \vdots & \vdots & \ddots & \vdots \\
+        a_{m1} & a_{m2} & \cdots & a_{mn}
+    \end{bmatrix}.
+\end{equation}
+\end{definition}
+
+\begin{definition}
+Kvadratna matrica \(\mathbf{A}=[a_{ij}]_{n \times n}\) naziva se dijagonalna matrica \cite{lay2016linear} ako su svi njeni elementi van glavne dijagonale jednaki nuli, odnosno ako vrijedi
+\begin{equation}
+    a_{ij}=0, \quad \text{za } i \neq j.
+\end{equation}
+\end{definition}
+
+\begin{definition}
+Svojstveni vektor matrice \(\mathbf{A} \in \mathbb{R}^{n \times n}\) je nenulti vektor \(\mathbf{x}\) za koji postoji skalar \(\lambda\) takav da vrijedi
+\begin{equation}
+    \mathbf{A}\mathbf{x} = \lambda \mathbf{x}.
+\end{equation}
+Skalar \(\lambda\) naziva se svojstvena vrijednost matrice \(\mathbf{A}\) ako postoji netrivijalno rješenje \(\mathbf{x} \neq \mathbf{0}\) jednačine
+\begin{equation}
+    \mathbf{A}\mathbf{x} = \lambda \mathbf{x}.
+\end{equation}
+Ekvivalentno, svojstvene vrijednosti matrice \(\mathbf{A}\) dobijaju se kao rješenja karakteristične jednačine
+\begin{equation}
+    \det(\mathbf{A} - \lambda \mathbf{I}) = 0,
+\end{equation}
+gdje je \(\mathbf{I}\) jedinična matrica reda \(n\). Takav vektor \(\mathbf{x}\) naziva se svojstveni vektor \cite{lay2016linear} koji odgovara svojstvenoj vrijednosti \(\lambda\). 
+\end{definition}
+
+\begin{definition}
+Neka je \(\mathbf{A} \in \mathbb{R}^{n \times n}\) simetrična matrica. Matrica \(\mathbf{A}\) naziva se pozitivno definitna ako za svaki nenulti vektor \(\mathbf{x} \in \mathbb{R}^{n}\) vrijedi
+\begin{equation}
+    \mathbf{x}^{T}\mathbf{A}\mathbf{x} > 0.
+\end{equation}
+Matrica \(\mathbf{A}\) naziva se pozitivno semidefinitna \cite{lay2016linear} ako za svaki vektor \(\mathbf{x} \in \mathbb{R}^{n}\) vrijedi
+\begin{equation}
+    \mathbf{x}^{T}\mathbf{A}\mathbf{x} \geq 0.
+\end{equation}
+\end{definition}
+
+\begin{definition}
+Spektar matrice \(\mathbf{A}\), u oznaci \(\sigma(\mathbf{A})\), je skup svih svojstvenih vrijednosti matrice \(\mathbf{A}\), odnosno
+\begin{equation}
+    \sigma(\mathbf{A}) = \{\lambda \in \mathbb{C} \mid \det(\mathbf{A} - \lambda \mathbf{I}) = 0\}.
+\end{equation}
+Ako matrica \(\mathbf{A}\) ima svojstvene vrijednosti \(\lambda_1,\lambda_2,\ldots,\lambda_n\), tada se njen spektar \cite{brouwer2011spectra} može zapisati kao
+\begin{equation}
+    \sigma(\mathbf{A}) = \{\lambda_1,\lambda_2,\ldots,\lambda_n\}.
+\end{equation} 
+\end{definition}
+
+\begin{theorem}[Spektralni teorem za simetrične matrice]\label{th:spektralni-teorem}
+Za svaku simetričnu matricu \(\mathbf{A}\) reda \(n\) vrijede sljedeće osobine:
+\begin{enumerate}
+    \item Matrica \(\mathbf{A}\) ima \(n\) realnih svojstvenih vrijednosti, računajući njihove višestrukosti.
+    
+    \item Dimenzija svojstvenog prostora za svaku svojstvenu vrijednost \(\lambda\) jednaka je višestrukosti vrijednosti \(\lambda\) kao korijena karakteristične jednačine.
+    
+    \item Svojstveni prostori koji odgovaraju različitim svojstvenim vrijednostima međusobno su ortogonalni, tj. svojstveni vektori koji odgovaraju različitim svojstvenim vrijednostima su ortogonalni.
+    
+    \item Matrica \(\mathbf{A}\) je ortogonalno dijagonalizabilna. \cite{lay2016linear}
+\end{enumerate}
+\end{theorem}
+
+
+ 
+\section{Elementi teorije grafova}
+
+\begin{definition}
+Graf je uređeni par
+\begin{equation}
+    G = (V, E),
+\end{equation}
+gdje je \(V \neq \emptyset\) skup čvorova, a \(E\) skup grana grafa. Za usmjerene grafove grane posmatramo kao uređene parove čvorova, odnosno
+\begin{equation}
+    E \subseteq V \times V.
+\end{equation}
+Elementi skupa \(V\) nazivaju se čvorovi ili vrhovi grafa, dok se elementi skupa \(E\) nazivaju grane grafa. \cite{juric2019elementi}
+\end{definition}
+
+\begin{definition}
+Težinski graf je graf \(G=(V,E)\) kojem je pridružena funkcija težina
+\begin{equation}
+    w:E\to \mathbb{R},
+\end{equation}
+koja svakoj grani \(e\in E\) dodjeljuje pozitivnu realnu vrijednost \(w(e)\). Za neusmjeren težinski graf težinu grane između čvorova \(i\) i \(j\) označavamo sa \(w_{ij}=w_{ji}\), pri čemu je \(w_{ij}=0\) ako čvorovi \(i\) i \(j\) nisu spojeni granom \cite{juric2019elementi}. U nastavku ćemo se baviti netežinskim grafovima, koje možemo posmatrati kao poseban slučaj težinskih grafova u kojem svaka postojeća grana ima težinu \(1\). Što se tiče težinskih grafova, ograničićemo se samo na one sa pozitivnim težinama.
+\end{definition}
+
+\begin{definition}
+Graf \(G=(V,E)\) naziva se neusmjeren ili neorijentiran graf ako za sve \(u,v \in V\) vrijedi
+\begin{equation}
+    (u,v) \in E \Rightarrow (v,u) \in E.
+\end{equation}
+Kod neusmjerenog grafa veza između dva čvora nema određen smjer, pa se grane obično prikazuju linijama bez strelica. \cite{juric2019elementi}
+\end{definition}
+\begin{definition}
+Graf \(G=(V,E)\) naziva se usmjeren ili orijentiran graf ako je relacija određena skupom \(E\) antisimetrična, odnosno ako za sve \(u,v \in V\) vrijedi
+\begin{equation}
+    (u,v) \in E \land (v,u) \in E \Rightarrow u=v.
+\end{equation}
+Kod usmjerenog grafa veza između dva čvora ima određen smjer. Grane usmjerenog grafa nazivaju se usmjerene grane ili lukovi. \cite{juric2019elementi}
+\end{definition}
+
+\begin{definition}
+Neka je \(G=(V,E)\) graf i neka je \(i \in V\) proizvoljan čvor. 
+Kod usmjerenog grafa ulazni stepen čvora \(i\), u oznaci \(d_G^-(i)\), definiše se kao broj grana koje ulaze u čvor \(i\), odnosno
+\begin{equation}
+    d_G^-(i) = \#\{(j,i) \mid (j,i) \in E\}.
+\end{equation}
+Izlazni stepen čvora \(i\), u oznaci \(d_G^+(i)\), definiše se kao broj grana koje izlaze iz čvora \(i\), odnosno
+\begin{equation}
+    d_G^+(i) = \#\{(i,j) \mid (i,j) \in E\}.
+\end{equation}
+Kod neusmjerenog grafa ne razlikuju se ulazni i izlazni stepen čvora. \cite{juric2019elementi}
+\end{definition}
+\begin{definition}
+    
+Za neusmjerene grafove, stepen čvora \(i\), u oznaci \(d_G(i)\), predstavlja broj grana koje su incidentne sa čvorom \(i\), odnosno broj grana koje se stiču u tom čvoru.
+Ako u grafu postoje petlje, svaka petlja se pri računanju stepena čvora broji dvostruko. \cite{juric2019elementi}
+\end{definition}
+
+\begin{definition}
+Neka je \(G=(V,E)\) neusmjeren težinski graf bez petlji sa težinama \(w_{ij}\). Težinski stepen čvora \(i\) definiše se kao
+\begin{equation}
+    d_w(i)=\sum_{j\in V} w_{ij}.
+\end{equation}
+Drugim riječima, težinski stepen čvora jednak je zbiru težina svih grana incidentnih sa tim čvorom. \cite{chung1997spectral}
+\end{definition}
+
+\begin{definition}
+Put u grafu \(G=(V,E)\) je niz grana
+\begin{equation}
+    g_1,g_2,\ldots,g_k,
+\end{equation}
+pri čemu svaka naredna grana počinje u čvoru u kojem se prethodna završava. Čvor u kojem počinje prva grana naziva se početak puta, a čvor u kojem završava posljednja grana naziva se kraj puta. \cite{juric2019elementi}
+\end{definition}
+\begin{definition}
+Put je zatvoren ako mu se početak i kraj poklapaju. Ako se početak i kraj ne poklapaju, put je otvoren. \cite{juric2019elementi}
+\end{definition}
+\begin{definition}
+Staza je put koji ne sadrži više puta istu granu. \cite{juric2019elementi}
+\end{definition}
+\begin{definition}
+Ciklus je zatvorena staza. \cite{juric2019elementi}
+\end{definition}
+
+\begin{definition}
+Graf \(H=(U,F)\) naziva se podgraf grafa \(G=(V,E)\) ako vrijedi
+\begin{equation}
+    U \subseteq V
+\end{equation}
+i
+\begin{equation}
+    F \subseteq E,
+\end{equation}
+pri čemu svaka grana iz \(F\) povezuje čvorove iz skupa \(U\). \cite{juric2019elementi}
+\end{definition}
+
+\begin{definition}
+Graf \(G=(V,E)\) naziva se povezan ako za svaka dva čvora \(i,j\in V\) postoji put koji ih povezuje. \cite{juric2019elementi}
+\end{definition}
+\begin{definition}
+Komponenta povezanosti grafa \(G\) je maksimalan povezan podgraf grafa \(G\). Drugim riječima, to je podgraf u kojem su svaka dva čvora povezana putem, a koji se ne može proširiti dodavanjem drugih čvorova ili grana iz grafa \(G\) tako da i dalje ostane povezan. \cite{juric2019elementi}
+\end{definition}
+
+
+
+\section{Matrice vezane za grafove}
+
+U nastavku čvorove grafa označavamo indeksima \(i\in V\), pri čemu je
+\(V=\{1,2,\ldots,n\}\). Funkciju na čvorovima grafa posmatramo kao preslikavanje
+\(f:V\to\mathbb{R}\), gdje \(f(i)\) označava vrijednost funkcije u čvoru \(i\). Razlog za ovakvu notaciju će biti jasniji kada budemo objašnjavali Laplasijan i njegovu interpretaciju u matematičkoj analizi.
+Takva funkcija se može zapisati i kao vektor
+\(\mathbf{f}=(f(1),f(2),\ldots,f(n))^T\in\mathbb{R}^n\). Svojstvene vektore
+Laplasijana označavamo sa \(\psi_k\), a njihovu vrijednost u čvoru \(i\) sa
+\(\psi_k(i)\).
+
+\begin{definition}
+Neka je \(G=(V,E)\) neusmjeren graf bez petlji, gdje je \(V=\{1,2,\ldots,n\}\). 
+Matrica susjedstva ili matrica adjacencije grafa \(G\) je matrica
+\begin{equation}
+    \mathbf{A} = [A_{ij}]_{n \times n},
+\end{equation}
+čiji su elementi definisani sa
+\begin{equation}
+    A_{ij} =
+    \begin{cases}
+        1, & \text{ako su čvorovi } i \text{ i } j \text{ spojeni granom},\\
+        0, & \text{inače}.
+    \end{cases}
+\end{equation}
+Drugim riječima, vrijedi \(A_{ij}=1\) ako i samo ako postoji grana između čvorova \(i\) i \(j\), dok je \(A_{ij}=0\) u suprotnom slučaju.
+
+Za neusmjeren težinski graf bez petlji analogno se definiše težinska matrica susjedstva
+\begin{equation}
+    \mathbf{W}=[w_{ij}]_{n\times n},
+\end{equation}
+čiji su elementi dati sa
+\begin{equation}
+    w_{ij} =
+    \begin{cases}
+        w(\{i,j\}), & \text{ako su čvorovi } i \text{ i } j \text{ spojeni granom},\\
+        0, & \text{inače}.
+    \end{cases}
+\end{equation}
+Kod netežinskog grafa svaka postojeća grana ima težinu \(1\), pa je tada \(\mathbf{W}=\mathbf{A}\). \cite{juric2019elementi}
+\end{definition}
+
+\begin{definition} 
+Neka je \(G=(V,E)\) neusmjeren graf sa skupom čvorova \(V=\{1,2,\ldots,n\}\). 
+Matrica stepena čvorova grafa \(G\), u oznaci \(\mathbf{D}=[D_{ij}]_{n \times n}\), je dijagonalna matrica \cite{chung1997spectral} čiji su elementi definisani sa
+\begin{equation}
+    D_{ij} =
+    \begin{cases}
+        d_G(i), & \text{ako je } i=j,\\
+        0, & \text{ako je } i \neq j.
+    \end{cases}
+\end{equation}
+\end{definition}
+
+\begin{definition}
+   Neka je \(G=(V,E)\) neusmjeren graf bez petlji, gdje je
+   \(V=\{1,2,\ldots,n\}\) skup čvorova, a
+   \(E=\{e_1,e_2,\ldots,e_m\}\) skup grana. Proizvoljno orijentišimo svaku granu grafa.
+   Matrica incidencije grafa \(G\), u oznaci \(\mathbf{B}=[B_{ij}]_{n\times m}\), je matrica čiji su
+  elementi definisani sa
+   \begin{equation}
+       B_{ij} =
+       \begin{cases}
+           1, & \text{ako je čvor } i \text{ početni čvor grane } e_j,\\
+           -1, & \text{ako je čvor } i \text{ krajnji čvor grane } e_j,\\
+           0, & \text{ako čvor } i \text{ nije incidentan sa granom } e_j.
+       \end{cases}
+   \end{equation}
+   Iako se za neusmjeren graf grane orijentišu proizvoljno, izbor orijentacije ne mijenja Laplasijan
+ koji se dobija iz matrice incidencije. \cite{juric2019elementi}
+   \end{definition}
+
+   \begin{definition}
+   Neka je \(G=(V,E)\) neusmjeren graf bez petlji sa skupom čvorova \linebreak\(V=\{1,2,\ldots,n\}\),
+ matricom susjedstva \(\mathbf{A}\), matricom stepena čvorova \(\mathbf{D}\) i matricom incidencije
+  \(\mathbf{B}\).
+   Laplasijan grafa \(G\) \cite{chung1997spectral} definiše se kao matrica
+   \begin{equation}
+       \mathbf{L} = \mathbf{D} - \mathbf{A}.
+   \end{equation}
+   Ekvivalentno, Laplasijan se može dobiti kao proizvod matrice incidencije i njene transponovane
+ matrice:
+   \begin{equation}
+       \mathbf{L}=\mathbf{B}\mathbf{B}^T.
+   \end{equation}
+    Njeni elementi dati su sa
+   \begin{equation}
+       L_{ij} =
+       \begin{cases}
+           d_G(i), & \text{ako je } i=j,\\
+           -A_{ij}, & \text{ako je } i \neq j.
+       \end{cases}
+   \end{equation}
+   Laplasijan djeluje na funkciju \(f:V\to\mathbb{R}\) po čvorovima kao
+   \begin{equation}\label{laplasijan:djelovanje-na-funkciju}
+       (\mathbf{L}f)(i)
+       =
+       \sum_{j:\{i,j\}\in E}\left(f(i)-f(j)\right).
+   \end{equation}
+    \end{definition}
+   Naziv Laplasijan dolazi od analogije sa klasičnim Laplasovim operatorom iz
+   matematičke analize \cite{chung1997spectral}. Za funkciju definisanu na euklidskom prostoru Laplasov
+   operator se može zapisati kao divergencija gradijenta,
+   \begin{equation}
+       \Delta f = \operatorname{div}(\nabla f).
+   \end{equation}
+   Gradijent opisuje lokalnu promjenu funkcije, dok divergencija mjeri ukupni
+   izlaz te promjene iz posmatrane tačke. Na grafu nema neprekidnih pravaca kao
+   u euklidskom prostoru, pa se gradijent zamjenjuje razlikama vrijednosti
+   funkcije duž grana. Za granu \(\{i,j\}\) ta razlika je \(f(i)-f(j)\).
+   Divergencija se zatim dobija sabiranjem tih razlika po svim granama
+   incidentnim sa čvorom \(i\), što upravo daje izraz \ref{laplasijan:djelovanje-na-funkciju}.
+
+   Zbog toga se matrica \(\mathbf{L}=\mathbf{D}-\mathbf{A}\) posmatra kao
+   diskretna verzija Laplasovog operatora na grafu: ona mjeri koliko se
+   vrijednost funkcije u jednom čvoru razlikuje od vrijednosti funkcije u
+   njegovom lokalnom susjedstvu.
+
+Pored običnog Laplasijana, često se koriste i njegove normalizovane varijante \cite{spielman2025spectral}. One se dobijaju tako što se matrica susjedstva normalizuje pomoću stepena čvorova, čime se umanjuje uticaj čvorova velikog stepena. Simetrični normalizovani Laplasijan definiše se kao
+\begin{equation}
+    \mathbf{L}_{sym}=\mathbf{I}-\mathbf{D}^{-1/2}\mathbf{A}\mathbf{D}^{-1/2},
+\end{equation}
+dok se random-walk Laplasijan definiše kao
+\begin{equation}
+    \mathbf{L}_{rw}=\mathbf{I}-\mathbf{D}^{-1}\mathbf{A}.
+\end{equation}
+Matrica \(\mathbf{L}_{sym}\) pogodna je za spektralnu klasterizaciju, o kojoj ćemo detaljnije u nastavku.
+\(\mathbf{L}_{rw}\) je povezana sa difuznim metodama poput slučajne šetnje po grafu, jer matrica \(\mathbf{D}^{-1}\mathbf{A}\) opisuje vjerovatnoće prelaza iz jednog čvora u njegove susjede. Opisaćemo još težinski Laplasijan prije nego što krenemo detaljno analizirati njegova svojstva.
+
+\begin{definition}
+Neka je \(G=(V,E)\) neusmjeren težinski graf bez petlji sa težinama \(w_{ij}\) i težinskim stepenima \(d_w(i)\). Laplasijan težinskog grafa je matrica \(\mathbf{L}_w=[(L_w)_{ij}]_{n\times n}\) definisana sa
+\begin{equation}
+    (L_w)_{ij}=
+    \begin{cases}
+        d_w(i), & \text{ako je } i=j,\\
+        -w_{ij}, & \text{ako je } i\neq j.
+    \end{cases}
+\end{equation}
+Ekvivalentno, \(\mathbf{L}_w=\mathbf{D}_w-\mathbf{W}\), gdje je \(\mathbf{W}=[w_{ij}]\) težinska matrica susjedstva, a \(\mathbf{D}_w\) dijagonalna matrica težinskih stepena. \cite{chung1997spectral}
+\end{definition}
+
+\section{Spektar grafa}
+
+Spektar grafa najčešće označava skup svojstvenih vrijednosti neke matrice pridružene grafu, najčešće matrice susjedstva \(\mathbf{A}\) ili Laplasijana \(\mathbf{L}\). Ne može se iz spektra uvijek jednoznačno rekonstruisati graf, jer postoje različiti grafovi koji imaju isti spektar. Takvi grafovi nazivaju se kospektralni grafovi. Ipak, spektar daje brojne korisne informacije i kriterije o grafovima \cite{brouwer2011spectra,godsil2001algebraic}.
+
+\begin{definition}
+Neka je \(G=(V,E)\) jednostavan graf. Broj grana grafa je kardinalnost skupa grana i označava se sa \(|E|\). Trougao u grafu je skup od tri međusobno susjedna čvora, tj. ciklus dužine tri.
+\end{definition}
+
+Prva jednostavna činjenica dobija se iz traga matrice susjedstva \cite{brouwer2011spectra,godsil2001algebraic}. Pošto matrica susjedstva jednostavnog grafa nema petlje, njena dijagonala je nula, pa je
+\begin{equation}
+    \sum_{i=1}^{n}\lambda_i = \operatorname{tr}(\mathbf{A}) = 0.
+\end{equation}
+S druge strane,
+\begin{equation}
+    \sum_{i=1}^{n}\lambda_i^2
+    = \operatorname{tr}(\mathbf{A}^2)
+    = 2|E|.
+\end{equation}
+Dakle, iz spektra matrice susjedstva može se pročitati broj grana grafa. Iz viših stepena matrice susjedstva mogu se dobiti informacije o šetnjama u grafu \cite{godsil2001algebraic}. Element \((\mathbf{A}^r)_{ij}\) broji broj šetnji dužine \(r\) od čvora \(i\) do čvora \(j\). Zato trag \(\operatorname{tr}(\mathbf{A}^r)\) broji zatvorene šetnje dužine \(r\). Na primjer,
+\begin{equation}
+    \sum_{i=1}^{n}\lambda_i^3 = \operatorname{tr}(\mathbf{A}^3)
+\end{equation}
+povezano je sa brojem trouglova u grafu; svaki trougao se broji šest puta, pa je broj trouglova jednak
+\begin{equation}
+    \frac{1}{6}\sum_{i=1}^{n}\lambda_i^3.
+\end{equation}
+
+\begin{definition}
+Graf je \(k\)-regularan ako svaki njegov čvor ima isti stepen \(k\). Drugim riječima, za svaki čvor \(v\in V\) vrijedi \(d_G(v)=k\).
+\end{definition}
+
+Ako graf ima \(n\) čvorova i ako je \(k\)-regularan, tada je \(|E|=nk/2\), pa iz prethodne jednakosti mora vrijediti
+\begin{equation}
+    \sum_{i=1}^{n}\lambda_i^2 = nk.
+\end{equation}
+Ovaj uslov je nužan za \(k\)-regularan graf. Regularnost se dodatno vidi i kroz činjenicu da je kod \(k\)-regularnog grafa vektor svih jedinica svojstveni vektor matrice susjedstva za svojstvenu vrijednost \(k\), jer svaki red matrice susjedstva ima zbir \(k\). Za povezan \(k\)-regularan graf najveća svojstvena vrijednost matrice susjedstva upravo je \(k\) \cite{brouwer2011spectra}.
+
+\begin{definition}
+Graf je bipartitivan ako se skup njegovih čvorova može podijeliti na dvije disjunktne klase \(V_1\) i \(V_2\), tako da svaka grana spaja jedan čvor iz \(V_1\) sa jednim čvorom iz \(V_2\). Ekvivalentno, unutar iste klase nema grana.
+\end{definition}
+
+Spektar matrice susjedstva otkriva bipartitivnost grafa \cite{godsil2001algebraic,brouwer2011spectra}. Za bipartitivne grafove spektar matrice susjedstva je simetričan oko nule: ako je \(\lambda\) svojstvena vrijednost, tada je i \(-\lambda\) svojstvena vrijednost istog multipliciteta. Vrijedi i obratno za jednostavne neusmjerene grafove: ako je spektar matrice susjedstva simetričan oko nule, graf je bipartitivan. Intuitivno, ovo dolazi iz blokovske forme matrice susjedstva bipartitivnog grafa,
+\begin{equation}
+    \mathbf{A}=
+    \begin{pmatrix}
+        \mathbf{0} & \mathbf{B} \\
+        \mathbf{B}^{T} & \mathbf{0}
+    \end{pmatrix},
+\end{equation}
+gdje se promjenom znaka na jednoj particiji svojstveni vektor za \(\lambda\) pretvara u svojstveni vektor za \(-\lambda\).
+
+\begin{definition}
+Povezana komponenta grafa je maksimalan skup čvorova takav da između svaka dva čvora iz tog skupa postoji put. Graf je povezan ako ima tačno jednu povezanu komponentu.
+\end{definition}
+
+Posebno važna informacija dolazi iz spektra Laplasijana \cite{chung1997spectral,fiedler1973algebraic}. Kao što ćemo detaljnije pokazati u nastavku, multiplicitet svojstvene vrijednosti \(0\) Laplasijana jednak je broju povezanih komponenti grafa. Druga najmanja svojstvena vrijednost Laplasijana, poznata kao Fiedlerova vrijednost ili algebarska povezanost, mjeri koliko je graf dobro povezan. Ako je ova vrijednost mala, graf ima usko grlo i može se relativno lahko podijeliti na dva slabo povezana dijela.
+
+\begin{definition}
+Bojenje čvorova grafa je dodjeljivanje boja čvorovima tako da susjedni čvorovi nemaju istu boju. Najmanji broj boja potreban za takvo bojenje naziva se hromatski broj grafa i označava se sa \(\chi(G)\).
+\end{definition}
+
+Spektar se može koristiti i za procjene vezane za bojenje čvorova \cite{hoffman1970eigenvalues,brouwer2011spectra}. Spektralna teorija daje donje granice za \(\chi(G)\). Jedna poznata procjena je Hoffmanova granica: ako je \(\lambda_{max}\) najveća, a \(\lambda_{min}\) najmanja svojstvena vrijednost matrice susjedstva, tada za graf sa bar jednom granom vrijedi
+\begin{equation}
+    \chi(G) \geq 1 - \frac{\lambda_{max}}{\lambda_{min}}.
+\end{equation}
+Ova nejednakost ne daje direktno samo bojenje, ali pokazuje kako ekstremne svojstvene vrijednosti ograničavaju minimalan broj boja. Ideja je da bojenje nameće strogu particiju čvorova na nezavisne skupove, a takva particija se mora odraziti na kvadratne forme i ekstremne svojstvene vrijednosti matrice susjedstva.
+
+Dakle, spektar grafa otkriva konkretne strukturne osobine: broj grana, broj trouglova, bipartitivnost, regularnost, povezanost, postojanje dobrih rezova i ograničenja na bojenje čvorova.
+
+
+\section{Svojstva Laplasijana i njegovog spektra}
+Neka je \(G=(V,E)\) neusmjeren graf bez petlji sa Laplasijanom \(\mathbf{L}=\mathbf{D}-\mathbf{A}\). 
+Tada vrijede sljedeće osobine:
+\begin{enumerate}
+    \item Matrica \(\mathbf{L}\) je simetrična, tj.
+    \begin{equation}
+        \mathbf{L}^{T}=\mathbf{L}.
+    \end{equation}
+    \item Sve svojstvene vrijednosti matrice \(\mathbf{L}\) su realne.
+    \item Svojstveni vektori matrice \(\mathbf{L}\) mogu se izabrati tako da čine ortonormalnu bazu prostora \(\mathbb{R}^{n}\). Drugim riječima, za odgovarajuće svojstvene vektore \(\psi_1,\psi_2,\ldots,\psi_n\) vrijedi
+    \begin{equation}\label{laplasijan:L-ima-ortogonalne-eigenvektore}
+        \psi_i^{T}\psi_j =
+        \begin{cases}
+            1, & \text{ako je } i=j,\\
+            0, & \text{ako je } i \neq j.
+        \end{cases}
+    \end{equation}
+\end{enumerate}
+
+Simetričnost Laplasijana slijedi iz činjenice da su matrice \(\mathbf{D}\) i \(\mathbf{A}\) simetrične; \(\mathbf{D}\) je simetrična jer je dijagonalna, a \(\mathbf{A}\) je simetrična jer je u pitanju matrica susjedstva neusmjerenog grafa. Budući da je \(\mathbf{L}\) realna simetrična matrica, iz spektralnog teorema ~\ref{th:spektralni-teorem} slijedi da \(\mathbf{L}\) ima realne svojstvene vrijednosti i da je ortogonalno dijagonalizabilna.
+
+Još jedna važna osobina Laplasijana neusmjerenog grafa jeste da je pozitivno semidefinitna matrica  \cite{chung1997spectral}. To znači da za svaku funkciju \(f:V\to\mathbb{R}\), odnosno za njen vektorski zapis \(\mathbf{f}\in\mathbb{R}^{n}\), vrijedi
+\begin{equation}
+    \mathbf{f}^{T}\mathbf{L}\mathbf{f} \geq 0.
+\end{equation}
+Za neusmjeren jednostavan graf sa Laplasijanom \(\mathbf{L}=\mathbf{D}-\mathbf{A}\), ova osobina slijedi iz sljedećeg identiteta:
+\begin{equation}\label{laplasijan:kvadratna-forma-identitet}
+    \mathbf{f}^{T}\mathbf{L}\mathbf{f}
+    =
+    \sum_{\{i,j\}\in E}(f(i)-f(j))^2.
+\end{equation}
+Zaista, za proizvoljnu funkciju \(f:V\to\mathbb{R}\) imamo
+\begin{align}
+\mathbf{f}^{T}\mathbf{L}\mathbf{f}
+&= \mathbf{f}^{T}(\mathbf{D}-\mathbf{A})\mathbf{f} \\
+&= \mathbf{f}^{T}\mathbf{D}\mathbf{f} - \mathbf{f}^{T}\mathbf{A}\mathbf{f} \\
+&= \sum_{i=1}^{n} d_G(i)f(i)^2 - \sum_{i=1}^{n}\sum_{j=1}^{n} A_{ij}f(i)f(j).
+\end{align}
+Pošto je graf neusmjeren, svaka grana \(\{i,j\}\in E\) u dvostrukoj sumi pojavljuje se dva puta, pa vrijedi
+\begin{equation}
+    \sum_{i=1}^{n}\sum_{j=1}^{n} A_{ij}f(i)f(j)
+    =
+    2\sum_{\{i,j\}\in E} f(i)f(j).
+\end{equation}
+Također, član \(f(i)^2\) pojavljuje se jednom za svaku granu incidentnu sa čvorom \(i\), pa je
+\begin{equation}
+    \sum_{i=1}^{n} d_G(i)f(i)^2
+    =
+    \sum_{\{i,j\}\in E} \left(f(i)^2+f(j)^2\right).
+\end{equation}
+Prema tome,
+\begin{align}
+\mathbf{f}^{T}\mathbf{L}\mathbf{f}
+&= \sum_{\{i,j\}\in E} \left(f(i)^2+f(j)^2\right)
+   - 2\sum_{\{i,j\}\in E} f(i)f(j) \\
+&= \sum_{\{i,j\}\in E} \left(f(i)^2 - 2f(i)f(j) + f(j)^2\right) \\
+&= \sum_{\{i,j\}\in E}(f(i)-f(j))^2.
+\end{align}
+Budući da je svaki sabirak \((f(i)-f(j))^2\) nenegativan, slijedi
+\begin{equation}
+    \mathbf{f}^{T}\mathbf{L}\mathbf{f} \geq 0.
+\end{equation}
+Dakle, Laplasijan \(\mathbf{L}\) je pozitivno semidefinitna matrica. Posljedica pozitivne semidefinitnosti je da su sve svojstvene vrijednosti nenegativne \cite{chung1997spectral}, dakle vrijedi 
+
+\begin{equation}\label{laplasijan:eigenvrijednosti-poredane}
+0\leq\lambda_1\leq\lambda_2\leq\cdots\leq\lambda_n.
+\end{equation}
+
+Kako bismo izračunali svojstvene vrijednosti Laplasijana, korisno je biti upoznat sa Rayleighevim količnikom i Courant-Fischerovom teoremom.
+
+\begin{definition}[Rayleighev količnik]\label{def:rayleighov-kolicnik}
+      Neka je \(\mathbf{A}\in\mathbb{R}^{n\times n}\) simetrična matrica i neka je
+      \(\mathbf{x}\in\mathbb{R}^n\), \(\mathbf{x}\neq \mathbf{0}\). Rayleighev količnik
+      matrice \(\mathbf{A}\) u vektoru \(\mathbf{x}\) definiše se kao
+      \begin{equation}
+          R_{\mathbf{A}}(\mathbf{x})
+          =
+          \frac{\mathbf{x}^T\mathbf{A}\mathbf{x}}{\mathbf{x}^T\mathbf{x}}.
+      \end{equation}
+
+      Posebno, ako je \(\psi\) svojstveni vektor matrice
+       \(\mathbf{A}\) koji odgovara svojstvenoj vrijednosti \(\lambda\), odnosno ako
+       vrijedi
+       \begin{equation}
+          \mathbf{A}\psi=\lambda\psi,
+       \end{equation}
+       tada je Rayleighev količnik jednak toj svojstvenoj vrijednosti:
+       \begin{equation}
+          R_{\mathbf{A}}(\psi)
+           =
+          \frac{\psi^T\mathbf{A}\psi}
+          {\psi^T\psi}
+           =
+          \frac{\psi^T\lambda\psi}
+          {\psi^T\psi}
+           =
+          \lambda.
+       \end{equation}
+      Dakle, Rayleighev količnik nekog svojstvenog vektora odgovara njegovoj odgovarajućoj svojstvenoj vrijednosti. \cite{chung1997spectral}
+   \end{definition}
+
+Ovo je neophodan korak za razumijevanje Courant-Fischerove teoreme.
+
+ \begin{theorem}[Courant-Fischerova teorema]\label{thm:courant-fischer}
+   Neka je \(\mathbf{A}\in\mathbb{R}^{n\times n}\) simetrična matrica. Njene
+   svojstvene vrijednosti sortiramo po veličini u neopadajućem poretku, tj.
+   \[
+       \lambda_1 \leq \lambda_2 \leq \cdots \leq \lambda_n.
+   \]
+   Tada se \(k\)-ta svojstvena vrijednost matrice \(\mathbf{A}\) može opisati
+   pomoću Rayleighevog količnika \cite{spielman2025spectral} na slijedeći način:
+   \begin{equation}\label{courant:minmax}
+       \lambda_k
+       =
+       \min_{\substack{S\subseteq \mathbb{R}^n\\ \dim(S)=k}}
+       \;
+       \max_{\substack{\mathbf{x}\in S\\ \mathbf{x}\neq \mathbf{0}}}
+       \frac{\mathbf{x}^T\mathbf{A}\mathbf{x}}{\mathbf{x}^T\mathbf{x}}.
+   \end{equation}
+   Ekvivalentno, vrijedi i dualni oblik
+   \begin{equation}\label{courant:maxmin}
+       \lambda_k
+       =
+       \max_{\substack{S\subseteq \mathbb{R}^n\\ \dim(S)=n-k+1}}
+       \;
+       \min_{\substack{\mathbf{x}\in S\\ \mathbf{x}\neq \mathbf{0}}}
+       \frac{\mathbf{x}^T\mathbf{A}\mathbf{x}}{\mathbf{x}^T\mathbf{x}}.
+   \end{equation}
+
+    Nije očigledno kako Courant-Fischerova teorema radi. Zbog toga, u nastavku je navedena alternativna forma iste ideje, koja je intuitivnija. Ekvivalentno, ako su
+    \(\psi_1,\psi_2,\ldots,\psi_{k-1}\)
+    ortonormirani svojstveni vektori koji odgovaraju svojstvenim vrijednostima
+   \(\lambda_1,\lambda_2,\ldots,\lambda_{k-1}\), tada se \(k\)-ta svojstvena
+   vrijednost može zapisati kao
+   \begin{equation}\label{courant:ortogonalno}
+       \lambda_k
+       =
+       \min_{\substack{\mathbf{x}\neq \mathbf{0}\\
+        \mathbf{x}\perp \psi_1,\ldots,\psi_{k-1}}}
+       \frac{\mathbf{x}^T\mathbf{A}\mathbf{x}}{\mathbf{x}^T\mathbf{x}}.
+   \end{equation}
+    Posebno, za \(k=1\) nema uslova ortogonalnosti na prethodne svojstvene
+      vektore, pa dobijamo
+      \begin{equation}\label{courant:najmanja-lambda}
+          \lambda_1
+          =
+          \min_{\mathbf{x}\neq \mathbf{0}}
+          \frac{\mathbf{x}^T\mathbf{A}\mathbf{x}}{\mathbf{x}^T\mathbf{x}}.
+      \end{equation}
+      Analogno ovome se može pronaći najveća svojstvena vrijednost
+      \begin{equation}\label{courant:najveca-lambda}
+          \lambda_n
+          =
+          \max_{\mathbf{x}\neq \mathbf{0}}
+          \frac{\mathbf{x}^T\mathbf{A}\mathbf{x}}{\mathbf{x}^T\mathbf{x}}.
+      \end{equation}
+   \end{theorem}
+
+Iz činjenice da Laplasijan ima ortogonalne svojstvene vektore (\ref{laplasijan:L-ima-ortogonalne-eigenvektore}) možemo razumjeti jednakost \ref{courant:ortogonalno}. Svojstveni vektor poslije prvog pronalazimo u podprostoru \(\mathbb{R}^{n}\) ortogonalnom prvom svojstvenom vektoru, i to biramo onaj vektor koji minimizira Rayleighev količnik. Sljedeći svojstveni vektor pronalazimo tako što pretražimo podprostor ortogonalan prethodnim dvjema svojstvenim vektorima; i tako sve dok ne popunimo čitav prostor \(\mathbb{R}^{n}\). 
+% Drugim riječima, nakon pronalaska prvog svojstvenog vektora, sljedeći tražimo u svim dvodimenzionalnim podprostorima \(\mathbb{R}^{n}\) ortogonalnim prvom, zatim sljedeći u svim trodimenzionalnim podprostorima \(\mathbb{R}^{n}\) ortogonalnim prvim dvjema, itd.
+
+Na sličan način je to opisano u jednakostima \ref{courant:minmax} i \ref{courant:maxmin}, gdje nije eksplicitno navedeno to da se traže vektori ortogonalni prethodnim svojstvenim vektorima, ali se podrazumijevalo. Konkretno, u \ref{courant:minmax} se traže vektori \(\mathbf{x}\) iz podprostora \(\mathbb{R}^n\) dimenzionalnosti \(k\) čiji je Rayleighev količnik najveći za taj podprostor, i nakon toga bira se najmanji reprezentativni maksimalni \(\mathbf{x}\) iz svih takvih podprostora (ovdje su navedeni podprostori okomiti na dosad pronađene svojstvene vektore, samo što to eksplicitno nije navedeno).
+
+Treba spomenuti da svojstvenu vrijednost \(\lambda_k\) koju dobijemo sa Courant-Fischerovom teoremom neće nužno biti \(k\)-ta najmanja svojstvena vrijednost. Radi konvencije, mi ćemo nakon računanja poredati svojstvene vrijednosti u neopadajućem poretku, tako da je \(\lambda_1\) najmanja, \(\lambda_2\) druga najmanja, i tako do najveće svojstvene vrijednosti \(\lambda_n\).
+
+\subsection{Prva svojstvena vrijednost \(\lambda_1\)}
+
+Prodiskutujmo \(\lambda_1\) koju dobijamo kada uvrstimo \(k=1\) u jednačinu \ref{courant:ortogonalno}. Tada se minimizira Rayleighev količnik. Primjećujemo da se brojnik može napisati kao suma kvadrata razlika vrijednosti čvorova u grafu po identitetu \ref{laplasijan:kvadratna-forma-identitet}:
+
+\begin{equation}
+       \lambda_1
+       =
+       \min_{\mathbf{f}\neq\mathbf{0}}
+       \frac{\sum_{\{i,j\}\in E}(f(i)-f(j))^2}{\sum_{i\in V} f(i)^2}.
+   \end{equation}
+
+Ova jednakost nam nalaže da je za povezan graf minimum ovog izraza dosegnut kada je \(f(i)=f(j)\) za svaku granu \(\{i,j\}\in E\), i da je njegova vrijednost jednaka nuli. Funkcija \(f\) koja uvijek daje minimalnu vrijednost nula je konstantna funkcija\footnote{Postoji još funkcija koje daju minimalnu vrijednost; spomenute su u nastavku.}, odnosno njen vektorski zapis je konstantni vektor čije su sve komponente isti broj. Najčešće se za takav slučaj uzima vektor svih jedinica, dakle $\psi_1=\mathbf{1}$. Svojstvena vrijednost koja korespondira $\psi_1$, prema jednačini \(\mathbf{L}\psi_1=\lambda_1\psi_1\), ima vrijednost \(\lambda_1=0\). Ovo je ujedno i najmanja moguća svojstvena vrijednost, po nejednakosti \ref{laplasijan:eigenvrijednosti-poredane}.
+   
+Razlog zašto se traži prvo maksimum pa minimum u \ref{courant:minmax} je baš zbog ove najmanje svojstvene vrijednosti \(\lambda_1\). Ako prvo ne potražimo maksimum za neki podprostor \(S\), automatski se dobije trivijalna najmanja svojstvena vrijednost \(\lambda_1\). Analogno, u izrazu \ref{courant:maxmin}, ako prvo ne pronađemo minimum za neki podprostor \(S\), automatski ćemo dobiti najveću trivijalnu svojstvenu vrijednost \(\lambda_n\).
+
+Međutim, svojstvenu vrijednost \(\lambda_1=0\) možemo dobiti na još načina. Naime, ako je graf nepovezan, onda za brojnik ne mora vrijediti \(f(i)=f(j)\) za sve čvorove grafa, nego samo za one čvorove koji su članovi iste povezane komponente. To znači da vrijednosti funkcije moraju biti konstantne na svakoj povezanoj komponenti grafa. Iz ovog slijedi da svojstveni vektori, posmatrani kao funkcije na čvorovima, moraju biti konstantni na svakoj povezanoj komponenti grafa i da takvi svojstveni vektori imaju odgovarajuću svojstvenu vrijednost jednaku nuli. Izvodimo teorem:
+
+\begin{theorem}\label{thm:nula-komponente}
+Neka je \(G\) neusmjeren graf sa Laplasijanom \(\mathbf{L}\). 
+Tada je multiplicitet svojstvene vrijednosti \(0\) matrice \(\mathbf{L}\) jednak broju povezanih komponenti grafa \(G\). Posebno, graf \(G\) je povezan ako i samo ako je \(0\) jednostavna svojstvena vrijednost Laplasijana, odnosno ako vrijedi
+\begin{equation}
+    \lambda_1 = 0 < \lambda_2.
+\end{equation}
+Samim tim, ako je graf povezan, onda je druga najmanja svojstvena vrijednost pozitivna. \cite{pan2025introduction}
+\end{theorem}
+
+Ortogonalni svojstveni vektori lahki za posmatranje povezanih komponenti grafa su vektori sa jedinicama na pozicijama čvorova koji su u povezanoj komponenti, sa nulama na preostalim pozicijama. To je vektor povezane komponente \(C_r\) definisan sa
+\begin{equation}
+    \mathbf{1}_{C_r}(i) =
+    \begin{cases}
+        1, & \text{ako } i\in C_r,\\
+        0, & \text{ako } i\notin C_r.
+    \end{cases}
+\end{equation}
+Vektori
+\begin{equation}
+    \mathbf{1}_{C_1},\mathbf{1}_{C_2},\ldots,\mathbf{1}_{C_k}
+\end{equation}
+su linearno nezavisni i obrazuju nulprostor matrice \(\mathbf{L}\).
+
+Možemo rigoroznije dokazati ovu činjenicu. Prvo pokažimo da broj povezanih komponenti grafa ne može biti manji od multipliciteta svojstvene vrijednosti jednake nuli. Neka graf \(G\) ima \(k\) povezanih komponenti
+   \begin{equation}
+      C_1,C_2,\ldots,C_k.
+   \end{equation}
+   Ako čvorove grafa poredamo tako da se prvo nalaze svi čvorovi iz komponente \(C_1\), zatim svi
+   čvorovi iz komponente \(C_2\), i tako dalje, tada matrica susjedstva ima blok-dijagonalni oblik
+   \begin{equation}
+   \mathbf{A} =
+   \begin{pmatrix}
+   \mathbf{A}_1 & 0 & \cdots & 0 \\
+   0 & \mathbf{A}_2 & \cdots & 0 \\
+   \vdots & \vdots & \ddots & \vdots \\
+   0 & 0 & \cdots & \mathbf{A}_k
+   \end{pmatrix},
+   \end{equation}
+   gdje je \(\mathbf{A}_r\) matrica susjedstva podgrafa induciranog komponentom \(C_r\). Ovo smijemo
+ raditi jer samo preraspoređujemo oznake čvorova, a ne samu strukturu grafa.
+
+   Razlog za ovakav oblik je jednostavan: između različitih povezanih komponenti ne postoje grane. Zato
+ su svi elementi matrice susjedstva koji bi povezivali čvorove iz različitih komponenti jednaki nuli.
+
+   Isto važi i za matricu stepeni \(\mathbf{D}\), jer je stepen svakog čvora određen samo vezama unutar
+ njegove povezane komponente. Zato i Laplasijan ima blok-dijagonalni oblik
+   \begin{equation}
+   \mathbf{L} =
+   \begin{pmatrix}
+   \mathbf{L}_1 & 0 & \cdots & 0 \\
+   0 & \mathbf{L}_2 & \cdots & 0 \\
+   \vdots & \vdots & \ddots & \vdots \\
+   0 & 0 & \cdots & \mathbf{L}_k
+   \end{pmatrix},
+   \end{equation}
+   gdje je \(\mathbf{L}_r\) Laplasijan komponente \(C_r\).
+
+   Sada posmatrajmo jedan blok \(\mathbf{L}_r\). Pošto je \(\mathbf{L}_r\) Laplasijan grafa na
+ komponenti \(C_r\), dosadašnje izlaganje o povezanim komponentama važi za njeg, te i on posjeduje svojstveni konstantni vektor koji odgovara svojstvenoj vrijednosti \(\lambda_1=0\). Zbog toga vrijedi
+   \begin{equation}
+   \mathbf{L}_r \mathbf{1} = 0,
+   \end{equation}
+   gdje je \(\mathbf{1}\) vektor čije su sve komponente jednake \(1\), dimenzije jednake broju čvorova
+ u komponenti \(C_r\).
+
+   Ako taj vektor proširimo na cijeli graf tako da ima jedinice na pozicijama čvorova iz komponente
+ \(C_r\), a nule na svim ostalim pozicijama, dobijamo vektor \(\mathbf{1}_{C_r}\). Zbog
+ blok-dijagonalne strukture Laplasijana, množenje matrice \(\mathbf{L}\) ovim vektorom djeluje samo na
+ odgovarajući blok:
+   \begin{equation}
+   \mathbf{L}\mathbf{1}_{C_r} = 0.
+   \end{equation}
+   Dakle, za svaku povezanu komponentu \(C_r\) postoji jedan svojstveni vektor Laplasijana koji pripada
+ svojstvenoj vrijednosti \(0\).
+
+   Ovo pokazuje da svojstvena vrijednost \(0\) ima multiplicitet barem \(k\), jer imamo \(k\) takvih
+ vektora:
+   \begin{equation}
+   \mathbf{1}_{C_1}, \mathbf{1}_{C_2}, \ldots, \mathbf{1}_{C_k}.
+   \end{equation}
+   Oni su linearno nezavisni, jer imaju disjunktne konstantne dijelove. Zato nijedna netrivijalna linearna kombinacija ovih vektora ne može dati nulti vektor.
+
+Sada pokažimo da ne može postojati više povezanih komponenti nego multipliciteta svojstvene vrijednosti jednake nuli. Kako svojstveni vektori \(\psi\) moraju biti konstantni na povezanim komponentama grafa, postoje skalari
+   \begin{equation}
+       \alpha_1,\alpha_2,\ldots,\alpha_k
+   \end{equation}
+   takvi da je
+   \begin{equation}
+       \psi(i)=\alpha_r,
+        \quad \text{za svaki } i\in C_r.
+   \end{equation}
+   Zato se vektor \(\psi\) može zapisati kao
+   \begin{equation}
+       \psi
+       =
+       \alpha_1\mathbf{1}_{C_1}
+       +
+       \alpha_2\mathbf{1}_{C_2}
+       +
+       \cdots
+       +
+       \alpha_k\mathbf{1}_{C_k}.
+   \end{equation}
+
+Dakle, svaki svojstveni vektor koji odgovara svojstvenoj vrijednosti \(0\) mora biti linearna kombinacija vektora.
+
+Po prirodi linearne algebre, svi svojstveni vektori svojstvene vrijednosti \(0\) pripadaju
+ nulprostoru. To znači da je ovdje
+   \begin{equation}
+       N(\mathbf{L})
+       =
+       \{\psi : \mathbf{L}\psi=0\}
+   \end{equation}
+   upravo svojstveni prostor koji odgovara svojstvenoj vrijednosti \(0\). Zaista, ako je \(\psi\)
+ svojstveni vektor za svojstvenu vrijednost \(0\), tada vrijedi
+   \begin{equation}
+       \mathbf{L}\psi=0\psi=0,
+   \end{equation}
+   pa \(\psi\in N(\mathbf{L})\). Obrnuto, svaki nenulti vektor \(\psi\in N(\mathbf{L})\) zadovoljava
+   \begin{equation}
+       \mathbf{L}\psi=0=0\psi,
+   \end{equation}
+   pa je svojstveni vektor za svojstvenu vrijednost \(0\). Dakle, nulprostor Laplasijana jednak je
+ svojstvenom prostoru za svojstvenu vrijednost \(0\).
+
+ Po prethodnim činjenicama, možemo biti sigurni da ne postoji još baznih vektora nulprostora, jer bi to značilo da postoji još svojstvenih vektora za svojstvenu vrijednost 0.
+
+
+\begin{example}
+   Posmatrajmo graf \(G\) sa pet čvorova koji ima dvije povezane komponente:
+   \(C_1=\{1,2,3\}\) i \(C_2=\{4,5\}\).
+   Neka su u prvoj komponenti čvorovi povezani u put \(1 - 2 - 3\),
+   a u drugoj komponenti postoji jedna grana \(4 - 5\).
+   Dakle, graf ima tačno dvije povezane komponente.
+
+   Ako čvorove poredamo redom \(1,2,3,4,5\), Laplasijan grafa ima blok-dijagonalni oblik
+   \begin{equation}
+   \mathbf{L}
+   =
+   \begin{pmatrix}
+   1 & -1 & 0 & 0 & 0 \\
+   -1 & 2 & -1 & 0 & 0 \\
+   0 & -1 & 1 & 0 & 0 \\
+   0 & 0 & 0 & 1 & -1 \\
+   0 & 0 & 0 & -1 & 1
+   \end{pmatrix}.
+   \end{equation}
+   Prvi blok odgovara komponenti \(C_1\), a drugi blok komponenti \(C_2\).
+
+   Za prvu komponentu imamo vektor
+   \(\mathbf{1}_{C_1}=(1,1,1,0,0)^T\), a za drugu komponentu imamo vektor
+   \(\mathbf{1}_{C_2}=(0,0,0,1,1)^T\). Direktnim množenjem dobijamo
+   \(\mathbf{L}\mathbf{1}_{C_1}=0\) i \(\mathbf{L}\mathbf{1}_{C_2}=0\).
+   Dakle, oba vektora su svojstveni vektori Laplasijana za svojstvenu vrijednost \(0\).
+
+   Osim toga, svaki vektor \(\psi\in N(\mathbf{L})\) mora biti konstantan na svakoj povezanoj
+ komponenti.
+   Zato mora imati oblik
+   \(\psi=\alpha_1\mathbf{1}_{C_1}+\alpha_2\mathbf{1}_{C_2}\), odnosno
+   \(\psi=(\alpha_1,\alpha_1,\alpha_1,\alpha_2,\alpha_2)^T\).
+
+   Prema tome, nulprostor matrice \(\mathbf{L}\) je razapet sa dva linearno nezavisna vektora
+   \(\mathbf{1}_{C_1}\) i \(\mathbf{1}_{C_2}\). Zato je \(\dim N(\mathbf{L})=2\).
+
+   Pošto je dimenzija nulprostora jednaka broju linearno nezavisnih svojstvenih vektora koji odgovaraju
+   svojstvenoj vrijednosti \(0\), zaključujemo da svojstvena vrijednost \(0\) ima multiplicitet \(2\).
+ To
+   je upravo broj povezanih komponenti grafa.
+   \end{example}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\subsection{Druga svojstvena vrijednost \(\lambda_2\)}
+
+Poseban značaj imaju druga najmanja svojstvena vrijednosti \(\lambda_2\) i odgovarajući svojstveni vektor \(\psi_2\) Laplasijana do te mjere da ima svoje ime. Druga najmanja svojstvena vrijednost se naziva Fiedlerova vrijednost, a odgovarajući svojstveni vektor Fiedlerov vektor. Dobili su ime po Miroslavu Fiedleru, koji je pokazao značaj druge najmanje svojstvene vrijednosti Laplasijana u proučavanju povezanosti grafa \cite{fiedler1973algebraic}. U ovom dijelu stavljamo fokus na povezane grafove, gdje je multiplicitet svojstvene vrijednosti 0 jednak 1.
+
+Fiedlerova vrijednost mjeri koliko je graf snažno povezan. Ako je \(\lambda_2\) mala, onda je graf slabo povezan, odnosno postoji mogućnost da se graf relativno lako podijeli na dva dijela uklanjanjem malog broja grana. S druge strane, veća vrijednost \(\lambda_2\) ukazuje na to da je graf bolje povezan i otporniji na razdvajanje.
+
+Dakle, pozitivnost Fiedlerove vrijednosti govori da je graf povezan, a sama vrijednost govori "koliko" je povezan.
+
+Kako je Fiedlerov vektor jedan od svojstvenih vektora Laplasijana koji se mogu izabrati ortogonalno, to znači da je Fiedlerov vektor ortogonalan na prvi svojstveni vektor, tj. konstantni vektor svih jedinica
+
+\begin{equation}\label{fiedler:balansiran}
+    \psi_2^T\mathbf{1}=0 \quad\Leftrightarrow\quad \sum_{i\in V}\psi_2(i)=0.
+\end{equation}
+
+Ovo je vrlo važna osobina za particionisanje grafa. Komponente Fiedlerovog vektora se mogu posmatrati kao jednodimenzionalna reprezentacija čvorova grafa. Čvorovi čije su komponente Fiedlerovog vektora slične vrijednosti smatraju se međusobno bliskim u spektralnom smislu. Ako se sjetimo načina na koji dobijamo drugu najmanju svojstvenu vrijednost
+
+\begin{equation}
+    \lambda_2
+    =
+    \min_{\mathbf{f}\perp \mathbf{1},\ \mathbf{f}\neq \mathbf{0}}
+    \frac{\mathbf{f}^T\mathbf{L}\mathbf{f}}{\mathbf{f}^T\mathbf{f}}
+    =
+    \min_{\mathbf{f}\perp \mathbf{1},\ \mathbf{f}\neq \mathbf{0}}
+    \frac{\sum_{\{i,j\}\in E}(f(i)-f(j))^2}{\sum_{i\in V} f(i)^2},
+\end{equation}
+
+vidimo da je cilj minimizacija razlika između susjednih čvorova uz ograničenje da je zbir komponenti Fiedlerovog vektora jednak nuli.
+
+Intuicija je slijedeća: 1. Fiedlerov vektor ne smije biti trivijalan poput konstantnog vektora, 2. komponente Fiedlerovog vektora moraju sumarno dati nulu, to znači da za svaku pozitivnu komponentu, u prosjeku će morati postojati negativna komponenta slična po apsolutnoj vrijednosti pozitivnoj, i 3. razlika između povezanih čvorova mora biti minimalna.
+
+Jedan način kako se ovo postiže je tako da se pozitivne komponente vektora vežu za jedan dio grafa, a negativne za drugi dio. Na tim dijelovima je idealno da budu dodijeljene slične pozitivne odnosno negativne vrijednosti. Na poveznici između ta dva dijela grafa susjede pozitivne i negativne komponente, pa će i to biti minimizirano. Na ovaj način će biti "grupisane" pozitivne i negativne komponente:
+
+\begin{equation}\label{fiedler:podjela-plus-minus}
+V^{+} = \{\, i \in V \mid \psi_2(i) \geq 0 \,\}, 
+\qquad
+V^{-} = \{\, i \in V \mid \psi_2(i) < 0 \,\}.
+\end{equation}
+
+Ova intuicija nalaže da Fiedlerov vektor particioniše graf tako da su pozitivne komponente u jednoj polovici, a negativne komponente u drugoj polovici grafa. Kako je još neophodno minimizirati razlike čvorova na poveznicama između ove dvije polovice, tako će Fiedlerov vektor pronaći najbolje mjesto da to uradi i time proizvesti dobru aproksimaciju minimalnog reza tj. minimalnog skupa grana koje je potrebno ukloniti iz grafa kako bi on postao nepovezan.
+
+Umjesto da se direktno rješava kombinatorno
+težak problem optimalne podjele grafa, koristi se relaksacija problema preko svojstvenih vrijednosti i svojstvenih vektora Laplasijana. Fiedlerov vektor tada služi kao alat za približno određivanje dobre podjele grafa.
+
+\begin{definition}
+Rez grafa je podjela skupa čvorova na dva dijela. Ako je skup čvorova \(S\subset V\), tada rez određen skupom \(S\) čine sve grane koje imaju jedan kraj u \(S\), a drugi kraj u komplementu \(\overline{S}=V\setminus S\). Taj skup grana označavamo sa \(\partial S\).
+\end{definition}
+
+Za normalizovane spektralne metode nije dovoljno posmatrati samo broj grana u rezu, jer bi tada vrlo mali skup čvorova često davao trivijalno mali rez. Zato se rez normalizuje veličinom dijelova grafa. Za skup \(S\subset V\) definiše se volumen skupa
+\begin{equation}
+    \operatorname{vol}(S)=\sum_{v\in S} d_G(v),
+\end{equation}
+odnosno zbir stepena svih čvorova u \(S\). Cheegerova konstanta grafa definiše se kao
+\begin{equation}
+    h_G
+    =
+    \min_{\emptyset \neq S \subsetneq V}
+    \frac{|\partial S|}{\min\{\operatorname{vol}(S),\operatorname{vol}(\overline{S})\}}.
+\end{equation}
+Brojnik \(|\partial S|\) mjeri koliko grana prelazi između dva dijela grafa, dok nazivnik kažnjava nebalansirane podjele i mjeri veličinu manjeg dijela u smislu ukupnog stepena. Zbog toga mala vrijednost \(h_G\) znači da postoji podjela grafa na dva relativno velika dijela između kojih prolazi mali broj grana. Drugim riječima, graf ima usko grlo. Velika vrijednost \(h_G\) znači da svaki dovoljno velik dio grafa ima mnogo veza prema ostatku grafa, pa je graf dobro povezan.
+
+Veza između druge svojstvene vrijednosti i kvaliteta rezova formalizuje se Cheegerovom nejednakošću \cite{chung1997spectral,spielman2025spectral}. Za normalizovani Laplasijan neka je \(\lambda_2\) druga najmanja svojstvena vrijednost, a neka je \(h_G\) Cheegerova konstanta grafa. Tada vrijedi
+\begin{equation}
+    \frac{h_G^2}{2} \leq \lambda_2 \leq 2h_G.
+\end{equation}
+Ova nejednakost je bitna jer povezuje algebarsku osobinu grafa, svojstvenu vrijednost \(\lambda_2\), sa kombinatornom osobinom grafa, kvalitetom najboljeg reza. Lijeva strana kaže da ako je \(\lambda_2\) mala, onda i \(h_G\) mora biti mali, pa postoji dobar rez. Desna strana kaže da ako postoji dobar rez, onda se to mora odraziti na malu drugu svojstvenu vrijednost normalizovanog Laplasijana.
+
+\begin{example}
+    Provjerimo kakve su svojstvene vrijednosti i svojstveni vektori linijskog, prstenastog i potpunog grafa (ovdje su komponente Fiedlerovog vektora zaokružene na jednu ili dvije decimale):
+
+ \begin{figure}[H]
+       \centering
+
+       \begin{subfigure}{0.31\textwidth}
+           \centering
+           \includegraphics[width=\textwidth]{slike/graf-4-1.png}
+           \caption{
+               Linijski graf\\
+               $\mathbf{L}=
+               \begin{pmatrix}
+               1 & -1 & 0 & 0\\
+               -1 & 2 & -1 & 0\\
+               0 & -1 & 2 & -1\\
+               0 & 0 & -1 & 1
+               \end{pmatrix}$\\
+               $\begin{aligned}
+               \sigma(\mathbf{L}) &= \{0, 0.586, 2, 3.414\}\\
+               \psi_2 &= (0.65,0.27,-0.27,-0.65)^T
+               \end{aligned}$
+           }
+           \label{fig:graf-4-1}
+       \end{subfigure}
+       \hfill
+       \begin{subfigure}{0.31\textwidth}
+           \centering
+           \includegraphics[width=\textwidth]{slike/graf-4-2.png}
+           \caption{
+               Prstenast graf\\
+               $\mathbf{L}=
+               \begin{pmatrix}
+               2 & -1 & 0 & -1\\
+               -1 & 2 & -1 & 0\\
+               0 & -1 & 2 & -1\\
+               -1 & 0 & -1 & 2
+               \end{pmatrix}$\\
+               $\begin{aligned}
+               \sigma(\mathbf{L}) &= \{0, 2, 2, 4\}\\
+               \psi_2 &= (0.71,0,-0.71,0)^T
+               \end{aligned}$
+           }
+           \label{fig:graf-4-2}
+       \end{subfigure}
+       \hfill
+       \begin{subfigure}{0.31\textwidth}
+           \centering
+           \includegraphics[width=\textwidth]{slike/graf-4-3.png}
+            \caption{
+               Potpun graf\\
+               $\mathbf{L}=
+               \begin{pmatrix}
+               3 & -1 & -1 & -1\\
+               -1 & 3 & -1 & -1\\
+               -1 & -1 & 3 & -1\\
+               -1 & -1 & -1 & 3
+               \end{pmatrix}$\\
+               $\begin{aligned}
+               \sigma(\mathbf{L}) &= \{0, 4, 4, 4\}\\
+               \psi_2 &= (-0.04,0.8,-0.5,-0.3)^T
+               \end{aligned}$
+           }
+           \label{fig:graf-4-3}
+       \end{subfigure}
+
+       \caption{Grafovi sa odgovarajućim Laplasijanima, svojstvenim vrijednostima i svojstvenim
+ vektorima Laplasijana.}
+       \label{fig:grafovi-spektar}
+   \end{figure}
+
+Prvo, uočavamo da je u svakom grafu najmanja svojstvena vrijednost 0, sa multiplicitetom 1, sa odgovarajućim svojstvenim vektorom jedinica. To je u skladu sa očekivanjima, kako je svaki graf povezan. 
+
+Međutim, tvrdnja da nam Fiedlerov vektor daje jasno particionisanje grafa na ovim primjerima ne zvuči tačno. Za ovakve simetrične i dobro strukturirane grafove, Fiedlerov vektor daje često loše podjele. Po podjeli po komponentama Fiedlerovog vektora \ref{fiedler:podjela-plus-minus}, za linijski graf je to jasno - čvorovi $1$ i $2$ su jedna particija, dok su čvorovi $3$ i $4$ druga. Za prstenasti i potpuni graf, podjele su nelogične, jer suprotno ne mogu biti, pa Fiedlerov vektor daje i takve particije (pogotovo za prstenast graf za koji ima komponente jednake nuli, koje možemo tumačiti kao da ne pripadaju nijednoj od particija).
+
+Na ovim primjerima je korisno uporediti Fiedlerove vrijednosti koje predstavljaju algebarsku povezanost grafa, u cilju da steknemo osjećaj o tome šta znači da je graf dobro povezan. Za linijski graf je \(\lambda_2=0.586\), što pokazuje ne tako dobru povezanost. Prstenast graf je nešto povezaniji pa ima relativno dobru algebarsku povezanost \(\lambda_2=2\), dok je potpun graf najbolje povezan, pa ima \(\lambda_2=4\). Inače, algebarska povezanost potpunog grafa \(K_n\) je jednaka \(\lambda_2=n\) sa multiplicitetom \(n-1\).
+
+\end{example}
+
+Na slijedećem primjeru, situacija je jasnija.
+
+\begin{example}
+    Na ovoj slici rez je očitiji.
+  \begin{figure}[H]
+       \centering
+       \includegraphics[width=0.65\textwidth]{slike/graf-14-lagan-cut.png}
+       \caption{Graf sa 13 čvorova.}
+       \label{fig:graf-13}
+   \end{figure}
+   Možemo uočiti neke lahke rezove: \(\{(3,4),(2,4)\}\), \(\{(1,7),(1,8)\}\) ili \(\{(9,11)\}\), od kojih je najbalansiranija ona prva, jer razdvaja graf na dva dijela veličina 6 i 7 čvorova. Drugi rezovi daju lošije balansirane particije. Laplasijan ovakvog grafa je
+    \setcounter{MaxMatrixCols}{13}
+   \begin{equation}
+   \scriptsize
+   \mathbf{L} =
+   \begin{pmatrix}
+    5 & -1 & 0 & 0 & -1 & -1 & -1 & -1 & 0 & 0 & 0 & 0 & 0\\
+    -1 & 5 & -1 & -1 & -1 & -1 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+    0 & -1 & 3 & -1 & -1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+    0 & -1 & -1 & 6 & 0 & 0 & 0 & 0 & 0 & -1 & -1 & -1 & -1\\
+    -1 & -1 & -1 & 0 & 4 & -1 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+    -1 & -1 & 0 & 0 & -1 & 3 & 0 & 0 & 0 & 0 & 0 & 0 & 0\\
+    -1 & 0 & 0 & 0 & 0 & 0 & 2 & -1 & 0 & 0 & 0 & 0 & 0\\
+    -1 & 0 & 0 & 0 & 0 & 0 & -1 & 2 & 0 & 0 & 0 & 0 & 0\\
+    0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 1 & 0 & -1 & 0 & 0\\
+    0 & 0 & 0 & -1 & 0 & 0 & 0 & 0 & 0 & 2 & -1 & 0 & 0\\
+    0 & 0 & 0 & -1 & 0 & 0 & 0 & 0 & -1 & -1 & 4 & -1 & 0\\
+    0 & 0 & 0 & -1 & 0 & 0 & 0 & 0 & 0 & 0 & -1 & 3 & -1\\
+    0 & 0 & 0 & -1 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & -1 & 2
+   \end{pmatrix},
+   \end{equation}
+    dok spektar i Fiedlerov vektor imaju vrijednosti
+   \begin{equation}
+   \begin{aligned}
+   \sigma(\mathbf{L}) =
+   \{&0,\ 0.2968,\ 0.8763,\ 1.1587,\ 1.7063,\ 2.7707,\ 3,\\
+     &3.2653,\ 4.8207,\ 5.0885,\ 5.3986,\ 6.2857,\ 7.3324\},
+   \end{aligned}
+   \end{equation}
+   \begin{equation}
+   \begin{aligned}
+   \psi_2 =
+   \big(&0.2819, 0.1234, 0.0551, -0.1575, 0.1831, 0.2176,0.4009,\\&0.4009, -0.4285, -0.2694, -0.3014,-0.2606, -0.2455
+   \big)^T.
+   \end{aligned}
+   \end{equation}
+
+Algebarska povezanost grafa \(\lambda_2=0.2968\) nam nalaže slabu povezanost u grafu. Stepen čvorova je u prosjeku jednak \(\frac{1}{13}\sum_i^{13}d_G(i)\approx3.1538\), što je u poređenju sa 13 samo oko \(24\%\) od maksimalne moguće povezanosti. Također, ovu slabu povezanost možemo vidjeti po učestalosti nula u Laplasijanu.
+
+Što je algebarska povezanost grafa manja, to je lakše Fiedlerovom vektoru da napravi dobar rez. Možemo particionisati graf na dva dijela koristeći komponente Fiedlerovog vektora - prvi dio čine pozitivne komponente, dok drugi čine negativne (\ref{fiedler:podjela-plus-minus}), pri čemu dobijamo podjelu
+\begin{equation}
+V^{+} = \{1,2,3,5,6,7,8\}, 
+\qquad
+V^{-} = \{4,9,10,11,12,13\}.
+\end{equation}
+
+Dakle, Fiedlerov vektor je uklonio grane \((3,4)\) i \((2,4)\) iz grafa, i particionisao graf na dva poprilično dobro balansirana dijela.
+
+\end{example}
+
+Nije na odmet postaviti pitanje zašto Fiedlerov vektor nije napravio rez na grani \((9,11)\), jer je tu rez manji (samo se jedna grana uklanja) a opet particioniše graf na dva dijela. Inače, Fiedlerov vektor eksplicitno ne pazi na balansiranost particija. Jedino ograničenje koje ga usmjerava prema više balansiranim particijama je uslov da zbir komponenti bude jednak nuli (\ref{fiedler:balansiran}). Vrlo je moguće za neke specifične tipove grafova Fiedlerov vektor dadne loše balansiran rez. Za metode particionisanja koje uz minimalan rez traže dobru balansiranost se često uzimaju \textit{RatioCut} i \textit{NormalizedCut} \cite{luxburg2007tutorial,shimalik2000normalized}, koji čine problem NP-teškim, što znači da se ne može izračunati u razumnom vremenu za iole veće grafove; stoga trebamo biti zadovoljni aproksimacijama koje se mogu izračunati u razumnom vremenu.
+
+\section{Učenje mnogostrukosti}
+
+U mnogim problemima podaci se nalaze u visokodimenzionalnom prostoru, ali njihova stvarna struktura može biti mnogo nižedimenzionalna. Naprimjer, slike, zvukovi ili biometrijski podaci često imaju veliki broj koordinata, ali se njihove bitne varijacije mogu opisati manjim brojem parametara.
+
+Ideja učenja mnogostrukosti (\textit{eng. manifold learning}) jeste da se otkrije geometrijska struktura na kojoj podaci približno leže. U spektralnim metodama, ta struktura se aproksimira grafom sličnosti. Čvorovi grafa predstavljaju podatkovne tačke, dok težine grana predstavljaju lokalnu sličnost između njih \cite{tenenbaum2000global,roweis2000nonlinear,belkin2003laplacian}.
+
+Neka je dat skup podataka
+   \begin{equation}
+   X=\{\mathbf{x}_1,\mathbf{x}_2,\ldots,\mathbf{x}_n\}, \qquad
+          \mathbf{x}_i\in \mathbb{R}^D.
+   \end{equation}
+   U učenju mnogostrukosti pretpostavlja se da podaci, iako zapisani u visokodimenzionalnom prostoru
+   \(\mathbb{R}^D\), zapravo leže približno na mnogostrukosti \(\mathbb{M}\) intrinzične dimenzije
+ \(d\), gdje je
+   \begin{equation}
+          \dim(\mathbb{M})=d, \qquad d \ll D.
+   \end{equation}
+
+   Drugim riječima, pretpostavlja se da postoji niskodimenzionalna struktura
+   \begin{equation}
+          \mathbb{M} \subset \mathbb{R}^D
+   \end{equation}
+   takva da su podatkovne tačke približno sadržane u toj strukturi, tj.
+   \begin{equation}
+          \mathbf{x}_i \approx \mathbb{M}, \qquad i=1,\ldots,n.
+   \end{equation}
+
+   Cilj učenja mnogostrukosti jeste pronaći preslikavanje
+   \begin{equation}
+          \Phi : \mathbb{R}^D \to \mathbb{R}^k, \qquad k \ll D,
+   \end{equation}
+   tako da nove reprezentacije
+   \begin{equation}
+          \mathbf{y}_i=\Phi(\mathbf{x}_i)\in \mathbb{R}^k
+   \end{equation}
+   čuvaju važnu geometrijsku strukturu originalnih podataka.
+
+   Dimenzija \(k\) predstavlja dimenziju prostora u koji podatke preslikavamo. U idealnom slučaju može
+ se uzeti \(k=d\), ali u praksi se \(k\) često bira prema broju svojstvenih vektora koji se koriste u
+ spektralnom preslikavanju.
+
+Laplasijan grafa tada se može posmatrati kao diskretna analogija Laplasovog operatora na mnogostrukosti. Zbog toga svojstveni vektori Laplasijana ne daju samo algebarsku informaciju o grafu, nego mogu otkriti i geometrijsku strukturu podataka \cite{belkin2003laplacian,coifman2006diffusion}.
+
+\subsection{Spektralno preslikavanje}
+
+Do sada smo particionisali graf u dva koraka: prvo smo izračunali Fiedlerov vektor pa smo particionisali po predznacima njegovih komponenti. Drugi korak je potpuno arbitraran i mogu se koristiti druge metode, naprimjer, particionisanje grafa na dva dijela u odnosu na vrijednost medijana komponenti Fiedlerovog vektora.
+
+Drugim riječima, Fiedlerov vektor ne daje direktno diskretnu podjelu grafa, nego prvo svakom čvoru dodjeljuje jednu realnu koordinatu.
+
+Ovo je zapravo reduciranje dimenzije problema. Mi smo svim čvorovima u grafu dodijelili realne vrijednosti, tj. smanjili prostor problema sa \(\mathbb{R}^n\) na mnogostrukost \(\mathbb{R}\) i samim time dimenzionalnost problema na 1.
+
+Nerijetko, preslikavanje $n$-dimenzionalnih podataka u jednodimenzionalni prostor \(\mathbb{R}\) nije dobra ideja, jer se gubi previše informacija. Ovisno od prirode problema, bolje je preslikati u neki nižedimenzionalni prostor \(\mathbb{R}^k\). Za to se koristi više svojstvenih vektora Laplasijana, ne samo Fiedlerov vektor. Ako uzmemo svojstvene vektore \(\psi_1,\psi_2,\ldots,\psi_k\), tada se svaki čvor \(i\) može predstaviti vektorom
+   \begin{equation}
+       i \longmapsto \big(\psi_1(i),\psi_2(i),\ldots,\psi_k(i)\big)\in\mathbb{R}^k.
+   \end{equation}
+   Na taj način graf, odnosno skup podataka predstavljen grafom, preslikava se u niskodimenzionalni spektralni prostor. Ovo preslikavanje nazivamo spektralno preslikavanje (\textit{eng. spectral embedding}) \cite{belkin2003laplacian,ng2002spectral}.
+
+   Intuicija spektralnog preslikavanja može se lijepo prikazati na primjeru skupa podataka poznatog kao
+   \textit{švicarski rolat (eng. swiss roll)}. U originalnom prostoru podaci leže na zakrivljenoj dvodimenzionalnoj površini
+   smještenoj u trodimenzionalnom prostoru. Iako su tačke zapisane pomoću tri koordinate, njihova
+   intrinzična struktura je dvodimenzionalna: za opis položaja tačke na površini dovoljno je znati
+ dvije
+   koordinate duž same površine.
+
+   \begin{figure}[H]
+       \centering
+
+       \begin{subfigure}{0.5\textwidth}
+           \centering
+           \includegraphics[width=\textwidth]{slike/swiss-roll-3d.png}
+           \caption{\textit{Švicarski rolat} u trodimenzionalnom prostoru.}
+           \label{fig:swiss-roll-3d}
+       \end{subfigure}
+       \hfill
+       \begin{subfigure}{0.4\textwidth}
+           \centering
+           \includegraphics[width=\textwidth]{slike/swiss-roll-2d.png}
+           \caption{Dvodimenzionalno preslikavanje, odnosno "odmotana" struktura.}
+           \label{fig:swiss-roll-2d}
+       \end{subfigure}
+
+       \caption{Primjer redukcije dimenzionalnosti kod skupa podataka \textit{švicarskog rolata}.}
+       \label{fig:swiss-roll-embedding}
+   \end{figure}
+
+   Na slici \ref{fig:swiss-roll-embedding} prikazana je ideja koju spektralno preslikavanje pokušava
+   ostvariti. U trodimenzionalnom prostoru neke tačke mogu izgledati blisko prema euklidskoj
+ udaljenosti,
+   iako se zapravo nalaze na udaljenim dijelovima površine ako se krećemo duž same mnogostrukosti.
+   Zbog toga direktna klasterizacija u originalnim koordinatama može dati pogrešnu sliku o strukturi
+   podataka.
+
+   Spektralno preslikavanje koristi graf sličnosti kako bi sačuvalo lokalne odnose među tačkama. Tačke
+   koje su bliske duž površine povezuju se jakim težinama, dok se udaljene tačke slabo povezuju ili se
+   uopšte ne povezuju. Svojstveni vektori Laplasijana zatim daju nove koordinate u kojima se
+ zakrivljena
+   struktura može predstaviti u jednostavnijem, nižedimenzionalnom prostoru. U slučaju podataka \textit{švicarskog rolata}, cilj je da se zakrivljena površina efektivno "odmota" u dvodimenzionalnu reprezentaciju,
+   pri čemu se čuvaju lokalna susjedstva tačaka.
+
+   Zbog toga je prije same klasterizacije podataka bilo potrebno objasniti ideju spektralnog preslikavanja. Spektralno klasterisanje ne klasterizira podatke direktno u originalnom prostoru, nego najprije koristi svojstvene vektore Laplasijana da podatke predstavi u novom prostoru u kojem je njihova geometrijska i povezanostna struktura jasnija. Tek nakon toga se nad dobijenim reprezentacijama primjenjuje standardna metoda klasterizacije, najčešće metoda \(k\)-sredina.
+
+
+
+
+
+
+
+
+
+\section{Klasterizacija podataka}
+Spektralno particionisanje grafa prirodno vodi do spektralnog klasterisanja podataka. Osnovna ideja je da se skup podataka predstavi grafom, a zatim se nad tim grafom primijene metode zasnovane na Laplasijanu.
+Neka je dat skup podataka
+\[
+    X = \{\mathbf{x}_1,\mathbf{x}_2,\ldots,\mathbf{x}_n\}.
+\]
+Svaka podatkovna tačka \(\mathbf{x}_i\) može se posmatrati kao čvor grafa. Grane između čvorova se uvode na osnovu sličnosti između odgovarajućih podataka. Ako su dvije tačke bliske u prostoru podataka, tada se između njih postavlja grana sa većom težinom. Ako su udaljene, težina grane je mala ili grana uopšte ne postoji.
+
+Na taj način dobija se težinski graf sličnosti. Klasterizacija podataka tada postaje problem particionisanja grafa: želimo podijeliti čvorove grafa tako da čvorovi unutar istog klastera budu jako povezani, dok veze između različitih klastera budu slabe.
+
+Ova interpretacija je posebno korisna kod podataka koji nisu linearno separabilni. Klasične metode, poput metode \(k\)-sredina, često pretpostavljaju da su klasteri približno konveksnog oblika. Spektralna klasterizacija, s druge strane, koristi lokalnu strukturu podataka preko grafa sličnosti, zbog čega može uspješno razdvojiti i složenije oblike klastera.
+
+\subsection{Konstrukcija grafa sličnosti}
+Jedan od najvažnijih koraka u spektralnom klasterisanju jeste konstrukcija grafa sličnosti. Izbor grafa direktno utiče na Laplasijan, njegove svojstvene vektore i konačan rezultat klasterizacije \cite{luxburg2007tutorial}.
+Postoji više načina za konstrukciju grafa sličnosti. Najčešće korišteni pristupi su:
+\begin{itemize}
+    \item graf \(\varepsilon\)-susjedstva,
+    \item graf \(k\)-najbližih susjeda,
+    \item potpuno povezani graf sa Gaussovom funkcijom sličnosti.
+\end{itemize}
+Kod grafa \(\varepsilon\)-susjedstva, dva čvora \(i\) i \(j\) povezuju se ako je udaljenost između odgovarajućih podataka manja od unaprijed zadatog praga \(\varepsilon\), tj.
+\begin{equation}    
+    \|\mathbf{x}_i-\mathbf{x}_j\| < \varepsilon.
+\end{equation}
+
+Ovaj pristup je jednostavan, ali izbor parametra \(\varepsilon\) može biti osjetljiv. Ako je \(\varepsilon\) premalo, graf može postati nepovezan. Ako je preveliko, graf može sadržavati previše grana i izgubiti lokalnu strukturu podataka.
+Kod grafa \(k\)-najbližih susjeda, svaki čvor se povezuje sa svojih \(k\) najbližih susjeda. Ovaj pristup često bolje kontroliše lokalnu strukturu grafa, jer svaki čvor ima ograničen broj veza. Međutim, izbor parametra \(k\) također utiče na rezultat: premala vrijednost može dovesti do nepovezanog grafa, dok prevelika vrijednost može povezati tačke koje pripadaju različitim klasterima.
+Treći pristup koristi potpuno povezani graf, gdje je svaki par čvorova povezan težinom koja zavisi od njihove udaljenosti. Često se koristi Gaussova funkcija sličnosti
+\begin{equation}  
+    w_{ij}
+    =
+    e^{
+        \displaystyle -\frac{\|\mathbf{x}_i-\mathbf{x}_j\|^2}{\tau}
+    }.
+\end{equation}
+Parametar \(\tau\) određuje koliko brzo sličnost opada sa udaljenošću. Mala vrijednost \(\tau\) naglašava samo vrlo bliske tačke, dok velika vrijednost \(\tau\) čini da i udaljene tačke imaju značajnu sličnost.
+
+\subsection{Algoritam spektralne klasterizacije}
+Nakon konstrukcije grafa sličnosti, formira se matrica težina \(\mathbf{W}\), matrica stepena \(\mathbf{D}\) i odgovarajući Laplasijan grafa. U zavisnosti od izbora metode, može se koristiti nenormalizovani Laplasijan
+\begin{equation}  
+    \mathbf{L} = \mathbf{D} - \mathbf{W},
+\end{equation}
+ili jedna od normalizovanih verzija Laplasijana:
+\begin{equation}  
+    \mathbf{L}_{sym}
+    =
+    \mathbf{I} - \mathbf{D}^{-1/2}\mathbf{W}\mathbf{D}^{-1/2},
+\end{equation}
+odnosno
+\begin{equation}  
+    \mathbf{L}_{rw}
+    =
+    \mathbf{I} - \mathbf{D}^{-1}\mathbf{W}.
+\end{equation}
+U implementacijskom dijelu ćemo vidjeti kako se poredi spektralna klasterizacija sa različitim tipovima Laplasijana. Za klasterisanje u \(k\) grupa koriste se svojstveni vektori koji odgovaraju najmanjim svojstvenim vrijednostima izabranog Laplasijana \cite{luxburg2007tutorial,ng2002spectral}. 
+
+Spektralne metode klasterizacije se mogu koristiti na dva blisko povezana načina. U slučaju
+ podjele grafa na dva dijela, Fiedlerov vektor se može direktno iskoristiti za
+ particionisanje čvorova, naprimjer prema predznaku ili medijanu njegovih
+ komponenti. Za više klastera, umjesto da se podaci klasterišu direktno u originalnom prostoru, oni se najprije preslikavaju u novi $k$-dimenzionalni prostor određen sa najmanjih $k$ svojstvenih vektora. Zatim se nad tako dobijenom reprezentacijom primjenjuje standardni algoritam, najčešće metoda \(k\)-sredina \cite{ng2002spectral}.
+Osnovni koraci spektralnog klasterisanja mogu se zapisati na sljedeći način:
+\begin{enumerate}
+    \item Od datog skupa podataka konstruisati graf sličnosti.
+    \item Formirati matricu težina \(\mathbf{W}\) i matricu stepena \(\mathbf{D}\).
+    \item Izračunati Laplasijan grafa.
+    \item Odrediti prvih \(k\) svojstvenih vektora koji odgovaraju najmanjim svojstvenim vrijednostima Laplasijana.
+    \item Formirati novu matricu čiji redovi predstavljaju podatke u spektralnom prostoru.
+    \item Primijeniti metodu \(k\)-sredina na redove te matrice.
+\end{enumerate}
+Na ovaj način spektralno klasterisanje koristi strukturu grafa da bi pronašlo reprezentaciju podataka u kojoj su klasteri lakše razdvojivi.
+
+
+\begin{center}
+\vspace{0.5cm}
+*\hspace{2cm}*\hspace{2cm}*
+\vspace{0.3cm}
+\end{center}
+
+
+U ovom poglavlju uvedeni su osnovni pojmovi linearne algebre, teorije grafova i matrica povezanih sa grafovima. Posebna pažnja posvećena je Laplasijanu grafa i njegovom spektru. Pokazano je da je Laplasijan neusmjerenog grafa simetrična i pozitivno semidefinitna matrica, te da multiplicitet svojstvene vrijednosti \(0\) odgovara broju povezanih komponenti grafa.
+
+Zatim je objašnjena uloga Fiedlerove vrijednosti i Fiedlerovog vektora u spektralnom particionisanju grafa. Ovo prirodno vodi do spektralnog preslikavanja, gdje se čvorovi grafa predstavljaju pomoću svojstvenih vektora Laplasijana u nižedimenzionalnom prostoru.
+
+Na kraju je prikazano kako se skup podataka može predstaviti grafom sličnosti, čime se klasterizacija podataka svodi na problem particionisanja grafa. Time je uspostavljena veza između spektralne teorije grafova, učenja mnogostrukosti i algoritama spektralne klasterizacije koji će biti analizirani u narednom poglavlju.
+
+
+
+

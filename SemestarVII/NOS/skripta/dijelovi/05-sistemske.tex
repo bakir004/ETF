@@ -1,0 +1,175 @@
+% ============================================================
+\section{Sistemske virtualne mašine}
+% ============================================================
+\begin{brief}{Brief: Sistemske VM}{72--89}
+\textbf{O čemu je:} VM na koju se instalira \emph{cijeli gostujući OS}. Fokus je na slučaju \textbf{isti procesor} kod gosta i domaćina
+(različit = emulacija iz pogl.~2): kako natjerati gostujući OS, koji radi u korisničkom režimu, da „misli“ da ima pun hardver.
+Ključne ideje: \textbf{trap-and-emulate}, \textbf{kopije u sjeni} (registri, tablice stranica, drajveri), x86 \textbf{osjetljive instrukcije}
+i \textbf{hardverska podrška} (v86, VT-x, EPT, VT-d).
+\begin{itemize}
+  \item Primjene i 3 načina realizacije \str{72--73}; prirodni VM sistem \str{73--76}
+  \item Instrukcije koje moraju biti privilegovane \str{75}; komponente VMM \str{75--76}
+  \item Ugošćeni (korisnički/dualni), hibridna virtualizacija, x86 osjetljive instr.\ \str{77--78}
+  \item Virtualizacija memorije \str{78--80}; U/I \str{80--82}; VMware \str{82--83}
+  \item HW podrška: v86 \str{84--85}, VT-x i VMCS \str{85--87}, EPT \str{87}, VT-d \str{87--88}
+  \item \textbf{Zadaci 1--2} \str{88--89} (Dio II, \S\ref{sec:z-sis})
+\end{itemize}
+\end{brief}
+
+\subsection{Uvod i primjene \secstr{72}}
+Treba podržati \textbf{privilegovane instrukcije} i \textbf{periferiju}, ali \emph{ne} treba simulirati sistemske pozive.
+Ako su procesori različiti -- emulacija (tada su privilegovane instrukcije iste kao ostale; čak lakše od procesne VM).
+Ako su isti -- prirodna brzina, ali problem privilegovanih instrukcija (gost radi u korisničkom režimu).
+\textbf{Primjene}: migracija OS (testiraš novu verziju uz staru), više kopija istog OS (FreeDOS $\Rightarrow$ dijeljenje vremena),
+različiti OS istovremeno (Windows za grafiku, Unix za skripte), \textbf{otpornost na greške} (pad jedne VM ne ruši druge; VMM je mali),
+razvoj i debagiranje OS.
+
+\subsection{Tri načina realizacije (isti procesor) \secstr{73}}
+\par\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Prirodni VM / hipervizor tipa 1} & VMM na golom hardveru, prije ijednog OS, u sistemskom režimu (IBM VM/370).\\
+\textbf{Ugošćeni u dualnom režimu} & VMM kao \emph{drajver} domaćina (sistemski režim) + dio u korisničkom (VMware).\\
+\textbf{Ugošćeni u korisničkom režimu / hipervizor tipa 2} & VMM kao obični proces domaćina.\\
+\bottomrule
+\end{tabularx}
+\emph{(Napomena: na str.~82 se VMware naziva i „hipervizor tipa 2“ jer radi na domaćinskom OS.)}
+
+\subsection{Prirodni VM sistem \secstr{73--76}}
+Svaki gostujući OS radi u \textbf{korisničkom režimu}, nema direktnu kontrolu hardvera. Svaki pokušaj (pristup periferiji, promjena MMU,
+čitanje/pisanje privilegovanih registara) $\to$ \textbf{interapt} $\to$ VMM. VMM drži \pojam{kopije u sjeni} sistemskog stanja gosta
+(uključujući kontrolne registre) i raspoređuje gostove.
+\begin{itemize}
+  \item \textbf{Raspoređivanje VM} \str{73--74}: kao procesi, ali umjesto PCB-a -- evidencija stanja procesora po VM. Prekid sata: sačuvaj stanje,
+        izaberi sljedeću VM, postavi tajmer, pređi na nju (pomjeri se pointer na blok sa sačuvanim registrima).
+  \item \textbf{Sistemski poziv} aplikacije gosta: trap $\to$ VMM pogleda vektor sistemskog poziva \emph{gosta} i preusmjeri izvršenje u gostujući OS.
+  \item \textbf{Privilegovana instrukcija} gosta: trap $\to$ VMM. Upis u zaštićeni kontrolni registar: VMM stvarni registar postavi na \emph{svoju}
+        vrijednost, a gostovu upiše u \textbf{kopiju u sjeni}; čitanje vraća vrijednost iz kopije u sjeni.
+\end{itemize}
+
+\begin{ispit}[: uslov virtualizacije]
+Privilegovane instrukcije moraju \textbf{izazvati prekid} u korisničkom režimu (a normalno se izvršiti u sistemskom).
+\textbf{Nije dovoljno da budu ignorisane} -- tada VMM ne može uhvatiti pokušaj. Također, skup privilegovanih mora biti dovoljno velik
+(ako korisnik može čitati stvarne adrese ili kontrolne registre, gost primijeti da je „prevaren“).
+\end{ispit}
+
+\subsubsection{Instrukcije koje bi morale biti privilegovane \str{75}}
+\begin{itemize}
+  \item \textbf{Upravljačke}: sve koje mijenjaju količinu/mapiranje resursa (base/limit registar, pokazivač na tablicu stranica/segmenata);
+        sve koje mijenjaju režim procesora; upravljanje resursima (čitanje TLB, kontrolnih registara, povratak u korisnički režim).
+  \item \textbf{Specifičnog ponašanja}: rezultat zavisi od mapiranja fizičke memorije; ponašanje zavisi od režima.
+  \item \textbf{Zavisne od konfiguracije resursa}: čitanje fizičke adrese; \code{POPF} (x86: IF se ne mijenja u korisničkom režimu -- tiho!).
+\end{itemize}
+
+\subsubsection{Komponente VMM \str{75--76}}
+\begin{enumerate}
+  \item \pojam{Dispečer} -- ulazna tačka (odredište vektora prekida); odlučuje koju komponentu zvati.
+  \item \pojam{Alokator} -- koje resurse dati kojoj VM, dijeljenje resursa; zove se kad privilegovana instrukcija mijenja resurs (čuva vrijednost u sjeni).
+  \item \pojam{Interpreteri} -- oponašaju privilegovane instrukcije koje \emph{ne} mijenjaju resurse (npr.\ \code{LPSW}): trap $\to$ simulacija $\to$ povratak u korisnički režim.
+\end{enumerate}
+Program se ponaša kao na stvarnom hardveru, osim \textbf{tajminga} i \textbf{dostupnosti resursa}.
+
+\subsection{Ugošćeni sistemi i hibridna virtualizacija \secstr{77--78}}
+\textbf{Ugošćeni u korisničkom režimu}: ne može izvršiti nijednu privilegovanu instrukciju $\Rightarrow$ (a) \textbf{softverska emulacija} i za isti
+procesor (vrlo sporo, nekad 1000$\times$; Bochs) ili (b) \textbf{paravirtualizacija} (izmijenjen gost zove domaćinske pozive; MS-DOS u Windows 95).
+
+\textbf{Ugošćeni u dualnom režimu}: domaćin raspoređuje procese; drajver presreće U/I i neke privilegovane instrukcije; VMM ne raspoređuje OS-ove.
+Ako ne može uhvatiti sve $\Rightarrow$ \textbf{hibridna virtualizacija} (VMware).
+
+\pojam{Hibridna virtualizacija}: gostujući OS i aplikacije se pretraže algoritmom sličnim BT, a \textbf{kritične instrukcije zamijene skokom u VMM}.
+
+\subsubsection{x86 osjetljive instrukcije (prije 2005) \str{78}}
+x86 ima prstenove 0--3 (jezgro 0, aplikacije 3; gostujući OS kao aplikacija u 3). \pojam{Osjetljive instrukcije} ne izazivaju
+interapt u korisničkom režimu, a trebale bi:
+\par\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\code{IN, INS, OUT, OUTS} & provjera CPL $<$ IOPL; zavisno od IOPL mogu biti ignorisane umjesto trapa\\
+\code{POPF, PUSHF} & EFLAGS sadrži IOPL, IF -- trebalo bi lažirati\\
+\code{SGDT, SIDT, SLDT, SMSW, STR} & čitaju registre deskriptorskih tabela -- gost bi vidio stvarne (VMM) vrijednosti\\
+\code{VERR, VERW} & provjera prava čitanja/pisanja segmenta\\
+\code{LAR, LSL} & prava nad segmentom / dužina; bez prava se ignoriše\\
+\code{MOV/PUSH/POP} seg.\ registra & promjena prava se ignoriše u korisničkom režimu\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Virtualizacija memorije \secstr{78--80}}
+Gost već koristi tablice stranica $\Rightarrow$ treba \textbf{treći nivo}:
+\begin{center}
+\textbf{logička} (vidi proces) $\xrightarrow{\text{tablica gosta}}$ \textbf{realistična} (gost misli da je fizička) $\xrightarrow{\text{VMM}}$ \textbf{fizička} (stvarna)
+\end{center}
+Tablica stranica gosta je \textbf{zaštićena od upisa}; upis $\to$ trap u VMM. VMM održava \pojam{tablicu stranica u sjeni}
+(logička $\to$ stvarna fizička) koju koristi stvarni MMU; gostu u njegovu tablicu upiše ono što gost misli da je pravo.
+VMM može mijenjati mapiranje u sjeni bez diranja gostove tablice (npr.\ dati gostu više memorije).
+\textbf{Izmjena konteksta u gostu}: gost mijenja element tablice $\to$ trap (zaštita) $\to$ VMM upiše gostov element $\to$ VMM izmijeni pokazivač u tablici u sjeni.
+
+\subsection{Virtualizacija U/I uređaja \secstr{80--82}}
+Danas najteži dio (puno tipova, puno drajvera, plug and play). Hardverski: \textbf{port I/O} (\code{IN/OUT}, privilegovane) ili
+\textbf{memorijski mapiran I/O}; plus \textbf{DMA} (ekskluzivan pristup) i \textbf{interapti}.
+Lanac: aplikacija $\to$ sistemski poziv $\to$ OS $\to$ drajver $\to$ U/I operacije. \textbf{Tri mjesta presretanja}:
+\par\noindent\begin{tabularx}{\linewidth}{@{}p{0.2\linewidth}X@{}}
+\toprule
+\textbf{Sistemski poziv} & trap $\to$ VMM ga pretvori u poziv drajvera domaćina (\emph{drajveri u sjeni}). Potencijalno \textbf{najbrže}; ali VMM mora znati sve sistemske pozive svakog gosta -- nije generalno; MS-DOS aplikacije pristupaju hardveru direktno.\\
+\textbf{Drajver} & gost ima \emph{poluprazne/generičke} drajvere za virtualne uređaje (virtualni disk, tastatura\dots) koji zahtjeve šalju VMM drajverima u sjeni. Treba generički drajver za svaki gostujući OS.\\
+\textbf{U/I instrukcija} & gost ima \emph{stvarne} drajvere; svaka U/I operacija niskog nivoa skače u VMM (privilegovana IN/OUT ili zaštićena memorija). \textbf{Najgeneralnije, najsporije}; VMM mora znati specifičnosti uređaja, praviti redove čekanja, provjeravati ispravnost.\\
+\bottomrule
+\end{tabularx}
+
+\textbf{Pet kategorija uređaja} \str{81--82}:
+\par\noindent\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+\textbf{Dodijeljeni} (monitor, miš, tastatura) & ne mogu se virtualizirati, dodjeljuju se jednoj VM (obično VMM radi dodjelu)\\
+\textbf{Particionirani} (disk) & dijele se na manje „uređaje“ (npr.\ 10000 blokova OS1, 20000 OS2)\\
+\textbf{Dijeljeni} (mrežni adapter) & vremensko multipleksiranje; VMM pravi red zahtjeva\\
+\textbf{Spooled} (printer) & dijeljeni grublje -- po dokumentu, preko spoolera u svakom OS\\
+\textbf{Nepostojeći} & virtualni uređaji koji ne postoje (virtualna mrežna kartica između dva gosta)\\
+\bottomrule
+\end{tabularx}
+
+\subsection{Primjer: VMware \secstr{82--83}}
+x86 sistemska VM, \textbf{hipervizor tipa 2} (tip 1 na PC-u bi tražio drajvere za sve uređaje), Host OS/Guest OS model.
+Komponente:
+\begin{itemize}
+  \item \textbf{VMDriver} (pseudo-drajver) -- specifičan za domaćina, može preuzeti mašinu; povezuje korisnički i sistemski VMM;
+  \item \textbf{VMMonitor} (sistemski VMM) -- ubačen kroz pseudo-drajver; pretražuje \textbf{osjetljive instrukcije} (POPF, SMSW\dots) u kodu koji uskoro dolazi i zamjenjuje ih;
+  \item \textbf{VMApp} (korisnički VMM) -- obična aplikacija, pravi normalne U/I pozive kroz instalirane drajvere.
+\end{itemize}
+Domaćin raspoređuje CPU i memoriju; gostovo straničenje postaje čitanje/pisanje diska $\to$ VMMonitor $\to$ VMApp $\to$ VMDriver ih predstavlja kao velike DMA zahtjeve.
+\textbf{Redoslijed U/I}: gost.\ aplikacija pravi sistemski poziv $\to$ presreće ga sistemski VMM vezan za gostujući OS $\to$ gostujući OS izvrši U/I u generičkim drajverima
+$\to$ sistemski VMM hvata i interpretira $\to$ prosljeđuje korisničkom VMM $\to$ korisnički VMM pravi U/I poziv domaćinskom OS.
+
+\subsection{Hardverski podržana virtualizacija \secstr{83--88}}
+Problemi softverskog rješenja: zamjena kritičnih instrukcija (izmjena OS traži izvorni kod; praćenje koda usporava), interapti prilagođeni domaćinu,
+dvostruko prevođenje adresa, emulacija mnogo U/I uređaja. Uzrok: \emph{raniji procesori nisu dizajnirani za virtualizaciju}.
+
+\subsubsection{v86 (Virtual 8086, 1986, i386) \str{84--85}}
+Za pokretanje \textbf{realnog režima} (16-bit DOS) unutar 32-bit zaštićenog režima (ne u 64-bit). Bit \textbf{VM u EFLAGS}. Procesor ga testira:
+(1) pri učitavanju segmentnog registra (adresa = seg$\times$16 + pomak, kao 8086), (2) pri dekodiranju IOPL-zavisnih \code{IN, OUT, INS, OUTS}.
+Linearna adresa se uz straničenje dalje prevodi $\Rightarrow$ više DOS mašina istovremeno, izolovano.
+U v86 trap izazivaju: \code{CLI, STI, LOCK, PUSHF, POPF, INT n, IRET}; za U/I postoji \textbf{bitmapa portova po VM} (zabrani / dopusti direktno / emuliraj).
+
+\subsubsection{VT-x (2005, Pentium 4 model 662) \str{85--86}}
+13 novih instrukcija: \code{VMPTRLD, VMPTRST, VMCLEAR, VMREAD, VMWRITE, VMCALL, VMLAUNCH, VMRESUME, VMXOFF, VMXON, INVEPT, INVVPID, VMFUNC}.
+Dva režima (svaki sa svoja 4 prstena):
+\begin{itemize}
+  \item \pojam{VMX root} -- sve kao do sada; tu radi VMM.
+  \item \pojam{VMX non-root} -- osjetljive instrukcije redefinisane, izazivaju izlaz u root; tu radi gost („trap and emulation model“).
+\end{itemize}
+Tok: \code{VMXON} (uđi u virtualizaciju) $\to$ \code{VMLAUNCH} (uđi u VM) $\to$ izlaz $\to$ \code{VMRESUME} (nastavi VM) $\dots$ $\to$ \code{VMXOFF}.
+\begin{intuicija}
+Gost sada radi u \textbf{prstenu 0 non-root} režima, pa misli da ima pune privilegije. Sistemski poziv (\code{INT}) iz gostujuće aplikacije
+ide \textbf{direktno u gostujući OS}, bez VMM-a. Hardverske interapte i dalje prvo obrađuje VMM. Trap izazivaju samo \emph{osjetljive}
+instrukcije -- uključujući i one koje ranije nisu (\code{POPF}, \code{SGDT}). $\Rightarrow$ Izlazi iz VM su mnogo rjeđi nego u softverskoj virtualizaciji.
+\end{intuicija}
+
+\pojam{VMCS} (Virtual Machine Control Structure, 4\,KB) \str{86}: hardver sam čuva/učitava stanje pri ulasku/izlasku.
+Tri područja: \textbf{područje stanja} (stanje domaćina pri ulasku, stanje gosta pri izlasku), \textbf{kontrolno područje}
+(ponašanje instrukcija u non-root, kontrola ulaska/izlaska), \textbf{izlazne informacije} (razlog izlaska). Pristup: \code{VMREAD/VMWRITE}.
+
+\subsubsection{EPT -- Extended Page Table (2008) \str{87}}
+Rješava probleme tablica u sjeni (složene, sinhronizacija, greške stranice, dodatna memorija). \textbf{Dvije hijerarhije}:
+gost održava svoju (logička $\to$ realistična/gost-fizička), VMM održava EPT (gost-fizička $\to$ domaćin-fizička).
+MMU pri svakom koraku hoda kroz gostovu tablicu (imenik stranica, tablica stranica, stranica) svaku gost-fizičku adresu prevodi kroz EPT. TLB to ubrzava.
+
+\subsubsection{VT-d (2012) \str{87--88}}
+Direktan pristup gosta U/I uređajima; \textbf{premapiranje DMA} (gost bi DMA kontroleru poslao pogrešnu fizičku adresu -- tablica mapiranja je ispravi)
+i \textbf{premapiranje interapt vektora}.
+\clearpage

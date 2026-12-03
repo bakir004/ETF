@@ -1,0 +1,40 @@
+# Lab 8, Task 4: weather + flood/pandemic expert system with questions.
+
+kabanica
+    use ponijeti_vrijeme(kabanicu)
+    when
+        questions.pada_kisa(True)
+        questions.puse_vjetar(True)
+
+kisobran
+    use ponijeti_vrijeme(kisobran)
+    when
+        questions.pada_kisa(True)
+        questions.puse_vjetar(False)
+
+nista_vrijeme
+    use ponijeti_vrijeme(nista)
+    when
+        questions.pada_kisa(False)
+        questions.puse_vjetar(False)
+
+samo_vjetar
+    use ponijeti_vrijeme(nista)
+    when
+        questions.pada_kisa(False)
+        questions.puse_vjetar(True)
+
+cizme
+    use ponijeti_situacija(gumene_cizme)
+    when
+        questions.vanredna_situacija(1)
+
+maska
+    use ponijeti_situacija(masku)
+    when
+        questions.vanredna_situacija(2)
+
+nista_situacija
+    use ponijeti_situacija(nista)
+    when
+        questions.vanredna_situacija(3)

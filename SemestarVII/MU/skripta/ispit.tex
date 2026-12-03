@@ -1,0 +1,227 @@
+\chapter{Riješeni primjer ispita (24.11.2025., grupa A)}\label{ch:ispit}
+
+{\small Ukupno 20 bodova, 75 min. \textbf{Višestruki izbor: proporcionalno broju tačnih; jedan netačan zaokružen $\Rightarrow$ 0 bodova.}
+Uz svaki zadatak je link nazad na teoriju ($\hookrightarrow$).}
+
+%------------------------------------------------------------
+\phantomsection\section*{Pitanje 1 (2 boda) -- stablo odlučivanja}\label{isp:P1}
+\addcontentsline{toc}{section}{P1 -- stablo odlučivanja}
+\begin{zadatak}{1.1 (1 bod) Zaokružite tačne tvrdnje vezane za stablo odlučivanja.}
+a) Veća dubina stabla uvijek povećava tačnost na testnom skupu.\\
+b) Stablo premale dubine može izazvati underfitting i smanjiti tačnost.\\
+c) Tačnost na trening skupu može biti 100\%, a na testnom znatno niža.\\
+d) Tačnost je jedina mjera koju treba pratiti pri ocjeni performansi stabla.\\
+e) Ako stablo ima problem prevelikog broja grešaka, overfitting se može smanjiti povećanjem \texttt{min\_samples\_split}.\\
+f) Stablo daje dobre rezultate i kod višeklasnih problema s malim brojem instanci.
+\end{zadatak}
+\begin{rjesenje}
+\textbf{Tačno: b, c, e.}
+\begin{itemize}[itemsep=0pt]
+\item a) \netacno\ -- preduboko stablo overfituje; testna tačnost nakon nekog trenutka pada.
+\item b) \tacno\ -- preplitko stablo = visok bias = underfitting.
+\item c) \tacno\ -- klasičan znak overfittinga (stablo ,,napamet`` nauči trening).
+\item d) \netacno\ -- paradoks tačnosti; treba i recall, preciznost, F1, AUC\dots
+\item e) \tacno\ -- veći \texttt{min\_samples\_split} = manje podjela = jednostavnije stablo (pre-pruning).
+\item f) \netacno\ -- na predavanju je to eksplicitno navedeno kao \emph{nedostatak} stabla.
+\end{itemize}
+\nazad{sec:prosCons}{Teorija: prednosti i nedostaci, zamka o dubini} \quad \nazad{sec:overfit}{overfitting}
+\end{rjesenje}
+
+\begin{zadatak}{1.2 (1 bod) Skup podataka u kojem dominiraju atributi s mnogo različitih vrijednosti: Omjer dobitka ili Informacijska dobit?}
+\end{zadatak}
+\begin{rjesenje}
+\textbf{Omjer dobitka (Gain ratio).} Informacijska dobit je pristrasna prema atributima s mnogo vrijednosti -- podjela na mnogo malih, čistih particija daje $\operatorname{Info}_A(D)\approx0$ i umjetno visok gain (krajnost: ID atribut), iako takva podjela ne generalizira.
+Gain ratio dijeli gain sa SplitInfo, koji raste s brojem vrijednosti atributa, pa kažnjava takve atribute.\\
+\nazad{sec:mjere}{Teorija: mjere selekcije i zamka ,,Zašto Gain Ratio``}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\phantomsection\section*{Pitanje 2 (2 boda) -- klasifikacijska pravila}\label{isp:P2}
+\addcontentsline{toc}{section}{P2 -- klasifikacijska pravila}
+\begin{zadatak}{R1: IF Dob $<$ 30 i Prihod = Visok THEN Kupac = Da \quad R2: IF Dob $\ge$ 30 i Kreditni rejting = Dobar THEN Kupac = Da}
+\small
+\begin{tabular}{rccccl}
+\toprule
+\# & Dob & Prihod & Kred.\ rejting & Stvarna & Pokriva\\ \midrule
+1 & 25 & Visok & Dobar & Da & \textbf{R1} \tacno\\
+2 & 22 & Nizak & Loš & Ne & --\\
+3 & 28 & Visok & Loš & Da & \textbf{R1} \tacno\\
+4 & 32 & Srednji & Dobar & Da & \textbf{R2} \tacno\\
+5 & 45 & Visok & Dobar & Da & \textbf{R2} \tacno\\
+6 & 41 & Srednji & Loš & Ne & --\\
+7 & 38 & Srednji & Dobar & Ne & \textbf{R2} \netacno\\
+8 & 29 & Visok & Dobar & Da & \textbf{R1} \tacno\\
+9 & 52 & Nizak & Loš & Ne & --\\
+10 & 31 & Visok & Dobar & Da & \textbf{R2} \tacno\\ \bottomrule
+\end{tabular}
+
+2.1 (1 bod) Izračunati tačnost i obuhvat za R1 i R2. \quad 2.2 (1 bod) Kako bi na njih uticalo da klasa Ne postane dominantna?
+\end{zadatak}
+\begin{rjesenje}
+\textbf{2.1} $|D|=10$.
+\begin{itemize}[itemsep=0pt]
+\item R1 pokriva instance 1, 3, 8 ($n_\text{covers}=3$), sve su ,,Da`` ($n_\text{correct}=3$): \quad accuracy $=3/3=\mathbf{100\%}$, \quad coverage $=3/10=\mathbf{30\%}$.
+\item R2 pokriva 4, 5, 7, 10 ($n_\text{covers}=4$), tačne su 4, 5, 10 ($n_\text{correct}=3$; instanca 7 je ,,Ne``): \quad accuracy $=3/4=\mathbf{75\%}$, \quad coverage $=4/10=\mathbf{40\%}$.
+\end{itemize}
+\textbf{2.2} Obje metrike zavise od podataka. Kad u skupu dominira ,,Ne``, $|D|$ raste, a većina novih instanci ne zadovoljava uslove pravila (koji opisuju kupce) $\Rightarrow$ \textbf{obuhvat opada}. Ako dio novih ,,Ne`` instanci ipak zadovolji IF dio (kao instanca 7 za R2), \textbf{tačnost pravila opada} -- R2 je ugroženiji jer već pokriva jednu ,,Ne`` instancu. Pravila koja predviđaju manjinsku klasu postaju manje pouzdana.\\
+\nazad{sec:pravila}{Teorija: metrike pravila}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\phantomsection\section*{Pitanje 3 (2 boda) -- metrike}\label{isp:P3}
+\addcontentsline{toc}{section}{P3 -- metrike klasifikatora}
+\begin{zadatak}{3.1 Zaokružite 3 tačne tvrdnje; 3.2 obrazložite netačne.}
+a) Tačnost uvijek daje dobar uvid u performanse modela.\\
+b) Osjetljivost (recall) manjinske klase je važna kada je cilj prepoznati sve instance te klase.\\
+c) F1-score je korisna mjera jer kombinuje preciznost i osjetljivost.\\
+d) Preciznost je važna kada je smanjenje FP ključno.\\
+e) Specifičnost je važna kada je smanjenje FN ključno.
+\end{zadatak}
+\begin{rjesenje}
+\textbf{Tačno: b, c, d.}
+\begin{itemize}[itemsep=0pt]
+\item a) \netacno\ -- kod nebalansiranih klasa tačnost može biti visoka i kad model ne prepoznaje manjinsku klasu (paradoks tačnosti).
+\item e) \netacno\ -- specifičnost $=\frac{TN}{TN+FP}$ zavisi od FP, ne od FN; za smanjenje FN bitna je osjetljivost (recall) $=\frac{TP}{TP+FN}$.
+\end{itemize}
+\nazad{sec:metrike}{Teorija: metrike i kada koju}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\phantomsection\section*{Pitanje 4 (2 boda) -- priprema za k-NN}\label{isp:P4}
+\addcontentsline{toc}{section}{P4 -- k-NN i distance}
+\begin{zadatak}{Dati skup treba pripremiti za k-NN}
+\small
+\begin{tabular}{cccc}\toprule
+Broj sati učenja & Broj zadataka & Prosjek ocjena & Klasa\\ \midrule
+10 & 50 & 4.5 & A\\ 15 & 70 & 3.7 & B\\ 8 & 30 & 5.0 & A\\ 20 & 90 & 2.8 & B\\ 12 & 45 & 4.2 & A\\ \bottomrule
+\end{tabular}
+
+a) (1) Koja karakteristika ima najveći uticaj na Euklidovu distancu i zašto? Kako smanjiti uticaj?\\
+b) (0.5) Može li se Hammingova distanca koristiti direktno?\\
+c) (0.5) Može li k-NN predvidjeti Prosjek ocjena za (sati=14, zadaci=60)? Kako?
+\end{zadatak}
+\begin{rjesenje}
+\textbf{a)} \textbf{Broj zadataka} -- ima najveći raspon (30--90, raspon 60) naspram sati (8--20, raspon 12) i prosjeka (2.8--5.0, raspon 2.2). Razlike u Euklidovoj formuli se kvadriraju, pa atribut velike skale dominira. Rješenje: \textbf{normalizacija} (min-max na $[0,1]$ ili z-score) prije računanja distance.
+
+\textbf{b)} \textbf{Ne.} Hamming je za kategoričke atribute (isto $=0$, različito $=1$). Kod kontinuiranih numeričkih vrijednosti gotovo svaki par se razlikuje, pa bi distanca gotovo uvijek bila maksimalna i ne bi mjerila sličnost. Prvo bi trebalo \textbf{diskretizovati} atribute u kategorije (binning, npr.\ malo/srednje/puno sati).
+
+\textbf{c)} \textbf{Da -- k-NN regresor.} Prosjek ocjena se posmatra kao ciljna (numerička) varijabla. Na osnovu (normalizovanih) atributa sati i zadaci nađe se $k$ najbližih instanci, a predikcija je \textbf{prosjek} (ili težinski prosjek s $w=1/d$) njihovih vrijednosti prosjeka ocjena.
+Npr.\ uz min-max: nova $=(0.5,\,0.5)$; distance: inst.\,2 $\approx0.19$, inst.\,5 $\approx0.30$, inst.\,1 $\approx0.37$, inst.\,3 i 4 $\approx0.71$. Za $k=3$: $\frac{3.7+4.2+4.5}{3}\approx\mathbf{4.13}$.\\
+\nazad{sec:distance}{Teorija: distance} \quad \nazad{sec:izbork}{k-NN regresor} \quad \nazad{sec:transformacija}{normalizacija}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\phantomsection\section*{Pitanje 5 (1.5 bod) -- nebalans i SMOTE}\label{isp:P5}
+\addcontentsline{toc}{section}{P5 -- uzorkovanje i SMOTE}
+\begin{zadatak}{5.1 (0.5) Zaokružite sve tačne tvrdnje.}
+a) Undersampling smanjuje broj instanci većinske klase da bi se klase izbalansirale.\\
+b) Random oversampling duplicira instance manjinske klase.\\
+c) Klasični oversampling može povećati rizik od overfittinga.\\
+d) Undersampling može uzrokovati gubitak informacija.\\
+e) SMOTE smanjuje rizik od overfittinga u odnosu na klasični oversampling.\\
+f) Oversampling može poboljšati preciznost i/ili osjetljivost za manjinsku klasu.
+\end{zadatak}
+\begin{rjesenje}
+\textbf{Sve tvrdnje su tačne: a, b, c, d, e, f.} (Pažnja: ovakvi zadaci postoje -- ne treba tražiti ,,uljeza`` ako ga nema.)\\
+\nazad{sec:nebalans}{Teorija: undersampling/oversampling}
+\end{rjesenje}
+
+\begin{zadatak}{5.2 (1) SMOTE: nova instanca između B1(1,2) i B2(4,6), slučajni faktor 0.3.}
+\end{zadatak}
+\begin{rjesenje}
+$x_\text{novo}=B_1+0.3\,(B_2-B_1)=(1,2)+0.3\cdot(3,4)=(1+0.9,\;2+1.2)=\mathbf{(1.9,\;3.2)}$.\\
+(Ako se krene od B2: $(4,6)+0.3\cdot(-3,-4)=(3.1,\,4.8)$ -- zato napiši od koje tačke kreneš; standardno je od prve navedene instance.)\\
+\nazad{sec:smote}{Teorija: SMOTE}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\phantomsection\section*{Pitanje 6 (2 boda) -- k-fold i ROC/AUC}\label{isp:P6}
+\addcontentsline{toc}{section}{P6 -- k-fold CV, ROC/AUC}
+\begin{zadatak}{4-fold CV na skupu od 12 instanci.}
+a) (0.5) Koliko puta se model trenira i testira? \quad b) (0.5) Koliko instanci je u testnom foldu, a koliko u trening dijelu?\\
+c) (1) Zašto su kod značajno nebalansiranog skupa ROC i AUC bolje mjere od tačnosti?
+\end{zadatak}
+\begin{rjesenje}
+\textbf{a)} $k=4$ puta (svaki fold jednom je test).\quad
+\textbf{b)} $12/4=3$ instance u testnom foldu, $12-3=9$ u preostala 3 folda za trening.\\
+\textbf{c)} Tačnost je dominirana većinskom klasom -- model koji uvijek predviđa većinsku klasu ima visoku tačnost a beskoristan je (paradoks tačnosti).
+ROC kriva prikazuje TPR i FPR, a te stope su računate \emph{posebno} za pozitivne i za negativne instance, pa ih omjer klasa ne iskrivljuje; kriva obuhvata sve pragove odlučivanja.
+AUC sumira sposobnost modela da \textbf{razdvoji} klase (1 savršeno, 0.5 slučajno), neovisno o izboru praga.\\
+\nazad{sec:cv}{Teorija: k-fold} \quad \nazad{sec:roc}{ROC/AUC}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\phantomsection\section*{Pitanje 7 (1.5 bod) -- hiperparametri}\label{isp:P7}
+\addcontentsline{toc}{section}{P7 -- hiperparametri}
+\begin{zadatak}{7.1 (1) Zaokružite tačne tvrdnje.}
+a) Grid search sistematski testira sve kombinacije zadanih vrijednosti.\\
+b) Random search nasumično bira kombinacije iz zadanog prostora.\\
+c) Manual search automatski optimizira hiperparametre algoritamskom heuristikom.\\
+d) Hiperparametri se uče direktno iz trening podataka.\\
+e) Random search može biti efikasniji od Grid search kada prostor ima veliki broj dimenzija.\\
+f) Grid search je vremenski i resursno zahtjevan, posebno za veliki broj hiperparametara.\\
+g) Manual search podrazumijeva da istraživač bira kombinacije po iskustvu i intuiciji.
+\end{zadatak}
+\begin{rjesenje}
+\textbf{Tačno: a, b, e, f, g.} \quad c) \netacno\ (manual = čovjek, nije automatski); d) \netacno\ (to su \emph{parametri}; hiperparametri se postavljaju prije treniranja).
+\end{rjesenje}
+\begin{zadatak}{7.2 (0.5) Za stablo odlučivanja navedite 1 hiperparametar i 1 parametar.}
+\end{zadatak}
+\begin{rjesenje}
+Hiperparametar: \texttt{max\_depth} (ili \texttt{criterion}, \texttt{min\_samples\_split}, \texttt{min\_samples\_leaf}).
+Parametar: \textbf{prag podjele u čvoru} (npr.\ ,,Dob $<$ 30``) ili atribut izabran za podjelu u čvoru -- uči se iz podataka.\\
+\nazad{sec:hiperparam}{Teorija: hiperparametri vs.\ parametri} \quad \nazad{sec:strategije}{strategije pretrage}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\phantomsection\section*{Pitanje 8 (2 boda) -- boxplot}\label{isp:P8}
+\addcontentsline{toc}{section}{P8 -- boxplot}
+\begin{zadatak}{Boxplot sati učenja za studente (slika je rekonstruisana u \ref{sec:boxplot}): brkovi 1 i 12, kutija 3--7, median 4, kružići na 15 i 20.}
+a) Postoje li outlieri? Koji? \quad b) Oblik distribucije? \quad c) Median? \quad d) IQR?
+\end{zadatak}
+\begin{rjesenje}
+\textbf{a)} Da: \textbf{15 i 20} (pojedinačne tačke iznad gornjeg brka; gornja granica $Q_3+1.5\,\mathrm{IQR}=7+6=13$).\\
+\textbf{b)} \textbf{Desno (pozitivno) asimetrična}: median (4) je bliže $Q_1$ (3) nego $Q_3$ (7), gornji brk (7$\to$12) je mnogo duži od donjeg (3$\to$1), a outlieri su s gornje strane -- dugi rep prema većim vrijednostima.\\
+\textbf{c)} Median $=\mathbf{4}$ sata.\\
+\textbf{d)} $\mathrm{IQR}=Q_3-Q_1=7-3=\mathbf{4}$.\\
+\nazad{sec:boxplot}{Teorija: boxplot i asimetrija}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\phantomsection\section*{Pitanje 9 (2 boda) -- korelacija}\label{isp:P9}
+\addcontentsline{toc}{section}{P9 -- korelacija, $\chi^2$}
+\begin{zadatak}{9.1 (1) Zaokružite sve tačne tvrdnje.}
+a) Pearsonov koeficijent mjeri linearni odnos između numeričkih atributa.\\
+b) Chi-square test se koristi za procjenu zavisnosti između kategoričkih atributa.\\
+c) Vrijednosti Pearsonovog koeficijenta su uvijek između 0 i 1.\\
+d) Vrijednosti Pearsonovog koeficijenta (između $-1$ i 1) pokazuju jačinu i smjer linearne korelacije.\\
+e) Chi-square mjeri linearnu korelaciju između numeričkih atributa.\\
+f) Pearsonov koeficijent se može koristiti za kategoričke podatke sa više od dvije vrijednosti.\\
+g) Chi-square može pomoći da se procijeni da li različite grupe imaju različitu distribuciju ciljne klase.
+\end{zadatak}
+\begin{rjesenje}
+\textbf{Tačno: a, b, d, g.} c) \netacno\ (raspon je $[-1,1]$); e) \netacno\ ($\chi^2$ je za kategoričke); f) \netacno\ (Pearson je za numeričke).
+\end{rjesenje}
+\begin{zadatak}{9.2 (1) Namjena i struktura korelacijske matrice, a koja kontingencijske tabele?}
+\end{zadatak}
+\begin{rjesenje}
+\textbf{Korelacijska matrica}: numeričke varijable su i u redovima i u kolonama, ćelija $(i,j)$ je koeficijent korelacije (npr.\ Pearson) varijabli $i$ i $j$; simetrična, na dijagonali 1. Namjena: brzo uočavanje jako/slabo povezanih varijabli, redundanse i karakteristika povezanih s ciljem (feature selection), često kao heatmap.\\
+\textbf{Kontingencijska tabela}: dvije \emph{kategoričke} varijable -- vrijednosti jedne u redovima, druge u kolonama, ćelije su frekvencije (i/ili procenti) zajedničkog pojavljivanja, uz marginalne sume. Namjena: prikaz asocijacije kategoričkih varijabli; osnova za $\chi^2$ test (opažene vs.\ očekivane frekvencije).\\
+\nazad{sec:korelacija}{Teorija: korelacija} \quad \nazad{sec:vizual2}{vizuelni prikazi}
+\end{rjesenje}
+
+%------------------------------------------------------------
+\phantomsection\section*{Pitanje 10 (3 boda) -- bagging, boosting, Random Forest}\label{isp:P10}
+\addcontentsline{toc}{section}{P10 -- bagging, boosting, RF}
+\begin{zadatak}{10.1 (2) Princip bagginga i boostinga; koja je pogodnija za outliere, a koja za nebalansirane klase? 10.2 (1) Dva principa zbog kojih RF manje overfituje.}
+\end{zadatak}
+\begin{rjesenje}
+\textbf{Bagging}: iz trening skupa se bootstrap uzorkovanjem (s ponavljanjem) napravi $k$ uzoraka, na svakom se \emph{nezavisno (paralelno)} trenira model, a konačna odluka je većinsko glasanje (prosjek kod regresije); smanjuje varijansu.\\
+\textbf{Boosting}: modeli se treniraju \emph{sekvencijalno}; nakon svakog modela povećavaju se težine pogrešno klasificiranih instanci da se sljedeći model fokusira na njih, a konačna odluka je \emph{ponderisano} glasanje (tačniji modeli imaju veću težinu); smanjuje bias.\\
+\textbf{Outlieri $\Rightarrow$ bagging}: sve instance imaju jednaku šansu u uzorku, nema fokusiranja na pojedinačne tačke, glasanje ,,razvodni`` uticaj outliera. Boosting bi outliere (koje stalno pogrešno klasificira) uporno ,,napumpavao`` težinama i overfitovao.\\
+\textbf{Nebalansirane klase $\Rightarrow$ boosting}: instance manjinske klase su najčešće pogrešno klasificirane, pa im boosting automatski povećava težinu i sljedeći modeli se fokusiraju upravo na njih (posebno u kombinaciji s resamplingom: SMOTEBoost, RUSBoost). Bagging sam po sebi ne rješava nebalans (treba balansirani bagging).
+
+\textbf{10.2} (1) \textbf{Bagging -- bootstrap uzorci i glasanje}: svako stablo uči na drugom uzorku, a glasanjem se greške pojedinačnih (overfitovanih) stabala poništavaju $\Rightarrow$ manja varijansa.
+(2) \textbf{Slučajni podskup atributa na svakom čvoru}: stabla postaju međusobno različita (dekorelisana), ne dijele iste dominantne podjele, pa su im greške nezavisnije i bolje se poništavaju u glasanju.\\
+\nazad{sec:bagging}{Teorija: bagging} \quad \nazad{sec:boosting}{boosting} \quad \nazad{sec:rf}{Random Forest}
+\end{rjesenje}

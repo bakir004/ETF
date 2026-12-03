@@ -1,0 +1,6 @@
+# Simple fact base for PyKE smoke test.
+# family.son_of(child, father, mother)
+# family.daughter_of(child, father, mother)
+
+son_of(bruce, thomas, martha)
+daughter_of(helena, thomas, martha)
